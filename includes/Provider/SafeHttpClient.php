@@ -63,6 +63,7 @@ final class SafeHttpClient {
 			return new WP_Error( 'wpmind_unsafe_url', 'Empty outbound URL is not allowed.' );
 		}
 
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Standalone fallback when WP is not loaded.
 		$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $trimmed ) : parse_url( $trimmed );
 		if ( ! is_array( $parts ) ) {
 			return new WP_Error( 'wpmind_unsafe_url', 'Malformed outbound URL.' );
@@ -120,6 +121,7 @@ final class SafeHttpClient {
 			return $check;
 		}
 
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Standalone fallback when WP is not loaded.
 		$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( trim( $url ) ) : parse_url( trim( $url ) );
 		$host  = is_array( $parts ) ? self::normalize_host( (string) ( $parts['host'] ?? '' ) ) : '';
 
@@ -226,19 +228,19 @@ final class SafeHttpClient {
 
 		// IPv6 checks: fe80::/10, ::, and IPv4-mapped ::ffff:169.254.0.0/112 / ::ffff:0.0.0.0/104.
 		if ( false !== filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
-			$bin = @inet_pton( $host );
+			$bin = inet_pton( $host );
 			if ( is_string( $bin ) && 16 === strlen( $bin ) ) {
-				// Unspecified ::
+				// Unspecified :: address.
 				if ( str_repeat( "\x00", 16 ) === $bin ) {
 					return true;
 				}
-				// Link-local fe80::/10 (first 10 bits = 1111111010 -> byte0=0xfe, byte1&0xc0=0x80)
+				// Link-local fe80::/10 (first 10 bits = 1111111010 -> byte0=0xfe, byte1&0xc0=0x80).
 				$b0 = ord( $bin[0] );
 				$b1 = ord( $bin[1] );
 				if ( 0xfe === $b0 && 0x80 === ( $b1 & 0xc0 ) ) {
 					return true;
 				}
-				// IPv4-mapped ::ffff:a.b.c.d (first 10 bytes 0x00, bytes 10-11 0xff)
+				// IPv4-mapped ::ffff:a.b.c.d (first 10 bytes 0x00, bytes 10-11 0xff).
 				if ( str_repeat( "\x00", 10 ) . "\xff\xff" === substr( $bin, 0, 12 ) ) {
 					$v4_b0 = ord( $bin[12] );
 					$v4_b1 = ord( $bin[13] );
