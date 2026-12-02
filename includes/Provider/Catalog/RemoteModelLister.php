@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WPMind\Provider\Catalog;
 
 use WPMind\Provider\EndpointRepository;
+use WPMind\Provider\SafeHttpClient;
 use WPMind\Provider\Secrets;
 
 /**
@@ -88,7 +89,7 @@ final class RemoteModelLister {
 			'_wpmind_skip_tracking' => true,
 		];
 
-		$response = wp_remote_get( $url, $args );
+		$response = SafeHttpClient::get( $url, $args, $provider );
 		if ( is_wp_error( $response ) ) {
 			return [
 				'ok'    => false,

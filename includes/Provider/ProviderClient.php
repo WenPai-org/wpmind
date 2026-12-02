@@ -93,7 +93,7 @@ final class ProviderClient {
 		}
 
 		$start    = microtime( true );
-		$response = wp_remote_request( $url, $request_args );
+		$response = SafeHttpClient::request( $url, $request_args, $provider );
 		$latency  = (int) ( ( microtime( true ) - $start ) * 1000 );
 
 		if ( is_wp_error( $response ) ) {

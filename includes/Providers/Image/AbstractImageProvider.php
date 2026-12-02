@@ -114,7 +114,7 @@ abstract class AbstractImageProvider implements ImageProviderInterface {
 			$args['body'] = wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( $url, $args );
+		$response = \WPMind\Provider\SafeHttpClient::request( $url, $args, $this->id );
 
 		if ( is_wp_error( $response ) ) {
 			return $response;

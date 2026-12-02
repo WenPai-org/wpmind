@@ -524,33 +524,22 @@ final class SuiteIntegration {
 
 		$items = [];
 
-		// 1. 文派别名（WPSlug）.
-		if ( defined( 'WPSLUG_VERSION' ) || class_exists( 'WPSlug_Settings', false ) ) {
-			$opts      = get_option( 'wpslug_options', [] );
-			$opts      = is_array( $opts ) ? $opts : [];
-			$mode      = (string) ( $opts['conversion_mode'] ?? 'pinyin' );
-			$service   = (string) ( $opts['translation_service'] ?? 'none' );
-			$pt_modes  = is_array( $opts['post_type_modes'] ?? null ) ? $opts['post_type_modes'] : [];
-			$features  = [];
-			$ai_modes  = [ 'semantic_pinyin', 'seo_slug', 'ai' ];
-			$has_pt_ai = false;
-			foreach ( $pt_modes as $pt_mode ) {
-				if ( in_array( (string) $pt_mode, $ai_modes, true ) ) {
-					$has_pt_ai = true;
-					break;
-				}
-			}
-			if ( in_array( $mode, $ai_modes, true ) || $has_pt_ai ) {
-				$features[] = __( '语义拼音', 'wpmind' );
-			}
-			if ( 'wpmind' === $service ) {
-				$features[] = __( 'AI 翻译', 'wpmind' );
-			}
-			$slug_stats = $by_caller['wpslug'] ?? [
+		// 1. 文派别名（WPSlug）：遵守 PLUGIN-INTEROP 契约，不直读对方私有 option，走公共探针/过滤器/调用统计。
+		if ( defined( 'WPSLUG_VERSION' ) || class_exists( 'WPSlug_Settings', false ) || function_exists( 'wpslug_is_available' ) ) {
+			$slug_status = function_exists( 'apply_filters' )
+				? apply_filters( 'wpmind_suite_plugin_status', null, 'wpslug', $by_caller )
+				: null;
+			$slug_ready  = is_array( $slug_status ) && array_key_exists( 'active', $slug_status )
+				? (bool) $slug_status['active']
+				: ( function_exists( 'wpslug_is_available' ) && (bool) wpslug_is_available() );
+			$features    = is_array( $slug_status ) && ! empty( $slug_status['features'] ) && is_array( $slug_status['features'] )
+				? array_values( array_filter( array_map( 'strval', $slug_status['features'] ) ) )
+				: [];
+			$slug_stats  = $by_caller['wpslug'] ?? [
 				'requests' => 0,
 				'tokens'   => 0,
 			];
-			if ( ! empty( $features ) || $slug_stats['requests'] > 0 ) {
+			if ( $slug_ready || ! empty( $features ) || $slug_stats['requests'] > 0 ) {
 				$items['wpslug'] = [
 					'slug'         => 'wpslug',
 					'name'         => __( '文派别名（WPSlug）', 'wpmind' ),
@@ -636,12 +625,15 @@ final class SuiteIntegration {
 			}
 		}
 
-		// 5. 文派合规（WPICP）.
-		if ( defined( 'WPICP_VERSION' ) ) {
-			$icp_opts  = get_option( 'wpicp_settings', [] );
-			$icp_opts  = is_array( $icp_opts ) ? $icp_opts : [];
-			$icp_ai    = ! empty( $icp_opts['ai_review_enabled'] ) || 'wpmind' === (string) ( $icp_opts['ai_engine'] ?? '' );
-			$icp_stats = $by_caller['wpicp'] ?? [
+		// 5. 文派合规（WPICP）：遵守 PLUGIN-INTEROP 契约，不直读对方私有 option，走公共探针/过滤器/调用统计。
+		if ( defined( 'WPICP_VERSION' ) || function_exists( 'wpicp_is_available' ) ) {
+			$icp_status = function_exists( 'apply_filters' )
+				? apply_filters( 'wpmind_suite_plugin_status', null, 'wpicp', $by_caller )
+				: null;
+			$icp_ai     = is_array( $icp_status ) && array_key_exists( 'active', $icp_status )
+				? (bool) $icp_status['active']
+				: ( function_exists( 'wpicp_is_available' ) && (bool) wpicp_is_available() );
+			$icp_stats  = $by_caller['wpicp'] ?? [
 				'requests' => 0,
 				'tokens'   => 0,
 			];
@@ -652,7 +644,7 @@ final class SuiteIntegration {
 					'desc'         => __( '广告法极限词与合规复核已启用文派心思语义判定。', 'wpmind' ),
 					'feature'      => __( '合规语义复核', 'wpmind' ),
 					'icon'         => 'lock',
-					'version'      => (string) constant( 'WPICP_VERSION' ),
+					'version'      => defined( 'WPICP_VERSION' ) ? (string) constant( 'WPICP_VERSION' ) : '',
 					'settings_url' => $menu_url( 'wpicp' ),
 					'requests'     => (int) $icp_stats['requests'],
 					'tokens'       => (int) $icp_stats['tokens'],
