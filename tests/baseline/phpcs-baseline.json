@@ -5,8 +5,8 @@
         "tests/phpcs-compat.xml"
     ],
     "totals": {
-        "errors": 2219,
-        "warnings": 1362
+        "errors": 1649,
+        "warnings": 132
     },
     "files": {
         "includes/API/ErrorHandler.php": {
@@ -24,14 +24,13 @@
             "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 33,
             "Squiz.Commenting.FunctionComment.WrongStyle": 1,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
-            "WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize": 1,
-            "WordPress.PHP.YodaConditions.NotYoda": 1
+            "WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize": 1
         },
         "includes/API/Services/AbstractService.php": {
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 23,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 21,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
             "WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize": 1,
-            "WordPress.PHP.YodaConditions.NotYoda": 3,
+            "WordPress.PHP.YodaConditions.NotYoda": 2,
             "WordPress.WP.I18n.MissingTranslatorsComment": 4
         },
         "includes/API/Services/AudioService.php": {
@@ -45,21 +44,30 @@
             "WordPress.WP.I18n.MissingTranslatorsComment": 6
         },
         "includes/API/Services/ChatService.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 11,
+            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 6,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 2,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 5,
+            "WordPress.PHP.YodaConditions.NotYoda": 1
+        },
+        "includes/API/Services/ChatServiceExecutionTrait.php": {
+            "Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed": 2,
             "Squiz.Commenting.FunctionComment.Missing": 1,
-            "Squiz.Commenting.FunctionComment.MissingParamTag": 2,
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 19,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 8,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 7,
+            "WordPress.PHP.YodaConditions.NotYoda": 3,
+            "WordPress.WP.I18n.MissingTranslatorsComment": 2
+        },
+        "includes/API/Services/ChatServiceStreamTrait.php": {
+            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 3,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 3,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 3,
             "WordPress.PHP.NoSilencedErrors.Discouraged": 1,
-            "WordPress.PHP.YodaConditions.NotYoda": 10,
+            "WordPress.PHP.YodaConditions.NotYoda": 4,
             "WordPress.WP.AlternativeFunctions.file_system_operations_fclose": 1,
             "WordPress.WP.AlternativeFunctions.file_system_operations_fopen": 1,
-            "WordPress.WP.I18n.MissingTranslatorsComment": 6
+            "WordPress.WP.I18n.MissingTranslatorsComment": 4
         },
         "includes/API/Services/EmbeddingService.php": {
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 2,
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 3,
-            "WordPress.PHP.YodaConditions.NotYoda": 2,
+            "WordPress.PHP.YodaConditions.NotYoda": 1,
             "WordPress.WP.I18n.MissingTranslatorsComment": 2
         },
         "includes/API/Services/ImageService.php": {
@@ -78,39 +86,38 @@
             "Squiz.Commenting.VariableComment.Missing": 2,
             "WordPress.PHP.YodaConditions.NotYoda": 5
         },
-        "includes/API/Services/VisionHelper.php": {
-            "WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode": 1,
-            "WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents": 1
-        },
         "includes/API/functions.php": {
-            "Generic.CodeAnalysis.UnusedFunctionParameter.Found": 1,
             "Squiz.Commenting.FunctionComment.Missing": 17,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 3,
-            "Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound": 2,
             "WordPress.WP.AlternativeFunctions.json_encode_json_encode": 1
         },
         "includes/Admin/AdminAssets.php": {
             "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 1,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 7
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 6
         },
         "includes/Admin/AdminIcons.php": {
             "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 2,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 22,
-            "Universal.NamingConventions.NoReservedKeywordParameterNames.classFound": 1,
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 26
+            "Universal.NamingConventions.NoReservedKeywordParameterNames.classFound": 1
         },
         "includes/Admin/AdminPage.php": {
             "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 2,
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 14,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 9,
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 19,
-            "WordPress.PHP.YodaConditions.NotYoda": 3,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 3,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 3,
+            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 16,
             "WordPress.WhiteSpace.OperatorSpacing.NoSpaceBefore": 1
         },
-        "includes/Admin/AjaxController.php": {
+        "includes/Admin/AdminPageSanitizeTrait.php": {
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 11,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 6,
+            "WordPress.PHP.YodaConditions.NotYoda": 3
+        },
+        "includes/Admin/AjaxOperationsTrait.php": {
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 6,
+            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 2
+        },
+        "includes/Admin/AjaxProvidersTrait.php": {
             "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 2,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 11,
-            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 2,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 5,
             "WordPress.PHP.YodaConditions.NotYoda": 5
         },
         "includes/Cache/ExactCache.php": {
@@ -197,12 +204,10 @@
             "Squiz.Commenting.FunctionComment.SpacingAfterParamType": 3
         },
         "includes/Provider/ProviderClient.php": {
-            "Generic.Commenting.DocComment.MissingShort": 4,
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 2,
-            "Squiz.Commenting.FunctionComment.IncorrectTypeHint": 1,
-            "Squiz.Commenting.FunctionComment.MissingParamTag": 5,
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 1,
-            "Squiz.Commenting.FunctionComment.ParamNameNoMatch": 1
+            "Generic.Commenting.DocComment.MissingShort": 3,
+            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 1,
+            "Squiz.Commenting.FunctionComment.MissingParamTag": 2,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 1
         },
         "includes/Providers/AbstractOpenAiCompatibleModelMetadataDirectory.php": {
             "Squiz.Commenting.FunctionComment.MissingParamTag": 5,
@@ -255,8 +260,8 @@
             "WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid": 4
         },
         "includes/Providers/Image/ImageRouter.php": {
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 6,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 4,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 1,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
             "WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid": 6
         },
         "includes/Providers/Image/MidjourneyImageProvider.php": {
@@ -288,9 +293,9 @@
         },
         "includes/Providers/ProviderRegistrar.php": {
             "Squiz.Commenting.FunctionComment.Missing": 3,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 2,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
             "WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid": 4,
-            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 5
+            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 2
         },
         "includes/Providers/register.php": {
             "Squiz.Commenting.FunctionComment.MissingParamTag": 2,
@@ -330,7 +335,7 @@
             "Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound": 1,
             "WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase": 7,
             "WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase": 23,
-            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 27,
+            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 25,
             "WordPress.PHP.YodaConditions.NotYoda": 2
         },
         "includes/Routing/RoutingHooks.php": {
@@ -390,62 +395,9 @@
         "includes/Workflow/AltBulkService.php": {
             "WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery": 1
         },
-        "lib/wenpai-admin-ui/css/wenpai-admin-wp.css": {
-            "Generic.WhiteSpace.DisallowSpaceIndent.SpacesUsed": 36,
-            "Universal.WhiteSpace.PrecisionAlignment.Found": 269
-        },
-        "lib/wenpai-admin-ui/css/wenpai-admin.css": {
-            "Generic.WhiteSpace.DisallowSpaceIndent.SpacesUsed": 44,
-            "Universal.WhiteSpace.PrecisionAlignment.Found": 626
-        },
-        "lib/wenpai-admin-ui/css/wenpai-tokens.css": {
-            "Universal.WhiteSpace.PrecisionAlignment.Found": 101
-        },
-        "lib/wenpai-admin-ui/css/wpcy-tokens.css": {
-            "Universal.WhiteSpace.PrecisionAlignment.Found": 100
-        },
-        "lib/wenpai-admin-ui/icons/paths.php": {
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 19
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-action.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-capability.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound": 2
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-collection.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-icons.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-loader.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-menu.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-settings.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-shell.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-tools.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/class-wenpai-admin-ui.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound": 1
-        },
-        "lib/wenpai-admin-ui/php/load.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound": 7,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 5
-        },
         "modules/analytics/AnalyticsModule.php": {
             "Squiz.Commenting.ClassComment.Missing": 1,
-            "Squiz.Commenting.FunctionComment.MissingParamTag": 2,
+            "Squiz.Commenting.FunctionComment.MissingParamTag": 1,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 9,
             "Squiz.Commenting.VariableComment.MissingVar": 1,
             "WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents": 1
@@ -503,7 +455,7 @@
         "modules/api-gateway/includes/Pipeline/LogMiddleware.php": {
             "Squiz.Commenting.FunctionComment.MissingParamTag": 1,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 8,
-            "WordPress.PHP.YodaConditions.NotYoda": 3
+            "WordPress.PHP.YodaConditions.NotYoda": 2
         },
         "modules/api-gateway/includes/Pipeline/QuotaMiddleware.php": {
             "Squiz.Commenting.FunctionComment.MissingParamTag": 1,
@@ -567,11 +519,6 @@
         "modules/api-gateway/includes/Transform/ResponseTransformer.php": {
             "Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed": 1
         },
-        "modules/api-gateway/templates/settings.php": {
-            "Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace": 1,
-            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 2,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 11
-        },
         "modules/auto-meta/includes/AutoMetaAjaxController.php": {
             "WordPress.PHP.YodaConditions.NotYoda": 2
         },
@@ -581,13 +528,9 @@
             "Universal.NamingConventions.NoReservedKeywordParameterNames.newFound": 1,
             "WordPress.PHP.YodaConditions.NotYoda": 5
         },
-        "modules/auto-meta/templates/settings.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 13
-        },
         "modules/cost-control/includes/BudgetAlert.php": {
             "Squiz.Commenting.ClassComment.Missing": 1,
-            "Squiz.Commenting.FunctionComment.MissingParamTag": 17,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
+            "Squiz.Commenting.FunctionComment.MissingParamTag": 15,
             "Squiz.Commenting.VariableComment.MissingVar": 1,
             "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 2,
             "WordPress.PHP.YodaConditions.NotYoda": 2,
@@ -597,13 +540,12 @@
             "Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed": 1,
             "Squiz.Commenting.ClassComment.Missing": 1,
             "Squiz.Commenting.FunctionComment.MissingParamTag": 12,
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 2,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 14,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 1,
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 11,
             "Squiz.Commenting.VariableComment.MissingVar": 1,
             "Universal.NamingConventions.NoReservedKeywordParameterNames.newFound": 1,
             "WordPress.NamingConventions.ValidVariableName.InterpolatedVariableNotSnakeCase": 2,
-            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 36,
-            "WordPress.PHP.YodaConditions.NotYoda": 3,
+            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 29,
             "WordPress.WP.I18n.MissingTranslatorsComment": 1
         },
         "modules/cost-control/includes/BudgetManager.php": {
@@ -614,33 +556,10 @@
             "Squiz.Commenting.InlineComment.InvalidEndChar": 11,
             "Squiz.Commenting.VariableComment.MissingVar": 2
         },
-        "modules/cost-control/includes/UsageTracker.php": {
-            "Generic.CodeAnalysis.UnusedFunctionParameter.Found": 1,
-            "Squiz.Commenting.ClassComment.Missing": 1,
-            "Squiz.Commenting.FunctionComment.MissingParamTag": 24,
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 6,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 17,
-            "WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase": 69,
-            "WordPress.PHP.YodaConditions.NotYoda": 4
-        },
-        "modules/cost-control/templates/settings.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 3,
-            "Universal.NamingConventions.NoReservedKeywordParameterNames.arrayFound": 1,
-            "Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound": 1,
-            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 1,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 16,
-            "WordPress.WP.GlobalVariablesOverride.Prohibited": 1
-        },
         "modules/exact-cache/includes/CostEstimator.php": {
-            "Squiz.Commenting.ClassComment.Missing": 1,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 2,
-            "WordPress.PHP.YodaConditions.NotYoda": 2
-        },
-        "modules/exact-cache/templates/settings.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 11
+            "Squiz.Commenting.ClassComment.Missing": 1
         },
         "modules/geo/GeoModule.php": {
-            "PSR2.Methods.FunctionClosingBrace.SpacingBeforeClose": 1,
             "Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound": 1,
             "WordPress.PHP.YodaConditions.NotYoda": 11
         },
@@ -674,22 +593,8 @@
         "modules/geo/includes/RobotsTxtManager.php": {
             "Universal.NamingConventions.NoReservedKeywordParameterNames.publicFound": 1
         },
-        "modules/geo/templates/settings.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 5,
-            "Generic.WhiteSpace.ScopeIndent.Incorrect": 2,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 2,
-            "Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace": 1,
-            "Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound": 1,
-            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 3,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 49,
-            "WordPress.PHP.YodaConditions.NotYoda": 3,
-            "WordPress.WP.GlobalVariablesOverride.Prohibited": 1
-        },
         "modules/media-intelligence/includes/MediaAjaxController.php": {
             "WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery": 1
-        },
-        "modules/media-intelligence/templates/settings.php": {
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 8
         },
         "playwright.config.js": {
             "Generic.WhiteSpace.ScopeIndent.IncorrectExact": 1,
@@ -700,70 +605,21 @@
         "templates/admin/page.php": {
             "Squiz.Commenting.FunctionComment.Missing": 4,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 3,
-            "Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfter": 15,
-            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 8,
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 12
-        },
-        "templates/admin/partials/analytics.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 5,
-            "Generic.WhiteSpace.ScopeIndent.Incorrect": 1,
-            "Generic.WhiteSpace.ScopeIndent.IncorrectExact": 1,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
-            "Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace": 1,
-            "Squiz.PHP.EmbeddedPhp.ContentAfterEnd": 1,
-            "Squiz.PHP.EmbeddedPhp.ContentBeforeOpen": 1,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 13,
-            "WordPress.Security.EscapeOutput.OutputNotEscaped": 1,
-            "WordPress.WP.GlobalVariablesOverride.Prohibited": 1
+            "Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfter": 12,
+            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 6
         },
         "templates/admin/views/analytics.php": {
             "PEAR.Files.IncludingFile.UseRequire": 1
         },
         "templates/admin/views/module.php": {
             "PEAR.Files.IncludingFile.UseRequire": 1,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 2
-        },
-        "templates/admin/views/modules.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 2,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
-            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 1
-        },
-        "templates/admin/views/overview.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 4,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 2,
-            "Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace": 2,
-            "WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 1,
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 12,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 34,
-            "WordPress.WP.GlobalVariablesOverride.Prohibited": 1
-        },
-        "templates/admin/views/routing.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 5,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
-            "Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace": 1,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 21,
-            "WordPress.Security.EscapeOutput.OutputNotEscaped": 1
-        },
-        "templates/admin/views/services.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 15,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 2,
-            "Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace": 7,
-            "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound": 21
-        },
-        "templates/admin/views/workflow.php": {
-            "Generic.Formatting.MultipleStatementAlignment.NotSameWarning": 4,
-            "Generic.WhiteSpace.ScopeIndent.Incorrect": 3,
-            "Generic.WhiteSpace.ScopeIndent.IncorrectExact": 2,
-            "Squiz.Commenting.InlineComment.InvalidEndChar": 1,
-            "Squiz.PHP.EmbeddedPhp.ContentAfterEnd": 1,
-            "Squiz.PHP.EmbeddedPhp.ContentBeforeOpen": 1,
-            "WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned": 6
+            "Squiz.Commenting.InlineComment.InvalidEndChar": 1
         },
         "uninstall.php": {
             "Squiz.Commenting.InlineComment.InvalidEndChar": 14
         },
         "wpmind.php": {
-            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 16,
+            "Squiz.Commenting.FunctionComment.ParamCommentFullStop": 13,
             "Squiz.Commenting.FunctionComment.ThrowsNoFullStop": 1,
             "Squiz.Commenting.InlineComment.InvalidEndChar": 36,
             "Universal.Files.SeparateFunctionsFromOO.Mixed": 1,
