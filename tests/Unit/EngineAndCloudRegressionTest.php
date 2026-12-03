@@ -633,7 +633,8 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertArrayNotHasKey( 'mcp_adapter_init', $GLOBALS['wpmind_test_actions'] );
 
 		// functions.php 具备全部 8 个新增同名 filter 弱耦合包装且含防递归守卫。
-		$functions_src = (string) file_get_contents( WPMIND_PLUGIN_DIR . 'includes/API/functions.php' );
+		$functions_files = array_merge( [ WPMIND_PLUGIN_DIR . 'includes/API/functions.php' ], glob( WPMIND_PLUGIN_DIR . 'includes/API/functions/*.php' ) ?: [] );
+		$functions_src   = implode( "\n", array_map( static fn( string $f ): string => (string) file_get_contents( $f ), $functions_files ) );
 		foreach (
 			[
 				'wpmind_structured',
