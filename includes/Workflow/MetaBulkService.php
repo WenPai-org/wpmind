@@ -332,5 +332,4 @@ final class MetaBulkService {
 		}
 		return $task;
 	}
-
 }

@@ -292,5 +292,4 @@ final class Gateway {
 	private function is_abilities_api_available(): bool {
 		return function_exists( 'wp_register_ability' );
 	}
-
 }

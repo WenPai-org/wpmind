@@ -327,5 +327,4 @@ final class WenpaiCloud {
 
 		return array_values( array_unique( $locked ) );
 	}
-
 }
