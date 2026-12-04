@@ -2,7 +2,7 @@
 Contributors: wenpai
 Tags: ai, deepseek, qwen, wordpress-ai, artificial-intelligence
 Requires at least: 6.4
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 0.12.0
 License: GPLv2 or later
