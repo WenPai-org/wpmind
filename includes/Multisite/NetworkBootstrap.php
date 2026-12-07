@@ -86,12 +86,13 @@ final class NetworkBootstrap {
 	/**
 	 * Activation hook handler ensuring network ledger tables exist on network activation.
 	 *
-	 * @param bool $network_wide Whether the plugin is being activated network-wide.
+	 * @param mixed $network_wide Whether the plugin is being activated network-wide.
 	 * @return void
 	 */
-	public static function on_plugin_activate( bool $network_wide = false ): void {
-		if ( $network_wide || NetworkPool::is_multisite_enabled() ) {
-			NetworkLedger::maybe_upgrade( $network_wide );
+	public static function on_plugin_activate( $network_wide = false ): void {
+		$is_network_wide = (bool) $network_wide;
+		if ( $is_network_wide || NetworkPool::is_multisite_enabled() ) {
+			NetworkLedger::maybe_upgrade( $is_network_wide );
 		}
 	}
 
