@@ -175,6 +175,11 @@ jobs:
           for attempt in 1 2 3; do
             rm -rf "${CORE_DIR}"
             if git clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
+              https://feicode.com/WordPress/WordPress.git "${CORE_DIR}"; then
+              break
+            fi
+            rm -rf "${CORE_DIR}"
+            if git clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
               https://github.com/WordPress/WordPress.git "${CORE_DIR}"; then
               break
             fi
