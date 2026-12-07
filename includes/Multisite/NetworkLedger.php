@@ -23,7 +23,7 @@ final class NetworkLedger {
 	/**
 	 * Current network ledger schema version.
 	 */
-	public const SCHEMA_VERSION = '1.0.0';
+	public const SCHEMA_VERSION = '1.0.1';
 
 	/**
 	 * Site option storing the installed network ledger schema version.
@@ -324,6 +324,7 @@ final class NetworkLedger {
 	 */
 	public static function get_subsite_budget( int $blog_id ): ?array {
 		$blog_id = max( 1, $blog_id );
+		self::maybe_upgrade();
 
 		if ( self::has_sql_driver() ) {
 			global $wpdb;
