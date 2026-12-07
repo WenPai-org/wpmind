@@ -177,3 +177,12 @@ function pre_option_credentials( $pre_option ) {
 if ( ! class_exists( 'WP_Connector_Registry' ) ) {
 	add_filter( 'pre_option_wp_ai_client_provider_credentials', __NAMESPACE__ . '\\pre_option_credentials', 1 );
 }
+
+// WP 7.0+ native Settings > Connectors metadata bridge (graceful no-op on WP < 7.0).
+\WPMind\Provider\Compat\ConnectorsBridge::register();
+
+// Multisite shared key pool, base_prefix quota ledger, and subsite isolation hooks.
+\WPMind\Multisite\NetworkBootstrap::init();
+
+// WPBee external governance tools & WP 6.9+ Core Abilities bridge (read-only governance only).
+\WPMind\MCP\GovernanceToolsBridge::init();

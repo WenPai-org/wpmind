@@ -95,11 +95,12 @@ class ImageRouter {
 			$this->providers[ $key ] = new $class( $settings['api_key'], $custom_url );
 		}
 
-		// 文派心思官方算力：启用且存在有效授权令牌时自动注册为可用图像 Provider.
-		if ( class_exists( '\\WPMind\\Provider\\WenpaiCloud' )
-			&& \WPMind\Provider\WenpaiCloud::is_available()
-			&& class_exists( WenpaiCloudImageProvider::class )
-		) {
+		// 文派心思官方算力：启用且存在有效授权令牌（含多站点共享池与 Connectors）时自动注册为可用图像 Provider.
+		$cloud_usable = class_exists( '\\WPMind\\Provider\\WenpaiCloud' ) && \WPMind\Provider\WenpaiCloud::is_available();
+		if ( ! $cloud_usable && class_exists( '\\WPMind\\Provider\\EndpointRepository' ) && class_exists( '\\WPMind\\Provider\\WenpaiCloud' ) ) {
+			$cloud_usable = ( new \WPMind\Provider\EndpointRepository() )->get( \WPMind\Provider\WenpaiCloud::PROVIDER_ID )->is_usable();
+		}
+		if ( $cloud_usable && class_exists( WenpaiCloudImageProvider::class ) ) {
 			$this->providers[ \WPMind\Provider\WenpaiCloud::PROVIDER_ID ] = new WenpaiCloudImageProvider();
 		}
 	}
