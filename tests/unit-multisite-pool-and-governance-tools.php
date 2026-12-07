@@ -33,6 +33,7 @@ if ( ! class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 			public static function assertTrue( $cond, string $msg = "" ): void { ++self::$assertions; if ( true !== $cond ) self::fail( $msg ?: "Expected true" ); }
 			public static function assertFalse( $cond, string $msg = "" ): void { ++self::$assertions; if ( false !== $cond ) self::fail( $msg ?: "Expected false" ); }
 			public static function assertSame( $exp, $act, string $msg = "" ): void { ++self::$assertions; if ( $exp !== $act ) self::fail( ( $msg ? "$msg: " : "" ) . "Expected " . var_export( $exp, true ) . ", got " . var_export( $act, true ) ); }
+			public static function assertNull( $val, string $msg = "" ): void { ++self::$assertions; if ( null !== $val ) self::fail( $msg ?: "Expected null" ); }
 			public static function assertIsArray( $val, string $msg = "" ): void { ++self::$assertions; if ( ! is_array( $val ) ) self::fail( $msg ?: "Expected array" ); }
 			public static function assertIsString( $val, string $msg = "" ): void { ++self::$assertions; if ( ! is_string( $val ) ) self::fail( $msg ?: "Expected string" ); }
 			public static function assertNotEmpty( $val, string $msg = "" ): void { ++self::$assertions; if ( empty( $val ) ) self::fail( $msg ?: "Expected non-empty" ); }
@@ -92,26 +93,32 @@ spl_autoload_register(
 );
 
 require_once __DIR__ . '/Unit/MultisitePoolAndGovernanceToolsTest.php';
-
-$suite   = new \WPMind\Tests\Unit\MultisitePoolAndGovernanceToolsTest( 'standalone' );
-$ref     = new ReflectionClass( $suite );
-$setup   = $ref->getMethod( 'setUp' );
-$tear    = $ref->getMethod( 'tearDown' );
-$setup->setAccessible( true );
-$tear->setAccessible( true );
+require_once __DIR__ . '/Unit/NetworkLedgerTableInitTest.php';
 
 $passed = 0;
-foreach ( $ref->getMethods( ReflectionMethod::IS_PUBLIC ) as $method ) {
-	if ( ! str_starts_with( $method->getName(), 'test_' ) ) {
-		continue;
-	}
-	$setup->invoke( $suite );
-	try {
-		$method->invoke( $suite );
-		echo '[PASS] ' . $method->getName() . PHP_EOL;
-		++$passed;
-	} finally {
-		$tear->invoke( $suite );
+foreach ( [
+	\WPMind\Tests\Unit\MultisitePoolAndGovernanceToolsTest::class,
+	\WPMind\Tests\Unit\NetworkLedgerTableInitTest::class,
+] as $suite_class ) {
+	$suite = new $suite_class( 'standalone' );
+	$ref   = new ReflectionClass( $suite );
+	$setup = $ref->getMethod( 'setUp' );
+	$tear  = $ref->getMethod( 'tearDown' );
+	$setup->setAccessible( true );
+	$tear->setAccessible( true );
+
+	foreach ( $ref->getMethods( ReflectionMethod::IS_PUBLIC ) as $method ) {
+		if ( ! str_starts_with( $method->getName(), 'test_' ) ) {
+			continue;
+		}
+		$setup->invoke( $suite );
+		try {
+			$method->invoke( $suite );
+			echo '[PASS] ' . $ref->getShortName() . '::' . $method->getName() . PHP_EOL;
+			++$passed;
+		} finally {
+			$tear->invoke( $suite );
+		}
 	}
 }
 
