@@ -236,4 +236,23 @@ if ( is_multisite() ) {
 		$wpmind_got     = count( $wpmind_sites );
 		$wpmind_offset += $wpmind_batch;
 	} while ( $wpmind_got === $wpmind_batch );
+
+	// 清理多站点网络级共享密钥池、网络策略与跨子站额度账本数据表.
+	foreach ( [
+		'wpmind_network_providers',
+		'wpmind_network_policy',
+		'wpmind_network_ledger_schema_version',
+		'wpmind_network_usage_fallback',
+		'wpmind_subsite_budgets_fallback',
+	] as $wpmind_site_option ) {
+		if ( function_exists( 'delete_site_option' ) ) {
+			delete_site_option( $wpmind_site_option );
+		}
+	}
+
+	global $wpdb;
+	if ( is_object( $wpdb ) && isset( $wpdb->base_prefix ) ) {
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}wpmind_network_usage" );
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}wpmind_subsite_budgets" );
+	}
 }

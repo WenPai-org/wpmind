@@ -72,6 +72,9 @@ final class ProviderClient {
 			),
 			is_array( $args['headers'] ?? null ) ? $args['headers'] : array()
 		);
+		if ( class_exists( '\WPMind\Multisite\NetworkPool' ) ) {
+			$headers = \WPMind\Multisite\NetworkPool::maybe_inject_subsite_header( $provider, $url, $headers );
+		}
 
 		$timeout = (int) ( $args['timeout'] ?? get_option( 'wpmind_request_timeout', 60 ) );
 		$timeout = max( 1, min( 300, $timeout ) );

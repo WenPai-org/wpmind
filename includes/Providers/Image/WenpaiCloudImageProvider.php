@@ -57,9 +57,25 @@ class WenpaiCloudImageProvider extends AbstractImageProvider {
 	 * @param string $custom_url 自定义官方网关地址（可留空）.
 	 */
 	public function __construct( string $api_key = '', string $custom_url = '' ) {
-		$effective_key = '' !== trim( $api_key ) ? trim( $api_key ) : WenpaiCloud::derive_request_token();
+		$effective_key = '' !== trim( $api_key ) ? trim( $api_key ) : $this->resolve_cloud_token();
 		$effective_url = '' !== trim( $custom_url ) ? trim( $custom_url ) : WenpaiCloud::base_url();
 		parent::__construct( $effective_key, $effective_url );
+	}
+
+	/**
+	 * Resolve effective Wenpai Cloud token across 4-tier priority chain.
+	 *
+	 * @return string
+	 */
+	private function resolve_cloud_token(): string {
+		if ( class_exists( '\WPMind\Provider\EndpointRepository' ) ) {
+			$ep = ( new \WPMind\Provider\EndpointRepository() )->get( WenpaiCloud::PROVIDER_ID );
+			if ( '' !== trim( $ep->api_key ) ) {
+				return trim( $ep->api_key );
+			}
+		}
+
+		return WenpaiCloud::derive_request_token();
 	}
 
 	/**
@@ -70,7 +86,7 @@ class WenpaiCloudImageProvider extends AbstractImageProvider {
 	 * @return array<string, mixed>
 	 */
 	public function generate( string $prompt, array $options = [] ): array {
-		$token = WenpaiCloud::derive_request_token();
+		$token = $this->resolve_cloud_token();
 		if ( '' !== $token ) {
 			$this->api_key = $token;
 		}
@@ -89,12 +105,17 @@ class WenpaiCloudImageProvider extends AbstractImageProvider {
 			: '1024x1024';
 		$n     = isset( $options['n'] ) ? max( 1, (int) $options['n'] ) : 1;
 
-		$url      = $this->base_url . 'images/generations';
+		$url     = $this->base_url . 'images/generations';
+		$headers = $this->getHeaders();
+		if ( class_exists( '\WPMind\Multisite\NetworkPool' ) ) {
+			$headers = \WPMind\Multisite\NetworkPool::maybe_inject_subsite_header( WenpaiCloud::PROVIDER_ID, $url, $headers );
+		}
+
 		$response = wp_remote_post(
 			$url,
 			[
 				'timeout'               => $this->timeout,
-				'headers'               => $this->getHeaders(),
+				'headers'               => $headers,
 				'body'                  => wp_json_encode(
 					[
 						'model'  => $model,

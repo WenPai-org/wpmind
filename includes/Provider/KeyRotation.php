@@ -152,6 +152,18 @@ final class KeyRotation {
 			);
 		}
 
+		if ( class_exists( '\WPMind\Multisite\NetworkPool' )
+			&& \WPMind\Multisite\NetworkPool::is_subsite_rebind_blocked( $provider_id )
+			&& ( ! \WPMind\Multisite\NetworkPool::is_multisite_enabled() || ! current_user_can( 'manage_network_options' ) )
+		) {
+			return array(
+				'ok'          => false,
+				'message'     => __( '该服务商密钥已被锁定，当前站点不可改绑或轮换', 'wpmind' ),
+				'error_class' => 'provider_locked',
+				'latency_ms'  => 0,
+			);
+		}
+
 		$repo   = new EndpointRepository();
 		$target = $repo->connection_test_target( $provider_id, $new_key, $posted_url );
 		if ( is_wp_error( $target ) ) {

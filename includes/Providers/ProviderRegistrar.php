@@ -47,7 +47,10 @@ class ProviderRegistrar {
 			// custom_base_url is only honored by the native HTTP path; SDK provider
 			// classes use vendor default endpoints. Skip SDK registration when a
 			// custom base URL is configured to avoid wrong-endpoint requests.
-			if ( ! empty( $endpoints[ $key ]['custom_base_url'] ) ) {
+			$resolved_ep = class_exists( '\WPMind\Provider\EndpointRepository' )
+				? ( new \WPMind\Provider\EndpointRepository() )->get( (string) $key )
+				: null;
+			if ( ! empty( $endpoints[ $key ]['custom_base_url'] ) || ( null !== $resolved_ep && '' !== $resolved_ep->custom_base_url ) ) {
 				continue;
 			}
 
@@ -60,8 +63,11 @@ class ProviderRegistrar {
 			// and list them for credential setup.
 			$registry->registerProvider( $provider_class );
 
-			// Credential resolution: locked key > wpmind option > WP 7.x Connectors fallback.
-			$api_key = \WPMind\Provider\WenpaiCloud::locked_api_key( (string) $key );
+			// Credential resolution (4-tier): wp-config > Multisite network locked > site/subsite > WP 7.x Connectors.
+			$api_key = null !== $resolved_ep ? trim( $resolved_ep->api_key ) : '';
+			if ( '' === $api_key ) {
+				$api_key = \WPMind\Provider\WenpaiCloud::locked_api_key( (string) $key );
+			}
 			if ( '' === $api_key ) {
 				$api_key = isset( $endpoints[ $key ]['api_key'] ) && is_string( $endpoints[ $key ]['api_key'] )
 					? trim( $endpoints[ $key ]['api_key'] )
