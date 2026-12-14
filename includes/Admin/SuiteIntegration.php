@@ -566,23 +566,27 @@ final class SuiteIntegration {
 			}
 		}
 
-		// 2. 笔笙 HTML（Bisheng HTML）.
-		if ( defined( 'BISHENG_HTML_VERSION' ) || class_exists( 'BishengHtml_Settings', false ) ) {
-			$bh_cb    = [ 'BishengHtml_AI', 'wpmind_available' ];
+		// 2. 笔笙（Bisheng，兼容旧版 bisheng-html）.
+		if ( defined( 'BISHENG_VERSION' ) || class_exists( 'Bisheng_Settings', false ) || defined( 'BISHENG_HTML_VERSION' ) || class_exists( 'BishengHtml_Settings', false ) ) {
+			$bh_cb    = class_exists( 'Bisheng_AI', false ) ? [ 'Bisheng_AI', 'wpmind_available' ] : [ 'BishengHtml_AI', 'wpmind_available' ];
 			$bh_ready = is_callable( $bh_cb )
 				? (bool) call_user_func( $bh_cb )
 				: ( function_exists( 'wpmind_is_available' ) && wpmind_is_available() );
 			$bh_req   = (int) ( $by_caller['bisheng']['requests'] ?? 0 ) + (int) ( $by_caller['bisheng-html']['requests'] ?? 0 );
 			$bh_tok   = (int) ( $by_caller['bisheng']['tokens'] ?? 0 ) + (int) ( $by_caller['bisheng-html']['tokens'] ?? 0 );
+			$bh_ver   = defined( 'BISHENG_VERSION' )
+				? (string) constant( 'BISHENG_VERSION' )
+				: ( defined( 'BISHENG_HTML_VERSION' ) ? (string) constant( 'BISHENG_HTML_VERSION' ) : '' );
+			$bh_slug  = ( defined( 'BISHENG_VERSION' ) || class_exists( 'Bisheng_Settings', false ) ) ? 'bisheng' : 'bisheng-html';
 			if ( $bh_ready || $bh_req > 0 ) {
-				$items['bisheng-html'] = [
-					'slug'         => 'bisheng-html',
-					'name'         => __( '笔笙 HTML（Bisheng）', 'wpmind' ),
+				$items['bisheng'] = [
+					'slug'         => 'bisheng',
+					'name'         => __( '笔笙（Bisheng）', 'wpmind' ),
 					'desc'         => __( '页面与代码生成已连接文派心思公共接口。', 'wpmind' ),
 					'feature'      => __( 'AI 页面生成', 'wpmind' ),
 					'icon'         => 'sparkle',
-					'version'      => defined( 'BISHENG_HTML_VERSION' ) ? (string) constant( 'BISHENG_HTML_VERSION' ) : '',
-					'settings_url' => $menu_url( 'bisheng-html' ),
+					'version'      => $bh_ver,
+					'settings_url' => $menu_url( $bh_slug ),
 					'requests'     => $bh_req,
 					'tokens'       => $bh_tok,
 					'active'       => true,
