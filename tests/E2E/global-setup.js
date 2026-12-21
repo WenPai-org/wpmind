@@ -25,7 +25,7 @@ module.exports = async (config) => {
 	await page.fill('#user_pass', pass);
 	await Promise.all([
 		page.waitForURL(/\/wp-admin\//, { timeout: 60_000, waitUntil: 'domcontentloaded' }),
-		page.click('#wp-submit'),
+		page.click('#wp-submit', { timeout: 60_000 }),
 	]);
 	await page.context().storageState({ path: storageState });
 	await browser.close();

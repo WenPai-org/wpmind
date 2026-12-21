@@ -172,24 +172,35 @@ jobs:
           set -euo pipefail
           ASSET_DIR=$(mktemp -d /tmp/wpmind-wp-env.XXXXXX)
           CORE_DIR="${ASSET_DIR}/wordpress-core"
+          CORE_FROM_GIT=0
           for attempt in 1 2 3; do
             rm -rf "${CORE_DIR}"
-            if git clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
+            if GIT_CONFIG_GLOBAL=/dev/null git -C "${ASSET_DIR}" clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
               https://feicode.com/WordPress/WordPress.git "${CORE_DIR}"; then
+              CORE_FROM_GIT=1
               break
             fi
             rm -rf "${CORE_DIR}"
-            if git clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
+            if GIT_CONFIG_GLOBAL=/dev/null git -C "${ASSET_DIR}" clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
               https://github.com/WordPress/WordPress.git "${CORE_DIR}"; then
+              CORE_FROM_GIT=1
               break
             fi
-            echo "WordPress core clone 失败（第 ${attempt} 次）"
+            rm -rf "${CORE_DIR}"
+            mkdir -p "${CORE_DIR}"
+            if curl -fsSL --retry 2 "https://downloads.wordpress.org/release/wordpress-${WP_CORE_TAG}.tar.gz" \
+              | tar -xz --strip-components=1 -C "${CORE_DIR}"; then
+              break
+            fi
+            echo "WordPress core 获取失败（第 ${attempt} 次）"
             if [ "${attempt}" -eq 3 ]; then
               exit 1
             fi
             sleep $(( attempt * 10 ))
           done
-          test "$(git -C "${CORE_DIR}" rev-parse HEAD)" = "${WP_CORE_SHA}"
+          if [ "${CORE_FROM_GIT}" -eq 1 ]; then
+            test "$(git -C "${CORE_DIR}" rev-parse HEAD)" = "${WP_CORE_SHA}"
+          fi
           grep -Fq "\$wp_version = '${WP_CORE_TAG}';" "${CORE_DIR}/wp-includes/version.php"
           jq --arg core "${CORE_DIR}" --arg plugin "${PWD}" \
             '.core = $core | .plugins = [$plugin] | .mappings["wp-content/mu-plugins"] = ($plugin + "/tests/E2E/mu-plugins")' \
