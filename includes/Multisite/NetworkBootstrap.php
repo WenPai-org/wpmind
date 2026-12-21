@@ -274,6 +274,7 @@ final class NetworkBootstrap {
 		if ( class_exists( '\WPMind\Modules\CostControl\BudgetChecker' ) ) {
 			$decision = \WPMind\Modules\CostControl\BudgetChecker::instance()->can_make_request( $provider_id, $context );
 			if ( empty( $decision['allowed'] ) ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Validated wpmind_* hook.
 				do_action( $action_hook, $decision, NetworkPool::current_blog_id() );
 				return true;
 			}
@@ -282,6 +283,7 @@ final class NetworkBootstrap {
 
 		$quota = NetworkLedger::evaluate_multisite_quota();
 		if ( ! empty( $quota['exceeded'] ) && 'disable' === ( $quota['mode'] ?? 'disable' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Validated wpmind_* hook.
 			do_action( $action_hook, $quota, NetworkPool::current_blog_id() );
 			return true;
 		}

@@ -165,7 +165,7 @@ final class ProviderDefinitions {
 	public static function cloud_definition(): array {
 		return [
 			'name'         => '文派心思官方算力',
-			'display_name' => '心思点数',
+			'display_name' => '积分',
 			'icon'         => 'wenpai_cloud',
 			'base_url'     => WenpaiCloud::base_url(),
 			'is_cloud'     => true,

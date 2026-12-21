@@ -31,7 +31,7 @@ use WPMind\Routing\IntelligentRouter;
 	$cloud_on    = ! empty( $cloud['enabled'] );
 	$cloud_bound = ! empty( $cloud['bound'] );
 	$cloud_ready = $cloud_on && $cloud_bound;
-	$unit_label  = (string) ( $cloud['unit_label'] ?? __( '心思点数', 'wpmind' ) );
+	$unit_label  = (string) ( $cloud['unit_label'] ?? __( '积分', 'wpmind' ) );
 
 	$modules      = class_exists( ModuleLoader::class ) ? ModuleLoader::instance()->get_modules() : [];
 	$active_count = count( array_filter( $modules, static fn( $m ) => ! empty( $m['enabled'] ) ) );
@@ -162,7 +162,7 @@ use WPMind\Routing\IntelligentRouter;
 			'state'   => 'bad',
 			'icon'    => 'alert',
 			'title'   => __( '还没有配置 AI 服务', 'wpmind' ),
-			'desc'    => __( '开启文派心思官方算力（心思点数）或填入任意服务商 API Key 后即可使用。', 'wpmind' ),
+			'desc'    => __( '开启文派心思官方算力（统一积分）或填入任意服务商 API Key 后即可使用。', 'wpmind' ),
 			'actions' => [
 				[
 					'label'   => __( '开启心思 AI', 'wpmind' ),

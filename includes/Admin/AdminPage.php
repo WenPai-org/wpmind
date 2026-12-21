@@ -340,18 +340,37 @@ final class AdminPage {
 	}
 
 	/**
-	 * 清理心思 AI 自定义网关地址.
+	 * 清理心思 AI 自定义网关地址（强制公网 HTTPS 且遵循常量锁定，若存在受管令牌则仅允许官方白名单宿主）.
 	 *
 	 * @param mixed $input 输入值.
 	 * @return string 清理后的 URL（空字符串表示使用默认地址）.
 	 */
 	public function sanitize_cloud_base_url( $input ): string {
+		$existing     = get_option( WenpaiCloud::OPTION_BASE_URL, '' );
+		$existing_str = is_string( $existing ) ? trim( $existing ) : '';
+
+		if ( defined( 'WPMIND_CLOUD_BASE_URL' ) && is_string( constant( 'WPMIND_CLOUD_BASE_URL' ) ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_BASE_URL' ) ) ) {
+			return $existing_str;
+		}
+
 		$raw = trim( (string) $input );
 		if ( '' === $raw ) {
 			return '';
 		}
-		$url = esc_url_raw( $raw, [ 'https', 'http' ] );
-		return '' !== $url ? untrailingslashit( $url ) : '';
+
+		$valid = WenpaiCloud::validate_https_url( $raw, false );
+		if ( '' === $valid ) {
+			if ( function_exists( 'add_settings_error' ) ) {
+				add_settings_error(
+					'wpmind_messages',
+					'wpmind_invalid_cloud_base_url',
+					__( '自定义网关地址无效：仅允许公网 HTTPS 地址，且不能包含账号、查询参数或内网地址。', 'wpmind' )
+				);
+			}
+			return '' !== WenpaiCloud::validate_https_url( $existing_str, false ) ? $existing_str : '';
+		}
+
+		return $valid;
 	}
 
 	/**
@@ -634,18 +653,42 @@ final class AdminPage {
 	}
 
 	/**
-	 * 清理独立授权令牌：表单留空时保留原有令牌，避免简单模式保存或未改密码框时被清空。
+	 * 清理独立授权令牌：统一通过 Secrets::encrypt() 认证加密存库（Sodium 优先，失败关闭），
+	 * 表单留空时保留（并平滑升级加密）原有令牌，且强制 autoload=false。
 	 *
 	 * @param mixed $input 输入值.
-	 * @return string
+	 * @return string 加密后的密文或空串.
 	 */
 	public function sanitize_cloud_token( $input ): string {
+		if ( function_exists( 'wp_set_option_autoload' ) ) {
+			wp_set_option_autoload( WenpaiCloud::OPTION_TOKEN, false );
+		}
+
+		$existing_raw = get_option( WenpaiCloud::OPTION_TOKEN, '' );
+		$existing_str = is_string( $existing_raw ) ? trim( $existing_raw ) : '';
+
+		if ( defined( 'WPMIND_CLOUD_TOKEN' ) && is_string( constant( 'WPMIND_CLOUD_TOKEN' ) ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_TOKEN' ) ) ) {
+			return '' !== $existing_str && Secrets::is_encrypted( $existing_str )
+				? $existing_str
+				: Secrets::encrypt( $existing_str );
+		}
+
 		$trimmed = is_string( $input ) ? trim( $input ) : '';
 		if ( '' === $trimmed ) {
-			$existing = get_option( WenpaiCloud::OPTION_TOKEN, '' );
-			return is_string( $existing ) ? trim( $existing ) : '';
+			if ( '' === $existing_str ) {
+				return '';
+			}
+			return Secrets::is_encrypted( $existing_str )
+				? $existing_str
+				: Secrets::encrypt( $existing_str );
 		}
-		return sanitize_text_field( $trimmed );
+
+		$clean = sanitize_text_field( $trimmed );
+		if ( '' === $clean ) {
+			return '';
+		}
+
+		return Secrets::encrypt( $clean );
 	}
 
 	/**
@@ -672,7 +715,9 @@ final class AdminPage {
 	}
 
 	/**
-	 * 处理文派云授权回调：校验一次性 state、换取或接收令牌、写入本地 option 并跳回心思 AI 页。
+	 * 处理文派云授权回调：校验一次性 state、仅允许通过一次性授权码 code 服务端换取令牌并加密存库。
+	 *
+	 * 安全红线：严禁接收 URL Query 明文 `?token=` 参数，防止令牌泄露至访问日志、代理日志与 Referer。
 	 *
 	 * @return void
 	 */
@@ -684,7 +729,6 @@ final class AdminPage {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Protected by one-time cryptographic state bound to user_id.
 		$state     = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 		$code      = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
-		$raw_token = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '';
 		$site_uuid = isset( $_GET['site_uuid'] ) ? sanitize_text_field( wp_unslash( $_GET['site_uuid'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -705,44 +749,7 @@ final class AdminPage {
 			exit;
 		}
 
-		$token = '';
-		if ( '' !== $code ) {
-			$exchanged = WenpaiCloud::exchange_connect_code( $code, $site_uuid );
-			if ( is_wp_error( $exchanged ) ) {
-				wp_safe_redirect(
-					self::url(
-						[
-							'tab'          => 'cloud',
-							'cloud_notice' => 'exchange_failed',
-						]
-					)
-				);
-				exit;
-			}
-			$token = $exchanged['token'];
-			if ( '' !== $exchanged['site_uuid'] ) {
-				update_option( WenpaiCloud::OPTION_SITE_UUID, $exchanged['site_uuid'], false );
-			}
-			if ( null !== $exchanged['credits_balance'] || null !== $exchanged['credits_limit_month'] ) {
-				$credits = [
-					'updated_at' => time(),
-				];
-				if ( null !== $exchanged['credits_balance'] ) {
-					$credits['remaining'] = $exchanged['credits_balance'];
-				}
-				if ( null !== $exchanged['credits_limit_month'] ) {
-					$credits['limit'] = $exchanged['credits_limit_month'];
-				}
-				update_option( WenpaiCloud::OPTION_CREDITS, $credits, false );
-			}
-		} elseif ( '' !== $raw_token ) {
-			$token = $raw_token;
-			if ( '' !== $site_uuid ) {
-				update_option( WenpaiCloud::OPTION_SITE_UUID, $site_uuid, false );
-			}
-		}
-
-		if ( '' === $token ) {
+		if ( '' === $code ) {
 			wp_safe_redirect(
 				self::url(
 					[
@@ -754,7 +761,49 @@ final class AdminPage {
 			exit;
 		}
 
-		WenpaiCloud::save_standalone_token( $token );
+		$exchanged = WenpaiCloud::exchange_connect_code( $code, $site_uuid );
+		if ( is_wp_error( $exchanged ) ) {
+			wp_safe_redirect(
+				self::url(
+					[
+						'tab'          => 'cloud',
+						'cloud_notice' => 'exchange_failed',
+					]
+				)
+			);
+			exit;
+		}
+
+		$token = $exchanged['token'];
+		if ( '' === $token || ! WenpaiCloud::save_standalone_token( $token ) ) {
+			wp_safe_redirect(
+				self::url(
+					[
+						'tab'          => 'cloud',
+						'cloud_notice' => 'missing_token',
+					]
+				)
+			);
+			exit;
+		}
+
+		if ( '' !== $exchanged['site_uuid'] ) {
+			update_option( WenpaiCloud::OPTION_SITE_UUID, $exchanged['site_uuid'], false );
+		}
+		if ( null !== $exchanged['credits_balance'] || null !== $exchanged['credits_limit_month'] ) {
+			$credits = [
+				'updated_at' => time(),
+			];
+			if ( null !== $exchanged['credits_balance'] ) {
+				$credits['remaining']             = $exchanged['credits_balance'];
+				$credits['available_for_service'] = $exchanged['credits_balance'];
+			}
+			if ( null !== $exchanged['credits_limit_month'] ) {
+				$credits['limit'] = $exchanged['credits_limit_month'];
+			}
+			update_option( WenpaiCloud::OPTION_CREDITS, $credits, false );
+		}
+
 		update_option( WenpaiCloud::OPTION_ENABLED, '1' );
 
 		wp_safe_redirect(

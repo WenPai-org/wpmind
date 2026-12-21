@@ -345,10 +345,29 @@ if ( ! function_exists( 'wp_json_encode' ) ) {
 
 if ( ! function_exists( 'wp_remote_request' ) ) {
 	function wp_remote_request( string $url, array $args = [] ) {
+		if ( ! empty( $args['reject_unsafe_urls'] ) && function_exists( 'wp_http_validate_url' ) && false === wp_http_validate_url( $url ) ) {
+			return new WP_Error( 'http_request_failed', 'A valid URL was not provided.' );
+		}
 		if ( isset( $GLOBALS['wpmind_test_http_handler'] ) && is_callable( $GLOBALS['wpmind_test_http_handler'] ) ) {
 			return ( $GLOBALS['wpmind_test_http_handler'] )( $url, $args );
 		}
 		return new WP_Error( 'http_request_failed', 'no test http handler' );
+	}
+}
+
+if ( ! function_exists( 'wp_safe_remote_get' ) ) {
+	function wp_safe_remote_get( string $url, array $args = [] ) {
+		$args['method']             = 'GET';
+		$args['reject_unsafe_urls'] = true;
+		return wp_remote_request( $url, $args );
+	}
+}
+
+if ( ! function_exists( 'wp_safe_remote_post' ) ) {
+	function wp_safe_remote_post( string $url, array $args = [] ) {
+		$args['method']             = 'POST';
+		$args['reject_unsafe_urls'] = true;
+		return wp_remote_request( $url, $args );
 	}
 }
 

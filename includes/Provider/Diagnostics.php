@@ -204,15 +204,19 @@ final class Diagnostics {
 	 */
 	public static function redact_tree( $data, array $known_keys = array() ) {
 		$banned = array(
-			'api_key'       => true,
-			'key_meta'      => true,
-			'fingerprint'   => true,
-			'authorization' => true,
-			'secret'        => true,
-			'secret_key'    => true,
-			'access_token'  => true,
-			'token'         => true,
-			'password'      => true,
+			'api_key'         => true,
+			'key_meta'        => true,
+			'fingerprint'     => true,
+			'authorization'   => true,
+			'secret'          => true,
+			'secret_key'      => true,
+			'access_token'    => true,
+			'service_token'   => true,
+			'site_credential' => true,
+			'token'           => true,
+			'code'            => true,
+			'card_code'       => true,
+			'password'        => true,
 		);
 
 		if ( is_string( $data ) ) {
@@ -252,6 +256,14 @@ final class Diagnostics {
 				if ( '' !== $ep->api_key ) {
 					$keys[] = $ep->api_key;
 				}
+			}
+			$cloud_ep = $repo->get( WenpaiCloud::PROVIDER_ID );
+			if ( '' !== $cloud_ep->api_key ) {
+				$keys[] = $cloud_ep->api_key;
+			}
+			$standalone = WenpaiCloud::read_standalone_token();
+			if ( '' !== $standalone ) {
+				$keys[] = $standalone;
 			}
 		} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
 			// Ignore early boot / incomplete test stack.

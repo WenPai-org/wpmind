@@ -199,11 +199,11 @@ final class GovernanceToolsBridge {
 
 		return [
 			'wpmind/get-providers'         => [
-				'label'               => __( 'WPMind 获取服务商与网络锁定状态', 'wpmind' ),
-				'description'         => __( '只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态（不含任何密钥明文）。', 'wpmind' ),
-				'category'            => self::CATEGORY,
-				'annotations'         => $readonly_annotations,
-				'input_schema'        => [
+				'label'                 => __( 'WPMind 获取服务商与网络锁定状态', 'wpmind' ),
+				'description'           => __( '只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态（不含任何密钥明文）。', 'wpmind' ),
+				'category'              => self::CATEGORY,
+				'annotations'           => $readonly_annotations,
+				'input_schema'          => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
 					'properties'           => [
@@ -244,8 +244,8 @@ final class GovernanceToolsBridge {
 				'execute_callback'      => [ self::class, 'execute_get_usage_stats' ],
 			],
 			'wpmind/get-budget-status'     => [
-				'label'                 => __( 'WPMind 获取预算与配额触顶状态', 'wpmind' ),
-				'description'           => __( '只读返回当前站点月度消耗、站内预算限额、多站点双层配额及是否触顶或触发降级。', 'wpmind' ),
+				'label'                 => __( 'WPMind 获取预算与额度触顶状态', 'wpmind' ),
+				'description'           => __( '只读返回当前站点月度消耗、站内预算限额、多站点双层额度及是否触顶或触发降级。', 'wpmind' ),
 				'category'              => self::CATEGORY,
 				'annotations'           => $readonly_annotations,
 				'input_schema'          => [
@@ -264,8 +264,8 @@ final class GovernanceToolsBridge {
 				'execute_callback'      => [ self::class, 'execute_get_budget_status' ],
 			],
 			'wpmind/network-usage-summary' => [
-				'label'                 => __( 'WPMind 获取多站点全网用量与子站配额汇总', 'wpmind' ),
-				'description'           => __( '仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗与配额触顶状态。', 'wpmind' ),
+				'label'                 => __( 'WPMind 获取多站点全网用量与子站额度汇总', 'wpmind' ),
+				'description'           => __( '仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗与额度触顶状态。', 'wpmind' ),
 				'category'              => self::CATEGORY,
 				'annotations'           => $readonly_annotations,
 				'input_schema'          => [

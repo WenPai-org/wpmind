@@ -327,16 +327,16 @@ use WPMind\Modules\CostControl\UsageTracker;
 							foreach ( $usage_stats['providers'] as $provider_id => $provider_stats ) :
 								$provider_id   = (string) $provider_id;
 								$is_cloud_row  = 'wenpai_cloud' === $provider_id;
-								$row_currency  = $is_cloud_row ? __( '心思点数', 'wpmind' ) : UsageTracker::get_currency( $provider_id );
+								$row_currency  = $is_cloud_row ? __( '积分', 'wpmind' ) : UsageTracker::get_currency( $provider_id );
 								$row_credits   = (int) ( $provider_stats['total_credits'] ?? 0 );
 								$row_cost_text = $is_cloud_row
 									? ( $row_credits > 0
 										? sprintf(
-											/* translators: %s: Mind Credits consumed */
-											__( '%s 点数', 'wpmind' ),
+											/* translators: %s: Unified Credits consumed */
+											__( '%s 积分', 'wpmind' ),
 											number_format_i18n( $row_credits )
 										)
-										: __( '点数计费', 'wpmind' ) )
+										: __( '积分计费', 'wpmind' ) )
 									: UsageTracker::format_cost( (float) ( $provider_stats['total_cost'] ?? 0 ), $row_currency );
 								?>
 								<tr>

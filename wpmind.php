@@ -256,7 +256,7 @@ final class WPMind {
 	private function load_custom_endpoints(): void {
 		// 后台首次构造 ModelCatalog 前先让 RemoteCatalog 有机会刷新，避免过期后首个请求读旧表.
 		if ( is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() ) ) {
-			Provider\Catalog\RemoteCatalog::maybe_refresh();
+			Provider\Catalog\RemoteCatalog::schedule_refresh_if_stale();
 		}
 
 		$repository = new Provider\EndpointRepository();
@@ -870,7 +870,7 @@ function activate(): void {
 	}
 
 	if ( false === get_option( 'wpmind_request_timeout' ) ) {
-		add_option( 'wpmind_request_timeout', 60, '', false ); // autoload = false
+		add_option( 'wpmind_request_timeout', 60, '', false ); // autoload = false.
 	}
 
 	// 版本化数据迁移（自动更新不会走到这里，所以 plugins_loaded 上也挂了一份）.
