@@ -116,20 +116,31 @@
 						{
 							label: '命中',
 							data: hitsData,
-							borderColor: '#10b981',
-							backgroundColor: 'rgba(16, 185, 129, 0.1)',
+							borderColor: '#3858e9',
+							backgroundColor: 'rgba(56, 88, 233, 0.08)',
+							borderWidth: 2,
 							fill: true,
-							tension: 0.3,
-							pointRadius: 3
+							tension: 0.35,
+							pointRadius: 2.5,
+							pointHoverRadius: 4,
+							pointBackgroundColor: '#ffffff',
+							pointBorderColor: '#3858e9',
+							pointBorderWidth: 1.5
 						},
 						{
 							label: '未命中',
 							data: missesData,
-							borderColor: '#ef4444',
-							backgroundColor: 'rgba(239, 68, 68, 0.1)',
-							fill: true,
-							tension: 0.3,
-							pointRadius: 3
+							borderColor: '#9ca3af',
+							backgroundColor: 'transparent',
+							borderDash: [ 4, 4 ],
+							borderWidth: 1.5,
+							fill: false,
+							tension: 0.35,
+							pointRadius: 2,
+							pointHoverRadius: 4,
+							pointBackgroundColor: '#ffffff',
+							pointBorderColor: '#9ca3af',
+							pointBorderWidth: 1.5
 						}
 					]
 				},
@@ -143,15 +154,34 @@
 							labels: {
 								usePointStyle: true,
 								pointStyle: 'circle',
-								padding: 16,
+								boxWidth: 7,
+								boxHeight: 7,
+								padding: 14,
+								color: '#6b7280',
 								font: { size: 12 }
 							}
 						}
 					},
 					scales: {
+						x: {
+							grid: { display: false },
+							border: { display: false },
+							ticks: {
+								color: '#6b7280',
+								font: { size: 11 }
+							}
+						},
 						y: {
 							beginAtZero: true,
-							ticks: { precision: 0 }
+							suggestedMax: 5,
+							border: { display: false },
+							grid: { color: 'rgba(15, 23, 42, 0.06)' },
+							ticks: {
+								precision: 0,
+								maxTicksLimit: 5,
+								color: '#6b7280',
+								font: { size: 11 }
+							}
 						}
 					}
 				}

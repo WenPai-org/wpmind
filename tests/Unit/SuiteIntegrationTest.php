@@ -306,5 +306,48 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertSame( 12, $list[0]['requests'] );
 		$this->assertSame( 3400, $list[0]['tokens'] );
 		$this->assertTrue( $list[0]['active'] );
+		$this->assertSame( '已联动', $list[0]['status'] );
+		$this->assertSame( 'ok', $list[0]['status_tone'] );
+	}
+
+	public function test_ecosystem_integrations_detects_active_plugins_before_api_key(): void {
+		$GLOBALS['wpmind_test_options']['active_plugins'] = [
+			'wp-china-yes/wp-china-yes.php',
+			'bisheng/bisheng.php',
+			'wpslug/wpslug.php',
+		];
+
+		$list = SuiteIntegration::ecosystem_integrations();
+		$by_slug = [];
+		foreach ( $list as $item ) {
+			$by_slug[ $item['slug'] ] = $item;
+		}
+
+		$this->assertArrayHasKey( 'wp-china-yes', $by_slug );
+		$this->assertSame( '文派叶子（WPCY.COM）', $by_slug['wp-china-yes']['name'] );
+		$this->assertSame( 'wpcy', $by_slug['wp-china-yes']['icon'] );
+		$this->assertSame( '已联动', $by_slug['wp-china-yes']['status'] );
+		$this->assertSame( 'ok', $by_slug['wp-china-yes']['status_tone'] );
+
+		$this->assertArrayHasKey( 'bisheng', $by_slug );
+		$this->assertSame( '笔笙编辑器（Bisheng）', $by_slug['bisheng']['name'] );
+		$this->assertSame( 'bisheng', $by_slug['bisheng']['icon'] );
+		$this->assertSame( '待配置模型', $by_slug['bisheng']['status'] );
+		$this->assertSame( 'warn', $by_slug['bisheng']['status_tone'] );
+
+		$this->assertArrayHasKey( 'wpslug', $by_slug );
+		$this->assertSame( '未开启 AI', $by_slug['wpslug']['status'] );
+		$this->assertSame( 'mute', $by_slug['wpslug']['status_tone'] );
+	}
+
+	public function test_filter_site_diagnostics_registers_wpmind_entry(): void {
+		$entries = SuiteIntegration::filter_site_diagnostics( [ 'other' => [ 'slug' => 'other' ] ] );
+
+		$this->assertArrayHasKey( 'other', $entries );
+		$this->assertArrayHasKey( 'wpmind', $entries );
+		$this->assertSame( 'wpmind', $entries['wpmind']['slug'] );
+		$this->assertSame( '文派心思', $entries['wpmind']['label'] );
+		$this->assertSame( 'WPMind', $entries['wpmind']['plugin_name'] );
+		$this->assertStringContainsString( '模块 · ', $entries['wpmind']['summary'] );
 	}
 }

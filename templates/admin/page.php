@@ -120,10 +120,11 @@ $wpmind_current = in_array( $wpmind_view, [ 'cloud', 'routing' ], true )
 $wpmind_shell_args = [
 	'slug'           => 'wpmind',
 	'name'           => $wpmind_display['brand'],
-	'mark_html'      => $wpmind_icon( 'services' ),
+	'mark_html'      => $wpmind_kit_icon( 'wpmind' ) ?: $wpmind_icon( 'services' ),
 	'home_url'       => $wpmind_url( 'overview' ),
 	'current'        => 'help' === $wpmind_view ? 'help' : $wpmind_current,
 	'main_class'     => 'wenpai-measure-wide',
+	'row_icon_style' => 'bare',
 	'tabs'           => array_map(
 		static function ( array $t ) use ( $wpmind_icon ): array {
 			$t['icon_html'] = $wpmind_icon( $t['icon'] );
@@ -157,34 +158,16 @@ if ( file_exists( $wpmind_view_file ) ) {
 	include WPMIND_PLUGIN_DIR . 'templates/admin/views/overview.php';
 }
 
-$wpmind_footer_links = [];
-if ( '' !== $wpmind_display['docs_url'] ) {
-	$wpmind_footer_links[] = [
-		'url'   => $wpmind_display['docs_url'],
-		'label' => __( '文档', 'wpmind' ),
-	];
-}
-if ( '' !== $wpmind_display['github_url'] ) {
-	$wpmind_footer_links[] = [
-		'url'   => $wpmind_display['github_url'],
-		'label' => 'GitHub',
-	];
-}
-
 if ( class_exists( 'Wenpai_Admin_Shell', false ) ) {
 	Wenpai_Admin_Shell::close(
 		[
-			'version'       => $wpmind_display['brand'] . ' v' . WPMIND_VERSION,
-			'links'         => $wpmind_footer_links,
+			'version'       => ! empty( $wpmind_display['whitelabel'] )
+				? $wpmind_display['brand'] . ' ' . WPMIND_VERSION
+				: $wpmind_display['plugin_name'] . ' ' . WPMIND_VERSION,
+			'doc_url'       => $wpmind_display['docs_url'],
+			'doc_label'     => __( '使用文档', 'wpmind' ),
 			'new_tab_label' => __( '（在新标签页打开）', 'wpmind' ),
 			'whitelabel'    => ! empty( $wpmind_display['whitelabel'] ),
-			'feedback'      => [
-				'category_id'    => 15,
-				'tags'           => [ 'wpmind', 'bug' ],
-				'plugin_slug'    => 'wpmind',
-				'plugin_version' => WPMIND_VERSION,
-				'label'          => __( '问题反馈', 'wpmind' ),
-			],
 		]
 	);
 } else {

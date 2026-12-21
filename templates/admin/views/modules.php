@@ -76,7 +76,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 
 	$lede = sprintf(
 		/* translators: 1: enabled count, 2: total count */
-		__( '已开启 %1$d / %2$d 个内置模块，开关即点即存；已启用文派心思联动的生态插件会显示在下方列表。', 'wpmind' ),
+		__( '已开启 %1$d / %2$d 个内置模块，开关即点即存。', 'wpmind' ),
 		$wpmind_enabled,
 		$wpmind_total
 	);
@@ -87,7 +87,6 @@ use WPMind\Modules\CostControl\UsageTracker;
 	<?php if ( ! empty( $wpmind_on_list ) ) : ?>
 		<?php
 		$grid_items = [];
-		$card_index = 0;
 		foreach ( $wpmind_on_list as $mod_id => $mod ) {
 			$mod_id  = (string) $mod_id;
 			$is_core = empty( $mod['can_disable'] );
@@ -97,15 +96,13 @@ use WPMind\Modules\CostControl\UsageTracker;
 			$status  = $is_core ? __( '核心模块', 'wpmind' ) : __( '已开启', 'wpmind' );
 			if ( '' !== $badge ) {
 				$status .= ' · ' . $badge;
-			} elseif ( ! empty( $mod['version'] ) ) {
-				$status .= ' · v' . (string) $mod['version'];
 			}
 
 			$item = [
 				'title'        => (string) ( $mod['name'] ?? $mod_id ),
 				'desc'         => (string) ( $mod['description'] ?? '' ),
 				'icon_html'    => $wpmind_module_icon( $mod_id, $mod ),
-				'tone'         => $card_index < 3 ? 'ok' : '',
+				'tone'         => '',
 				'control_html' => $wpmind_module_switch( $mod_id, $mod ),
 				'status'       => $status,
 				'status_tone'  => 'ok',
@@ -131,7 +128,6 @@ use WPMind\Modules\CostControl\UsageTracker;
 				$item['action_variant'] = 'ghost';
 			}
 			$grid_items[] = $item;
-			++$card_index;
 		}
 		Wenpai_Admin_UI::module_grid( [ 'items' => $grid_items ] );
 		?>
@@ -162,9 +158,6 @@ use WPMind\Modules\CostControl\UsageTracker;
 			if ( '' !== $badge_html ) {
 				$title_html .= ' ' . $badge_html;
 			}
-			if ( ! empty( $mod['version'] ) ) {
-				$title_html .= ' <span class="meta">v' . esc_html( (string) $mod['version'] ) . '</span>';
-			}
 
 			Wenpai_Admin_UI::row(
 				[
@@ -188,28 +181,52 @@ use WPMind\Modules\CostControl\UsageTracker;
 	<?php endif; ?>
 
 	<?php
-	// ---- 列表卡：已安装并开启文派心思联动的生态插件 ----
-	$eco_count = count( $ecosystem_plugins );
+	// ---- 列表卡：已安装并启用的文派生态插件 ----
+	$eco_count       = count( $ecosystem_plugins );
+	$eco_ready_count = 0;
+	foreach ( $ecosystem_plugins as $eco_item ) {
+		if ( 'ok' === $eco_item['status_tone'] ) {
+			++$eco_ready_count;
+		}
+	}
+	if ( 0 === $eco_count ) {
+		$eco_pill_text = sprintf(
+			/* translators: %d: detected ecosystem plugin count */
+			__( '%d 个已识别', 'wpmind' ),
+			0
+		);
+		$eco_pill_state = 'mute';
+	} elseif ( $eco_ready_count === $eco_count ) {
+		$eco_pill_text = sprintf(
+			/* translators: %d: integrated ecosystem plugin count */
+			__( '%d 个已联动', 'wpmind' ),
+			$eco_count
+		);
+		$eco_pill_state = 'ok';
+	} else {
+		$eco_pill_text = sprintf(
+			/* translators: %d: detected ecosystem plugin count */
+			__( '%d 个已检测', 'wpmind' ),
+			$eco_count
+		);
+		$eco_pill_state = $eco_ready_count > 0 ? 'ok' : 'warn';
+	}
+
 	Wenpai_Admin_UI::card_open(
 		[
 			'title'             => __( '生态联动插件', 'wpmind' ),
-			'sub'               => __( '当前站点已安装并开启文派心思 AI 能力的文派生态插件', 'wpmind' ),
 			'tile'              => false,
 			'head_actions_html' => Wenpai_Admin_UI::pill_html(
 				[
-					'text'  => sprintf(
-						/* translators: %d: integrated ecosystem plugin count */
-						__( '%d 个已联动', 'wpmind' ),
-						$eco_count
-					),
-					'state' => $eco_count > 0 ? 'ok' : 'mute',
+					'text'  => $eco_pill_text,
+					'state' => $eco_pill_state,
 				]
 			),
 		]
 	);
 
 	if ( empty( $ecosystem_plugins ) ) {
-		echo '<p class="meta">' . esc_html__( '当前未检测到已开启文派心思联动的生态插件。在文派别名、笔笙、文派合规、文派文档或文派智储中启用 AI 能力后，会自动显示在此列表。', 'wpmind' ) . '</p>';
+		echo '<p class="meta">' . esc_html__( '当前未检测到已启用的文派生态插件。启用文派叶子、笔笙编辑器、文派别名、文派备案、文派文档或文派智储后，会自动显示在此列表。', 'wpmind' ) . '</p>';
 	} else {
 		foreach ( $ecosystem_plugins as $eco ) {
 			$title_html = esc_html( $eco['name'] );
@@ -220,9 +237,6 @@ use WPMind\Modules\CostControl\UsageTracker;
 						'state' => 'mute',
 					]
 				);
-			}
-			if ( '' !== $eco['version'] ) {
-				$title_html .= ' <span class="meta">v' . esc_html( $eco['version'] ) . '</span>';
 			}
 
 			$desc_parts = [];
@@ -241,11 +255,18 @@ use WPMind\Modules\CostControl\UsageTracker;
 				);
 			}
 
+			$eco_status = '' !== $eco['status']
+				? $eco['status']
+				: __( '已联动', 'wpmind' );
+			$eco_tone   = in_array( $eco['status_tone'], [ 'ok', 'warn', 'bad', 'mute' ], true )
+				? $eco['status_tone']
+				: 'ok';
+
 			$right_html = '<div class="wenpai-row wenpai-row--tight">'
 				. Wenpai_Admin_UI::pill_html(
 					[
-						'text'  => __( '已联动', 'wpmind' ),
-						'state' => 'ok',
+						'text'  => $eco_status,
+						'state' => $eco_tone,
 					]
 				);
 			if ( '' !== $eco['settings_url'] ) {
@@ -260,10 +281,15 @@ use WPMind\Modules\CostControl\UsageTracker;
 			}
 			$right_html .= '</div>';
 
+			$eco_icon_key  = '' !== $eco['icon'] ? $eco['icon'] : 'plug';
+			$eco_icon_html = ( class_exists( 'Wenpai_Admin_Icons', false ) && Wenpai_Admin_Icons::has( $eco_icon_key ) )
+				? Wenpai_Admin_Icons::svg( $eco_icon_key )
+				: ( AdminIcons::svg( $eco_icon_key )
+					?: ( class_exists( 'Wenpai_Admin_Icons', false ) ? Wenpai_Admin_Icons::svg( 'plug' ) : AdminIcons::svg( 'package' ) ) );
+
 			Wenpai_Admin_UI::row(
 				[
-					'icon_html'    => AdminIcons::svg( $eco['icon'] ) ?: AdminIcons::svg( 'package' ),
-					'state'        => 'ok',
+					'icon_html'    => $eco_icon_html,
 					'title_html'   => $title_html,
 					'desc'         => implode( ' · ', $desc_parts ),
 					'control_html' => $right_html,

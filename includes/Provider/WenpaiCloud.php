@@ -143,15 +143,15 @@ final class WenpaiCloud {
 		return [
 			self::MODE_PRIMARY    => [
 				'label' => __( '全托管优先', 'wpmind' ),
-				'desc'  => __( '优先走心思 AI，免维护第三方 Key；异常时自动回退自备 Key。', 'wpmind' ),
+				'desc'  => __( '优先使用文派心思官方算力，免维护第三方 Key；异常时自动回退自备 Key。', 'wpmind' ),
 			],
 			self::MODE_FALLBACK   => [
-				'label' => __( '自备优先 · 心思备援', 'wpmind' ),
-				'desc'  => __( '平时走自备 Key，仅在主服务熔断或限流时由心思 AI 自动顶上。', 'wpmind' ),
+				'label' => __( '自备优先', 'wpmind' ),
+				'desc'  => __( '平时走自备 Key，仅在主服务熔断或限流时由文派心思官方算力顶上。', 'wpmind' ),
 			],
 			self::MODE_CAPABILITY => [
 				'label' => __( '按能力补充', 'wpmind' ),
-				'desc'  => __( '常规文本走自备 Key，视觉、生图与深度推理自动走心思 AI。', 'wpmind' ),
+				'desc'  => __( '常规文本走自备 Key，视觉、生图与深度推理自动走文派心思官方算力。', 'wpmind' ),
 			],
 		];
 	}
@@ -408,14 +408,14 @@ final class WenpaiCloud {
 		if ( $status_code < 200 || $status_code >= 300 || ! is_array( $body ) ) {
 			return new \WP_Error(
 				'wpmind_cloud_exchange_failed',
-				__( '文派云授权换取令牌失败，请重试。', 'wpmind' ),
+				__( '文派通行证授权换取令牌失败，请重试。', 'wpmind' ),
 				[ 'status' => $status_code ]
 			);
 		}
 
 		$token = isset( $body['token'] ) && is_string( $body['token'] ) ? trim( $body['token'] ) : '';
 		if ( '' === $token ) {
-			return new \WP_Error( 'wpmind_cloud_empty_token', __( '文派云未返回有效令牌。', 'wpmind' ) );
+			return new \WP_Error( 'wpmind_cloud_empty_token', __( '文派通行证未返回有效令牌。', 'wpmind' ) );
 		}
 
 		return [
@@ -705,7 +705,7 @@ final class WenpaiCloud {
 		if ( '' === $token ) {
 			return new \WP_Error(
 				'wpmind_cloud_unbound',
-				__( '当前站点尚未绑定文派云或填写独立授权令牌。', 'wpmind' )
+				__( '当前站点尚未绑定文派通行证或填写独立授权令牌。', 'wpmind' )
 			);
 		}
 
@@ -736,7 +736,7 @@ final class WenpaiCloud {
 		if ( 401 === $status_code || 403 === $status_code ) {
 			return new \WP_Error(
 				'wpmind_cloud_unauthorized',
-				__( '授权令牌无效或已过期，请重新绑定文派云。', 'wpmind' ),
+				__( '授权令牌无效或已过期，请重新绑定文派通行证。', 'wpmind' ),
 				[ 'status' => $status_code ]
 			);
 		}

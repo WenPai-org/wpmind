@@ -1,7 +1,21 @@
 /*
- * WPMind 产品补充样式（构建于 wenpai-admin-ui v0.13.7 令牌与组件之上）。
+ * WPMind 产品补充样式（构建于 wenpai-admin-ui v0.15.0 令牌与组件之上）。
  * 全站 400 字重、零原始色值、零裸间距 px。
  */
+
+/* ---- WPMind 官方心形品牌标 ---- */
+.wpmind-admin .wenpai-app .wenpai-mark {
+	background: var(--wenpai-mute-soft);
+	border: 1px solid var(--wenpai-line-card);
+	box-sizing: border-box;
+}
+
+.wpmind-admin .wenpai-app .wenpai-mark svg {
+	width: 19px;
+	height: 19px;
+	max-width: 19px;
+	max-height: 19px;
+}
 
 /* ---- 内联品牌与图标微调 ---- */
 .wenpai-tab .wenpai-ico {
@@ -73,6 +87,12 @@
 }
 
 /* ---- 图表容器（包在 kit .wenpai-chart 内） ---- */
+.wpmind-chart .wenpai-chart__plot,
+.wpmind-chart .wenpai-chart-frame__plot {
+	background: var(--wenpai-card);
+	border: 1px solid var(--wenpai-line-soft);
+}
+
 .wpmind-chart .wenpai-chart__plot canvas {
 	display: block;
 	width: 100%;
@@ -174,8 +194,8 @@
 }
 
 .wpmind-ov__stat-k {
-	font-size: var(--wenpai-text-meta);
-	line-height: var(--wenpai-leading-meta);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
 	color: var(--wenpai-ink-3);
 }
 
@@ -246,7 +266,7 @@
 }
 
 .wpmind-ov__more:hover {
-	text-decoration: underline;
+	color: var(--wenpai-accent-hover);
 }
 
 .wpmind-ov__health {
@@ -299,8 +319,8 @@
 }
 
 .wpmind-ov__hdesc {
-	font-size: var(--wenpai-text-meta);
-	line-height: var(--wenpai-leading-meta);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
 	color: var(--wenpai-ink-3);
 	margin-top: var(--wenpai-space-0-5);
 	overflow: hidden;
@@ -439,74 +459,7 @@
 	}
 }
 
-.wpmind-ov__fold > summary {
-	list-style: none;
-	cursor: pointer;
-	display: flex;
-	align-items: center;
-	gap: var(--wenpai-space-2-5);
-}
-
-.wpmind-ov__fold > summary::-webkit-details-marker {
-	display: none;
-}
-
-.wpmind-ov__fold-ico {
-	color: var(--wenpai-ink-3);
-	flex: none;
-	display: inline-flex;
-	transition: transform var(--wenpai-motion-base) var(--wenpai-motion-ease);
-}
-
-.wpmind-ov__fold-ico .wenpai-ico {
-	width: 16px;
-	height: 16px;
-}
-
-.wpmind-ov__fold[open] > summary .wpmind-ov__fold-ico {
-	transform: rotate(180deg);
-}
-
-.wpmind-ov__fold > summary .section-title {
-	margin: 0;
-	flex: none;
-}
-
-.wpmind-ov__fold > summary .meta {
-	margin-inline-start: auto;
-}
-
-.wpmind-ov__fold[open] > summary {
-	margin-bottom: var(--wenpai-space-4);
-}
-
-.wpmind-ov__fold-body {
-	display: grid;
-	gap: var(--wenpai-space-3);
-}
-
-/* ---- 智能路由页（按 2026-11-16 过审原型 routing.html） ---- */
-.wpmind-rt__bar {
-	display: flex;
-	align-items: center;
-	gap: var(--wenpai-space-3);
-	flex-wrap: wrap;
-	margin: 0 0 var(--wenpai-space-4);
-}
-
-.wpmind-rt__bar-label {
-	margin-inline-start: auto;
-	font-size: var(--wenpai-text-meta);
-	line-height: var(--wenpai-leading-meta);
-	font-weight: var(--wenpai-weight-regular);
-	color: var(--wenpai-ink);
-	white-space: nowrap;
-}
-
-.wpmind-rt__bar .meta {
-	margin: 0;
-}
-
+/* ---- 智能路由页 ---- */
 .wpmind-rt__sub {
 	font-size: var(--wenpai-text-title);
 	line-height: var(--wenpai-leading-title);

@@ -58,14 +58,9 @@ use WPMind\Modules\CostControl\UsageTracker;
 		]
 	);
 	Wenpai_Admin_UI::card_close();
-	?>
-
-<div class="wenpai-grid-2">
-	<?php
 	Wenpai_Admin_UI::card_open(
 		[
 			'title'             => __( '预算限额', 'wpmind' ),
-			'sub'               => __( '设置每日与每月费用上限，0 表示不限制。', 'wpmind' ),
 			'tile'              => false,
 			'head_actions_html' => $wpmind_enabled
 				? Wenpai_Admin_UI::pill_html(
@@ -79,7 +74,18 @@ use WPMind\Modules\CostControl\UsageTracker;
 	);
 	?>
 	<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
-		<div class="field-label"><label class="wenpai-field__label" for="wpmind_budget_enabled"><?php esc_html_e( '启用预算限额', 'wpmind' ); ?></label></div>
+		<div class="field-label">
+			<label class="wenpai-field__label" for="wpmind_budget_enabled"><?php esc_html_e( '预算限额', 'wpmind' ); ?></label>
+			<?php
+			$wpmind_budget_tip = Wenpai_Admin_UI::tip_html(
+				[
+					'text'  => __( '超限时按设定策略告警、降级或拦截。每日与每月限额填 0 表示不限制。', 'wpmind' ),
+					'label' => __( '查看「预算限额」说明', 'wpmind' ),
+				]
+			);
+			echo $wpmind_budget_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit.
+			?>
+		</div>
 		<div class="field-ctl">
 			<?php
 			$wpmind_sw = Wenpai_Admin_Settings::switch_html(
@@ -93,7 +99,6 @@ use WPMind\Modules\CostControl\UsageTracker;
 			);
 			echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			?>
-			<p class="wenpai-field__desc"><?php esc_html_e( '超限时按设定策略告警、降级或拦截。', 'wpmind' ); ?></p>
 		</div>
 	</div>
 
@@ -149,7 +154,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 			<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '通知方式', 'wpmind' ); ?></span></div>
 			<div class="field-ctl">
 				<ul class="wenpai-checkgroup__list">
-					<li><label class="chk"><input type="checkbox" name="admin_notice" value="1" <?php checked( ! empty( $wpmind_notices['admin_notice'] ) ); ?>><span class="wenpai-checkgroup__text"><?php esc_html_e( '在心思后台页面显示告警', 'wpmind' ); ?></span></label></li>
+					<li><label class="chk"><input type="checkbox" name="admin_notice" value="1" <?php checked( ! empty( $wpmind_notices['admin_notice'] ) ); ?>><span class="wenpai-checkgroup__text"><?php esc_html_e( '在文派心思后台页面显示告警', 'wpmind' ); ?></span></label></li>
 					<li><label class="chk"><input type="checkbox" name="email_alert" value="1" <?php checked( ! empty( $wpmind_notices['email_alert'] ) ); ?>><span class="wenpai-checkgroup__text"><?php esc_html_e( '发送告警邮件', 'wpmind' ); ?></span></label></li>
 				</ul>
 				<div class="wpmind-budget-email-field"<?php echo ! empty( $wpmind_notices['email_alert'] ) ? '' : ' hidden'; ?>>
@@ -159,126 +164,122 @@ use WPMind\Modules\CostControl\UsageTracker;
 		</div>
 	</div>
 
-	<div class="card-foot">
+	<div class="card-foot start">
+		<button type="button" class="btn btn-ghost" id="wpmind-clear-usage-stats"
+		<?php
+		$clear_confirm = wpmind_confirm_attrs(
+			__( '确定要清除所有用量统计记录？此操作不可恢复。', 'wpmind' ),
+			[
+				'title'    => __( '清除统计', 'wpmind' ),
+				'danger'   => true,
+				'ok_label' => __( '确认清除', 'wpmind' ),
+			]
+		);
+		echo $clear_confirm; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		?>
+		><?php esc_html_e( '清除统计', 'wpmind' ); ?></button>
 		<span class="wenpai-actions">
-			<button type="button" class="btn btn-primary" id="wpmind-save-cost-control"><?php esc_html_e( '保存预算设置', 'wpmind' ); ?></button>
-			<button type="button" class="btn btn-ghost" id="wpmind-clear-usage-stats"
-			<?php
-			$clear_confirm = wpmind_confirm_attrs(
-				__( '确定要清除所有用量统计记录？此操作不可恢复。', 'wpmind' ),
-				[
-					'title'    => __( '清除统计', 'wpmind' ),
-					'danger'   => true,
-					'ok_label' => __( '确认清除', 'wpmind' ),
-				]
-			);
-			echo $clear_confirm; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			?>
-			><?php esc_html_e( '清除统计', 'wpmind' ); ?></button>
 			<span class="spinner"></span>
+			<button type="button" class="btn btn-primary" id="wpmind-save-cost-control"><?php esc_html_e( '保存预算设置', 'wpmind' ); ?></button>
 		</span>
 	</div>
-	<?php Wenpai_Admin_UI::card_close(); ?>
-
-	<div class="wenpai-stack">
-		<?php
-		Wenpai_Admin_UI::card_open(
-			[
-				'title' => __( '服务商用量', 'wpmind' ),
-				'tile'  => false,
-			]
-		);
-		if ( empty( $wpmind_providers ) ) {
-			Wenpai_Admin_UI::empty_state(
-				[
-					'text' => __( '还没有服务商用量记录', 'wpmind' ),
-					'meta' => __( '产生 AI 调用后，各渠道用量会汇总到这里。', 'wpmind' ),
-				]
-			);
-		} else {
-			?>
-			<div class="wenpai-table-wrap">
-				<table class="tbl">
-					<thead>
-						<tr>
-							<th><?php esc_html_e( '服务商', 'wpmind' ); ?></th>
-							<th class="num"><?php esc_html_e( '费用', 'wpmind' ); ?></th>
-							<th class="num"><?php esc_html_e( '请求', 'wpmind' ); ?></th>
-							<th class="num">Tokens</th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php
-						foreach ( $wpmind_providers as $provider => $data ) :
-							$provider      = (string) $provider;
-							$is_cloud      = 'wenpai_cloud' === $provider;
-							$currency      = $is_cloud ? __( '心思点数', 'wpmind' ) : UsageTracker::get_currency( $provider );
-							$total_cost    = (float) ( $data['total_cost'] ?? 0 );
-							$total_credits = (int) ( $data['total_credits'] ?? 0 );
-							$request_count = (int) ( $data['request_count'] ?? 0 );
-							$total_tokens  = (int) ( $data['total_input_tokens'] ?? 0 ) + (int) ( $data['total_output_tokens'] ?? 0 );
-							$logo          = WPMIND_PLUGIN_DIR . 'assets/images/providers/' . $provider . '.svg';
-							$cost_display  = $is_cloud
-								? ( $total_credits > 0
-									? sprintf(
-										/* translators: %s: Mind Credits consumed */
-										__( '%s 点数', 'wpmind' ),
-										number_format_i18n( $total_credits )
-									)
-									: __( '点数计费', 'wpmind' ) )
-								: UsageTracker::format_cost( $total_cost, $currency );
-							?>
-							<tr>
-								<td>
-									<div class="t">
-										<?php if ( file_exists( $logo ) ) : ?>
-											<img class="wpmind-logo" src="<?php echo esc_url( WPMIND_PLUGIN_URL . 'assets/images/providers/' . $provider . '.svg' ); ?>" alt="" width="14" height="14">
-										<?php elseif ( $is_cloud && class_exists( AdminIcons::class ) ) : ?>
-											<?php echo AdminIcons::svg( 'cloud', 'wpmind-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted plugin SVG. ?>
-										<?php endif; ?>
-										<?php echo esc_html( UsageTracker::get_provider_display_name( $provider ) ); ?>
-									</div>
-									<div class="d"><?php echo esc_html( $currency ); ?></div>
-								</td>
-								<td class="num"><?php echo esc_html( $cost_display ); ?></td>
-								<td class="num"><?php echo esc_html( number_format( $request_count ) ); ?></td>
-								<td class="num"><?php echo esc_html( UsageTracker::format_tokens( $total_tokens ) ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
-			</div>
-			<?php
-		}
-		Wenpai_Admin_UI::card_close();
-
-		Wenpai_Admin_UI::card_open(
-			[
-				'title' => __( '费用说明', 'wpmind' ),
-				'tile'  => false,
-			]
-		);
-		Wenpai_Admin_UI::status_list(
-			[
-				'items' => [
-					[
-						'label' => __( '计量方式', 'wpmind' ),
-						'value' => __( '按每次调用 Token 实耗统计', 'wpmind' ),
-					],
-					[
-						'label' => __( '定价来源', 'wpmind' ),
-						'value' => __( '服务商官方模型目录价目（USD/CNY）', 'wpmind' ),
-					],
-					[
-						'label' => __( '超限保护', 'wpmind' ),
-						'value' => __( '支持告警、自动降级模型与拦截', 'wpmind' ),
-					],
-				],
-			]
-		);
-		Wenpai_Admin_UI::card_close();
-	?>
-	</div>
-</div>
 	<?php
+	Wenpai_Admin_UI::card_close();
+
+	Wenpai_Admin_UI::card_open(
+		[
+			'title' => __( '服务商用量', 'wpmind' ),
+			'tile'  => false,
+		]
+	);
+	if ( empty( $wpmind_providers ) ) {
+		Wenpai_Admin_UI::empty_state(
+			[
+				'text' => __( '还没有服务商用量记录', 'wpmind' ),
+				'meta' => __( '产生 AI 调用后，各渠道用量会汇总到这里。', 'wpmind' ),
+			]
+		);
+	} else {
+		?>
+		<div class="wenpai-table-wrap">
+			<table class="tbl">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( '服务商', 'wpmind' ); ?></th>
+						<th class="num"><?php esc_html_e( '费用', 'wpmind' ); ?></th>
+						<th class="num"><?php esc_html_e( '请求', 'wpmind' ); ?></th>
+						<th class="num">Tokens</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+					foreach ( $wpmind_providers as $provider => $data ) :
+						$provider      = (string) $provider;
+						$is_cloud      = 'wenpai_cloud' === $provider;
+						$currency      = $is_cloud ? __( '心思点数', 'wpmind' ) : UsageTracker::get_currency( $provider );
+						$total_cost    = (float) ( $data['total_cost'] ?? 0 );
+						$total_credits = (int) ( $data['total_credits'] ?? 0 );
+						$request_count = (int) ( $data['request_count'] ?? 0 );
+						$total_tokens  = (int) ( $data['total_input_tokens'] ?? 0 ) + (int) ( $data['total_output_tokens'] ?? 0 );
+						$logo          = WPMIND_PLUGIN_DIR . 'assets/images/providers/' . $provider . '.svg';
+						$cost_display  = $is_cloud
+							? ( $total_credits > 0
+								? sprintf(
+									/* translators: %s: Mind Credits consumed */
+									__( '%s 点数', 'wpmind' ),
+									number_format_i18n( $total_credits )
+								)
+								: __( '点数计费', 'wpmind' ) )
+							: UsageTracker::format_cost( $total_cost, $currency );
+						?>
+						<tr>
+							<td>
+								<div class="t">
+									<?php if ( file_exists( $logo ) ) : ?>
+										<img class="wpmind-logo" src="<?php echo esc_url( WPMIND_PLUGIN_URL . 'assets/images/providers/' . $provider . '.svg' ); ?>" alt="" width="14" height="14">
+									<?php elseif ( $is_cloud && class_exists( AdminIcons::class ) ) : ?>
+										<?php echo AdminIcons::svg( 'cloud', 'wpmind-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted plugin SVG. ?>
+									<?php endif; ?>
+									<?php echo esc_html( UsageTracker::get_provider_display_name( $provider ) ); ?>
+								</div>
+								<div class="d"><?php echo esc_html( $currency ); ?></div>
+							</td>
+							<td class="num"><?php echo esc_html( $cost_display ); ?></td>
+							<td class="num"><?php echo esc_html( number_format( $request_count ) ); ?></td>
+							<td class="num"><?php echo esc_html( UsageTracker::format_tokens( $total_tokens ) ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<?php
+	}
+	Wenpai_Admin_UI::card_close();
+
+	Wenpai_Admin_UI::disclosure(
+		[
+			'icon'      => 'info',
+			'title'     => __( '费用说明', 'wpmind' ),
+			'meta'      => __( '按 Token 实耗 · 支持超限保护', 'wpmind' ),
+			'body_html' => Wenpai_Admin_UI::status_list_html(
+				[
+					'compact' => true,
+					'items'   => [
+						[
+							'label' => __( '计量方式', 'wpmind' ),
+							'value' => __( '按每次调用 Token 实耗统计', 'wpmind' ),
+						],
+						[
+							'label' => __( '定价来源', 'wpmind' ),
+							'value' => __( '服务商官方模型目录价目（USD/CNY）', 'wpmind' ),
+						],
+						[
+							'label' => __( '超限保护', 'wpmind' ),
+							'value' => __( '支持告警、自动降级模型与拦截', 'wpmind' ),
+						],
+					],
+				]
+			),
+		]
+	);
 } )();

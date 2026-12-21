@@ -91,11 +91,11 @@ use WPMind\Provider\WenpaiCloud;
 	$page_lede = ( ! $cloud_bound && $starter_credits > 0 )
 		? sprintf(
 			/* translators: 1: starter credits count, 2: billing unit label */
-			__( '文派官方托管算力，绑定站点即领 %1$s 体验%2$s，支持与自备 Key 混用。', 'wpmind' ),
+			__( '绑定站点即领 %1$s 体验%2$s，支持与自备 Key 混用。', 'wpmind' ),
 			number_format_i18n( $starter_credits ),
 			$unit_label
 		)
-		: __( '文派官方托管算力，免配多平台密钥，支持与自备 Key 混用。', 'wpmind' );
+		: __( '免配多平台密钥，支持与自备 Key 混用。', 'wpmind' );
 
 	wpmind_page_head(
 		__( '心思 AI', 'wpmind' ),
@@ -113,7 +113,7 @@ use WPMind\Provider\WenpaiCloud;
 					'current' => true,
 				],
 				[
-					'label'   => __( 'Provider 服务', 'wpmind' ),
+					'label'   => __( '模型服务商', 'wpmind' ),
 					'href'    => AdminPage::url( [ 'tab' => 'services' ] ),
 					'current' => false,
 				],
@@ -156,13 +156,13 @@ use WPMind\Provider\WenpaiCloud;
 
 	if ( 'suite' === $binding_source ) {
 		$site_val = __( '已绑定', 'wpmind' );
-		$site_sub = '' !== $site_uuid ? substr( $site_uuid, 0, 8 ) . '…' : __( 'WPCY 托管', 'wpmind' );
+		$site_sub = '' !== $site_uuid ? substr( $site_uuid, 0, 8 ) . '…' : __( '文派叶子托管', 'wpmind' );
 	} elseif ( 'standalone' === $binding_source ) {
 		$site_val = __( '已连接', 'wpmind' );
 		$site_sub = __( '独立授权', 'wpmind' );
 	} else {
 		$site_val = __( '未绑定', 'wpmind' );
-		$site_sub = $cloud_managed ? __( '文派叶子', 'wpmind' ) : __( '文派云', 'wpmind' );
+		$site_sub = $cloud_managed ? __( '文派叶子', 'wpmind' ) : __( '文派通行证', 'wpmind' );
 	}
 
 	$stat_cells = [
@@ -220,20 +220,16 @@ use WPMind\Provider\WenpaiCloud;
 					'state' => 'mute',
 				]
 			) );
-
-	$chevron_svg = class_exists( 'Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
-		? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico' )
-		: '';
 	?>
 
 <div class="wenpai-stack" data-wenpai-mode-scope="<?php echo esc_attr( $mode ); ?>">
 	<?php
 	if ( '' !== $cloud_notice ) {
 		$notice_map = [
-			'connected'       => [ 'ok', __( '站点已授权连接到文派云，心思 AI 已自动启用。', 'wpmind' ) ],
+			'connected'       => [ 'ok', __( '站点已绑定文派通行证，心思 AI 已自动启用。', 'wpmind' ) ],
 			'disconnected'    => [ 'info', __( '已解除当前站点的独立授权令牌。', 'wpmind' ) ],
 			'state_invalid'   => [ 'bad', __( '授权校验已过期或无效，请重新发起绑定。', 'wpmind' ) ],
-			'exchange_failed' => [ 'bad', __( '向文派云换取授权令牌失败，请稍后重试。', 'wpmind' ) ],
+			'exchange_failed' => [ 'bad', __( '向文派通行证换取授权令牌失败，请稍后重试。', 'wpmind' ) ],
 			'missing_token'   => [ 'bad', __( '回调未包含有效授权令牌，请重新绑定。', 'wpmind' ) ],
 		];
 		if ( isset( $notice_map[ $cloud_notice ] ) ) {
@@ -271,7 +267,7 @@ use WPMind\Provider\WenpaiCloud;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title'             => __( '文派心思官方算力', 'wpmind' ),
-				'sub'               => __( '免海外信用卡与多平台实名，预付封顶不超扣，支持国内发票', 'wpmind' ),
+				'sub'               => __( '免海外信用卡，预付封顶不超扣，支持国内发票', 'wpmind' ),
 				'icon'              => 'sparkle',
 				'state'             => 'accent',
 				'head_actions_html' => $status_pill,
@@ -279,7 +275,7 @@ use WPMind\Provider\WenpaiCloud;
 		);
 		?>
 		<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
-			<div class="field-label"><label class="wenpai-field__label" for="wpmind-cloud-enabled"><?php esc_html_e( '启用心思 AI', 'wpmind' ); ?></label></div>
+			<div class="field-label"><label class="wenpai-field__label" for="wpmind-cloud-enabled"><?php esc_html_e( '心思 AI', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<?php
 				$cloud_sw = Wenpai_Admin_Settings::switch_html(
@@ -345,7 +341,7 @@ use WPMind\Provider\WenpaiCloud;
 							__( '已保存（指纹 %s），留空保持不变', 'wpmind' ),
 							$token_fp
 						)
-						: __( '内网或本地站可在此手动粘贴文派云站点令牌', 'wpmind' );
+						: __( '内网或本地站可在此手动粘贴文派通行证站点令牌', 'wpmind' );
 					?>
 					<input type="password" id="wpmind_cloud_token" name="wpmind_cloud_token" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo esc_attr( $token_placeholder ); ?>" <?php disabled( $is_token_const ); ?>>
 					<p class="wenpai-field__desc">
@@ -355,7 +351,7 @@ use WPMind\Provider\WenpaiCloud;
 						} elseif ( $cloud_bound ) {
 							esc_html_e( '当前站点已完成授权，无需重复填写；如需更换令牌可输入新值后保存，或点击下方「解除绑定」重置。', 'wpmind' );
 						} else {
-							esc_html_e( '常规站点点击下方「前往文派云授权」即可自动回写，安装文派叶子后会自动切换为套件托管。', 'wpmind' );
+							esc_html_e( '常规站点点击下方「前往文派通行证绑定」即可自动回写，安装文派叶子后会自动切换为套件托管。', 'wpmind' );
 						}
 						?>
 					</p>
@@ -380,7 +376,7 @@ use WPMind\Provider\WenpaiCloud;
 				[
 					'label'   => $cloud_managed
 						? __( '前往文派叶子绑定', 'wpmind' )
-						: __( '前往文派云授权', 'wpmind' ),
+						: __( '前往文派通行证绑定', 'wpmind' ),
 					'href'    => $bind_url,
 					'variant' => 'secondary',
 				]
@@ -451,7 +447,7 @@ use WPMind\Provider\WenpaiCloud;
 			'icon'  => 'sparkle',
 			'state' => 'accent',
 			'title' => __( '主力写作档', 'wpmind' ),
-			'desc'  => __( 'qwen-plus / gpt-4o-mini · 1,000 点约 100 篇长文润色或 80 次笔笙生成', 'wpmind' ),
+			'desc'  => __( 'qwen-plus / gpt-4o-mini · 1,000 点约 100 篇长文润色或 80 次笔笙编辑器生成', 'wpmind' ),
 			'pill'  => __( '8–15 点 / 次', 'wpmind' ),
 			'tone'  => 'mute',
 		],
@@ -472,110 +468,87 @@ use WPMind\Provider\WenpaiCloud;
 			'tone'  => 'mute',
 		],
 	];
-	?>
-	<details class="card wpmind-ov__fold">
-		<summary>
-			<span class="wpmind-ov__fold-ico"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?></span>
-			<span class="section-title"><?php esc_html_e( '任务量与点数参考', 'wpmind' ); ?></span>
-			<span class="meta"><?php esc_html_e( '4 档模型 · 约 0.5–20 点 / 次', 'wpmind' ); ?></span>
-		</summary>
-		<div class="wpmind-ov__fold-body">
-			<div>
-				<?php
-				foreach ( $tiers as $tier ) {
-					Wenpai_Admin_UI::row(
-						[
-							'icon_html' => AdminIcons::svg( $tier['icon'] ),
-							'state'     => $tier['state'],
-							'title'     => $tier['title'],
-							'desc'      => $tier['desc'],
-							'pill'      => [
-								'text'  => $tier['pill'],
-								'state' => $tier['tone'],
-							],
-						]
-					);
-				}
-				?>
-			</div>
-			<?php
-			Wenpai_Admin_UI::card_foot(
-				[
-					'start' => true,
-					'meta'  => __( '按实际请求长度计费，预付封顶不超扣；支持按月对公开具增值税发票。', 'wpmind' ),
-				]
-			);
-			?>
-		</div>
-	</details>
 
-	<?php
+	$tiers_rows_html = '';
+	foreach ( $tiers as $tier ) {
+		$tiers_rows_html .= Wenpai_Admin_UI::row_html(
+			[
+				'icon_html' => AdminIcons::svg( $tier['icon'] ),
+				'state'     => $tier['state'],
+				'title'     => $tier['title'],
+				'desc'      => $tier['desc'],
+				'pill'      => [
+					'text'  => $tier['pill'],
+					'state' => $tier['tone'],
+				],
+			]
+		);
+	}
+
+	Wenpai_Admin_UI::disclosure(
+		[
+			'icon'      => 'sparkle',
+			'title'     => __( '任务量与点数参考', 'wpmind' ),
+			'meta'      => __( '4 档模型 · 约 0.5–20 点 / 次', 'wpmind' ),
+			'body_html' => '<div>' . $tiers_rows_html . '</div>',
+			'note'      => __( '按实际请求长度计费，预付封顶不超扣；支持按月对公开具增值税发票。', 'wpmind' ),
+		]
+	);
+
 	// ---- 4. 折叠参考卡 2：生态共用与多站托管（默认收起） ----
-	?>
-	<details class="card wpmind-ov__fold">
-		<summary>
-			<span class="wpmind-ov__fold-ico"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?></span>
-			<span class="section-title"><?php esc_html_e( '生态共用与多站托管', 'wpmind' ); ?></span>
-			<span class="meta">
-				<?php
-				echo esc_html(
-					sprintf(
-						/* translators: %d: integrated ecosystem plugin count */
-						__( '已联动 %d 个插件 · 支持建站团队多站额度', 'wpmind' ),
-						$eco_count
-					)
-				);
-				?>
-			</span>
-		</summary>
-		<div class="wpmind-ov__fold-body">
-			<div>
-				<?php
-				Wenpai_Admin_UI::row(
+	$eco_rows_html = Wenpai_Admin_UI::row_html(
+		[
+			'icon_html'    => AdminIcons::svg( 'modules' ),
+			'state'        => $eco_count > 0 ? 'ok' : '',
+			'title'        => __( '全站文派生态插件共用点数', 'wpmind' ),
+			'desc'         => __( '文派别名、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。', 'wpmind' ),
+			'control_html' => '<div class="wenpai-row wenpai-row--tight">'
+				. Wenpai_Admin_UI::pill_html(
 					[
-						'icon_html'    => AdminIcons::svg( 'modules' ),
-						'state'        => $eco_count > 0 ? 'ok' : '',
-						'title'        => __( '全站文派生态插件共用点数', 'wpmind' ),
-						'desc'         => __( '文派别名、笔笙、文派合规、文派文档与文派智储共享额度，按插件独立记账。', 'wpmind' ),
-						'control_html' => '<div class="wenpai-row wenpai-row--tight">'
-							. Wenpai_Admin_UI::pill_html(
-								[
-									'text'  => sprintf(
-										/* translators: %d: integrated ecosystem plugin count */
-										__( '%d 个已联动', 'wpmind' ),
-										$eco_count
-									),
-									'state' => $eco_count > 0 ? 'ok' : 'mute',
-								]
-							)
-							. Wenpai_Admin_UI::button_html(
-								[
-									'label'   => __( '查看模块', 'wpmind' ),
-									'href'    => $modules_url,
-									'variant' => 'ghost',
-									'size'    => 'sm',
-								]
-							)
-							. '</div>',
+						'text'  => sprintf(
+							/* translators: %d: integrated ecosystem plugin count */
+							__( '%d 个已联动', 'wpmind' ),
+							$eco_count
+						),
+						'state' => $eco_count > 0 ? 'ok' : 'mute',
 					]
-				);
+				)
+				. Wenpai_Admin_UI::button_html(
+					[
+						'label'   => __( '查看模块', 'wpmind' ),
+						'href'    => $modules_url,
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					]
+				)
+				. '</div>',
+		]
+	) . Wenpai_Admin_UI::row_html(
+		[
+			'icon_html' => AdminIcons::svg( 'layers' ),
+			'state'     => $cloud_managed ? 'ok' : '',
+			'title'     => __( '建站工作室多站额度与白标托管', 'wpmind' ),
+			'desc'      => __( '在文派通行证统一采购点数池并按客户站分配月度上限，客户后台不暴露主密钥。', 'wpmind' ),
+			'pill'      => [
+				'text'  => $cloud_managed ? __( '套件已托管', 'wpmind' ) : __( '支持白标交付', 'wpmind' ),
+				'state' => $cloud_managed ? 'ok' : 'mute',
+			],
+		]
+	);
 
-				Wenpai_Admin_UI::row(
-					[
-						'icon_html' => AdminIcons::svg( 'layers' ),
-						'state'     => $cloud_managed ? 'ok' : '',
-						'title'     => __( '建站工作室多站额度与白标托管', 'wpmind' ),
-						'desc'      => __( '在文派云统一采购点数池并按客户站分配月度上限，客户后台不暴露主密钥。', 'wpmind' ),
-						'pill'      => [
-							'text'  => $cloud_managed ? __( '套件已托管', 'wpmind' ) : __( '支持白标交付', 'wpmind' ),
-							'state' => $cloud_managed ? 'ok' : 'mute',
-						],
-					]
-				);
-				?>
-			</div>
-		</div>
-	</details>
+	Wenpai_Admin_UI::disclosure(
+		[
+			'icon_html' => AdminIcons::svg( 'layers' ),
+			'title'     => __( '生态共用与多站托管', 'wpmind' ),
+			'meta'      => sprintf(
+				/* translators: %d: integrated ecosystem plugin count */
+				__( '已联动 %d 个插件 · 支持建站团队多站额度', 'wpmind' ),
+				$eco_count
+			),
+			'body_html' => '<div>' . $eco_rows_html . '</div>',
+		]
+	);
+	?>
 </div>
 	<?php
 } )();

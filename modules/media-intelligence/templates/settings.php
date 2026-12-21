@@ -223,7 +223,7 @@ use WPMind\Admin\AdminPage;
 				'tile'  => false,
 			]
 		);
-		$wpmind_switch( 'wpmind-media-nsfw', 'wpmind_media_nsfw_enabled', '1' === $nsfw_enabled, __( '启用 NSFW 异步检测', 'wpmind' ), __( '在后台异步调用视觉接口标记，不阻塞上传。', 'wpmind' ) );
+		$wpmind_switch( 'wpmind-media-nsfw', 'wpmind_media_nsfw_enabled', '1' === $nsfw_enabled, __( 'NSFW 异步检测', 'wpmind' ), __( '在后台异步调用视觉接口标记，不阻塞上传。', 'wpmind' ) );
 		Wenpai_Admin_UI::card_foot(
 			[
 				'actions' => [

@@ -137,7 +137,7 @@ use WPMind\Admin\SuiteIntegration;
 
 	wpmind_page_head(
 		__( 'AI 服务', 'wpmind' ),
-		__( '配置文本与图像 Provider。简单模式只留启用、Key 与测试；高级模式展开全部配置。', 'wpmind' ),
+		__( '配置文本与图像模型服务商，支持简单与高级视图切换。', 'wpmind' ),
 		$wpmind_mode_switch
 	);
 
@@ -151,7 +151,7 @@ use WPMind\Admin\SuiteIntegration;
 					'current' => false,
 				],
 				[
-					'label'   => __( 'Provider 服务', 'wpmind' ),
+					'label'   => __( '模型服务商', 'wpmind' ),
 					'href'    => AdminPage::url(
 						[
 							'tab'  => 'services',
@@ -209,12 +209,12 @@ use WPMind\Admin\SuiteIntegration;
 						'state' => 'mute',
 					]
 				);
-				$tile    = Wenpai_Admin_UI::tile_html( [ 'icon_html' => AdminIcons::svg( $icon_key ) ] );
+				$lead_icon = '<span class="wenpai-row-ico" aria-hidden="true">' . AdminIcons::svg( $icon_key ) . '</span>';
 				?>
 				<div class="wenpai-folds">
-					<details class="wenpai-fold" id="<?php echo esc_attr( $drawer_id ); ?>">
+					<details class="wenpai-fold wenpai-fold--bare" id="<?php echo esc_attr( $drawer_id ); ?>">
 						<summary>
-							<?php echo $tile; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped. ?>
+							<?php echo $lead_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 							<span class="wenpai-fold__text">
 								<span class="wenpai-fold__title"><?php echo esc_html( $title ); ?></span>
 								<span class="wenpai-fold__desc"><?php echo esc_html( $preview ); ?></span>
@@ -410,7 +410,7 @@ use WPMind\Admin\SuiteIntegration;
 									[
 										'level' => 'bad',
 										'wrap'  => false,
-										'text'  => trim( $err_label . ( '' !== $err_time ? ' · ' . $err_time : '' ) . ( '' !== $recovery ? ' — ' . $recovery : '' ) ),
+										'text'  => trim( $err_label . ( '' !== $err_time ? ' · ' . $err_time : '' ) . ( '' !== $recovery ? '：' . $recovery : '' ) ),
 									]
 								);
 								?>
@@ -658,7 +658,7 @@ use WPMind\Admin\SuiteIntegration;
 			<div class="field-label"><label class="wenpai-field__label" for="wpmind_default_image_provider"><?php esc_html_e( '默认图像服务', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<select id="wpmind_default_image_provider" name="wpmind_default_image_provider">
-					<option value=""><?php esc_html_e( '— 自动按路由选择 —', 'wpmind' ); ?></option>
+					<option value=""><?php esc_html_e( '自动按路由选择', 'wpmind' ); ?></option>
 					<?php if ( $cloud_image_ready || 'wenpai_cloud' === $default_image_provider ) : ?>
 						<option value="wenpai_cloud" <?php selected( $default_image_provider, 'wenpai_cloud' ); ?>><?php esc_html_e( '文派心思官方算力', 'wpmind' ); ?></option>
 					<?php endif; ?>

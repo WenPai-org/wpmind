@@ -213,7 +213,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 				'text'   => __( '数据分析模块未开启', 'wpmind' ),
 				'meta'   => __( '开启后可查看 7/30 日趋势图、模型分布与多维费用分析。', 'wpmind' ),
 				'action' => [
-					'label'   => __( '一键开启分析模块', 'wpmind' ),
+					'label'   => __( '开启分析模块', 'wpmind' ),
 					'variant' => 'primary',
 					'class'   => 'wpmind-enable-module-btn',
 					'attrs'   => [ 'data-module-id' => 'analytics' ],
@@ -250,8 +250,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 				Wenpai_Admin_UI::button(
 					[
 						'label'   => __( '刷新图表', 'wpmind' ),
-						'variant' => 'ghost',
-						'size'    => 'sm',
+						'variant' => 'secondary',
 						'class'   => 'wpmind-refresh-analytics',
 					]
 				);
@@ -449,7 +448,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 					<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '通知方式', 'wpmind' ); ?></span></div>
 					<div class="field-ctl">
 						<div class="opts">
-							<label><input type="checkbox" name="admin_notice" value="1" <?php checked( ! empty( $budget_notify['admin_notice'] ) ); ?>> <?php esc_html_e( '在心思后台页面提示告警', 'wpmind' ); ?></label>
+							<label><input type="checkbox" name="admin_notice" value="1" <?php checked( ! empty( $budget_notify['admin_notice'] ) ); ?>> <?php esc_html_e( '在文派心思后台页面提示告警', 'wpmind' ); ?></label>
 							<label><input type="checkbox" name="email_alert" value="1" <?php checked( ! empty( $budget_notify['email_alert'] ) ); ?>> <?php esc_html_e( '发送告警邮件', 'wpmind' ); ?></label>
 						</div>
 					</div>

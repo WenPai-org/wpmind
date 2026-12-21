@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: WPMind
+ * Plugin Name: 文派心思（WPMind）
  * Plugin URI: https://wpcy.com/mind
- * Description: 文派心思 - WordPress AI 自定义端点扩展，支持国内外多种 AI 服务
+ * Description: 多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
  * Version: 0.12.0
- * Author: 文派心思
- * Author URI: https://wpcy.com/mind
+ * Author: 文派开源
+ * Author URI: https://wpcy.com
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wpmind

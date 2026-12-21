@@ -83,13 +83,23 @@ defined( 'ABSPATH' ) || exit;
 	Wenpai_Admin_UI::card_open(
 		[
 			'title' => __( '缓存设置', 'wpmind' ),
-			'sub'   => __( '相同请求直接复用缓存，降低 API 成本。', 'wpmind' ),
 			'tile'  => false,
 		]
 	);
 	?>
 <div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
-	<div class="field-label"><label class="wenpai-field__label" for="wpmind-cache-enabled"><?php esc_html_e( '启用缓存', 'wpmind' ); ?></label></div>
+	<div class="field-label">
+		<label class="wenpai-field__label" for="wpmind-cache-enabled"><?php esc_html_e( '精确缓存', 'wpmind' ); ?></label>
+		<?php
+		$wpmind_cache_tip = Wenpai_Admin_UI::tip_html(
+			[
+				'text'  => __( '开启后相同 AI 请求直接复用缓存响应，降低模型调用成本。', 'wpmind' ),
+				'label' => __( '查看「精确缓存」说明', 'wpmind' ),
+			]
+		);
+		echo $wpmind_cache_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit.
+		?>
+	</div>
 	<div class="field-ctl">
 		<?php
 		$wpmind_sw = Wenpai_Admin_Settings::switch_html(
@@ -103,39 +113,68 @@ defined( 'ABSPATH' ) || exit;
 		);
 		echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		?>
-		<p class="wenpai-field__desc"><?php esc_html_e( '启用 AI 请求精确缓存。', 'wpmind' ); ?></p>
 	</div>
 </div>
 
 <div class="wenpai-field wenpai-field--row field">
-	<div class="field-label"><label class="wenpai-field__label" for="wpmind-cache-ttl"><?php esc_html_e( '默认 TTL（秒）', 'wpmind' ); ?></label></div>
+	<div class="field-label">
+		<label class="wenpai-field__label" for="wpmind-cache-ttl"><?php esc_html_e( '默认 TTL（秒）', 'wpmind' ); ?></label>
+		<?php
+		$wpmind_ttl_tip = Wenpai_Admin_UI::tip_html(
+			[
+				'text'  => __( '0 表示永不过期，上限 86400 秒。', 'wpmind' ),
+				'label' => __( '查看「默认 TTL」说明', 'wpmind' ),
+			]
+		);
+		echo $wpmind_ttl_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit.
+		?>
+	</div>
 	<div class="field-ctl">
 		<input type="number" class="wpmind-num" id="wpmind-cache-ttl" name="wpmind_cache_default_ttl" value="<?php echo esc_attr( (string) $default_ttl ); ?>" min="0" max="86400" step="60">
-		<p class="wenpai-field__desc"><?php esc_html_e( '0 表示永不过期，上限 86400 秒。', 'wpmind' ); ?></p>
 	</div>
 </div>
 
 <div class="wenpai-field wenpai-field--row field">
-	<div class="field-label"><label class="wenpai-field__label" for="wpmind-cache-max"><?php esc_html_e( '最大条目数', 'wpmind' ); ?></label></div>
+	<div class="field-label">
+		<label class="wenpai-field__label" for="wpmind-cache-max"><?php esc_html_e( '最大条目数', 'wpmind' ); ?></label>
+		<?php
+		$wpmind_max_tip = Wenpai_Admin_UI::tip_html(
+			[
+				'text'  => __( '超限时按 LRU 自动淘汰，范围 10–5000。', 'wpmind' ),
+				'label' => __( '查看「最大条目数」说明', 'wpmind' ),
+			]
+		);
+		echo $wpmind_max_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit.
+		?>
+	</div>
 	<div class="field-ctl">
 		<input type="number" class="wpmind-num" id="wpmind-cache-max" name="wpmind_cache_max_entries" value="<?php echo esc_attr( (string) $max_entries ); ?>" min="10" max="5000" step="10">
-		<p class="wenpai-field__desc"><?php esc_html_e( '超限时按 LRU 自动淘汰，范围 10–5000。', 'wpmind' ); ?></p>
 	</div>
 </div>
 
 <div class="wenpai-field wenpai-field--row field">
-	<div class="field-label"><label class="wenpai-field__label" for="wpmind-cache-scope"><?php esc_html_e( '隔离模式', 'wpmind' ); ?></label></div>
+	<div class="field-label">
+		<label class="wenpai-field__label" for="wpmind-cache-scope"><?php esc_html_e( '隔离模式', 'wpmind' ); ?></label>
+		<?php
+		$wpmind_scope_tip = Wenpai_Admin_UI::tip_html(
+			[
+				'text'  => __( '决定缓存键的隔离粒度，避免跨角色或跨用户复用敏感响应。', 'wpmind' ),
+				'label' => __( '查看「隔离模式」说明', 'wpmind' ),
+			]
+		);
+		echo $wpmind_scope_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit.
+		?>
+	</div>
 	<div class="field-ctl">
 		<select id="wpmind-cache-scope" name="wpmind_cache_scope_mode">
-			<option value="role" <?php selected( $scope_mode, 'role' ); ?>><?php esc_html_e( '按角色隔离（推荐）', 'wpmind' ); ?></option>
+			<option value="role" <?php selected( $scope_mode, 'role' ); ?>><?php esc_html_e( '按角色隔离', 'wpmind' ); ?></option>
 			<option value="user" <?php selected( $scope_mode, 'user' ); ?>><?php esc_html_e( '按用户隔离', 'wpmind' ); ?></option>
 			<option value="none" <?php selected( $scope_mode, 'none' ); ?>><?php esc_html_e( '不隔离（全局共享）', 'wpmind' ); ?></option>
 		</select>
-		<p class="wenpai-field__desc"><?php esc_html_e( '决定缓存键的隔离粒度。', 'wpmind' ); ?></p>
 	</div>
 </div>
 
-<div class="card-foot">
+<div class="card-foot start">
 	<span class="wenpai-actions">
 		<?php
 		$flush_confirm = wpmind_confirm_attrs(
@@ -157,8 +196,8 @@ defined( 'ABSPATH' ) || exit;
 		?>
 		<button type="button" class="btn btn-ghost" id="wpmind-flush-cache"<?php echo $flush_confirm; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php esc_html_e( '清空缓存', 'wpmind' ); ?></button>
 		<button type="button" class="btn btn-ghost" id="wpmind-reset-cache-stats"<?php echo $reset_confirm; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php esc_html_e( '重置统计', 'wpmind' ); ?></button>
-		<button type="button" class="btn btn-primary" id="wpmind-save-cache-settings"><?php esc_html_e( '保存缓存设置', 'wpmind' ); ?></button>
 	</span>
+	<button type="button" class="btn btn-primary" id="wpmind-save-cache-settings"><?php esc_html_e( '保存缓存设置', 'wpmind' ); ?></button>
 </div>
 	<?php
 	Wenpai_Admin_UI::card_close();

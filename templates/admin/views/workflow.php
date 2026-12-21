@@ -58,10 +58,7 @@ use WPMind\Workflow\TaskRepository;
 		return $map[ $status ] ?? 0;
 	};
 
-	wpmind_page_head(
-		__( '任务', 'wpmind' ),
-		__( '批量任务走预演、审核、写入与撤销流程。', 'wpmind' )
-	);
+	wpmind_page_head( __( '任务', 'wpmind' ) );
 	?>
 
 <div class="wenpai-stack">

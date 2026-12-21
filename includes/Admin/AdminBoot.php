@@ -73,11 +73,7 @@ final class AdminBoot {
 
 		\WPMind\Workflow\WorkflowBoot::register_hooks();
 
-		add_filter(
-			'plugin_action_links_' . plugin_basename( WPMIND_PLUGIN_FILE ),
-			[ $page, 'plugin_action_links' ]
-		);
-		add_filter( 'plugin_row_meta', [ $page, 'plugin_row_meta' ], 10, 2 );
+		add_action( 'admin_init', [ $page, 'register_plugin_list_links' ], 5 );
 
 		$this->initialized = true;
 	}

@@ -186,12 +186,14 @@ final class AdminPage {
 	}
 
 	/**
-	 * WordPress 左侧菜单单色 SVG 图标（base64 data URI）。
+	 * WordPress 左侧菜单空心线框 SVG 图标（base64 data URI，遵循 WP 7.2 侧边栏空心线宽与 svg-painter.js 重染规则）。
 	 *
 	 * @return string
 	 */
 	private static function menu_icon_data_uri(): string {
-		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M9 17h6"/></svg>';
+		$heart_outline = 'M12.001 4.52853C14.35 2.42 17.98 2.49 20.2426 4.75736C22.5053 7.02472 22.583 10.637 20.4786 12.993L11.9999 21.485L3.52138 12.993C1.41705 10.637 1.49571 7.01901 3.75736 4.75736C6.02157 2.49315 9.64519 2.41687 12.001 4.52853ZM18.827 6.1701C17.3279 4.66794 14.9076 4.60701 13.337 6.01687L12.0019 7.21524L10.6661 6.01781C9.09098 4.60597 6.67506 4.66808 5.17157 6.17157C3.68183 7.66131 3.60704 10.0473 4.97993 11.6232L11.9999 18.6543L19.0201 11.6232C20.3935 10.0467 20.319 7.66525 18.827 6.1701Z';
+		$inner_arc     = 'M14.3 6.95A2.65 2.65 0 0 1 16.17 11.47L15.18 10.48A1.25 1.25 0 0 0 14.3 8.35Z';
+		$svg           = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path fill-rule="evenodd" clip-rule="evenodd" d="' . $heart_outline . '"/><path d="' . $inner_arc . '"/></svg>';
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- WordPress admin menu SVG icon data URI.
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
 	}
@@ -811,44 +813,23 @@ final class AdminPage {
 	}
 
 	/**
-	 * 插件操作链接
+	 * 通过套件统一注册 WordPress 插件列表（plugins.php）操作链接与行元信息
 	 *
-	 * @param array $links 现有链接
-	 * @return array 修改后的链接
-	 */
-	public function plugin_action_links( array $links ): array {
-		$settings_link = sprintf(
-			'<a href="%s">%s</a>',
-			esc_url( self::url() ),
-			esc_html__( '设置', 'wpmind' )
-		);
-		array_unshift( $links, $settings_link );
-		return $links;
-	}
-
-	/**
-	 * 插件行元信息
-	 *
-	 * @param array  $links 现有链接
-	 * @param string $file  插件文件
-	 * @return array 修改后的链接
 	 * @since 1.1.0
 	 */
-	public function plugin_row_meta( array $links, string $file ): array {
-		if ( plugin_basename( WPMIND_PLUGIN_FILE ) !== $file ) {
-			return $links;
+	public function register_plugin_list_links(): void {
+		if ( ! defined( 'WPMIND_PLUGIN_FILE' ) || ! class_exists( '\Wenpai_Admin_Shell', false ) ) {
+			return;
 		}
-
-		$display  = SuiteIntegration::display();
-		$docs_url = $display['docs_url'];
-		if ( '' !== $docs_url ) {
-			$links[] = sprintf(
-				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
-				esc_url( $docs_url ),
-				esc_html__( '文档', 'wpmind' )
-			);
-		}
-
-		return $links;
+		\Wenpai_Admin_Shell::register_plugin_links(
+			WPMIND_PLUGIN_FILE,
+			[
+				'slug'         => 'wpmind',
+				'settings_url' => self::url(),
+				'homepage_url' => 'https://wpcy.com/mind',
+				'docs_url'     => 'https://wpcy.com/document',
+				'support_url'  => 'https://wpcy.com/support',
+			]
+		);
 	}
 }

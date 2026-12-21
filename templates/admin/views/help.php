@@ -1,6 +1,6 @@
 <?php
 /**
- * 帮助视图：快速开始指引 + 常见问题折叠问答 + 外部资源（遵守白标 display()）。
+ * 帮助与支持视图：基于 kit Wenpai_Admin_UI::help_page()（快速入口 + 折叠问答 + 环境与支持信息）。
  *
  * @package WPMind
  */
@@ -10,162 +10,183 @@ defined( 'ABSPATH' ) || exit();
 use WPMind\Admin\AdminIcons;
 use WPMind\Admin\AdminPage;
 use WPMind\Admin\SuiteIntegration;
+use WPMind\Core\ModuleLoader;
+use WPMind\Failover\FailoverManager;
 
 ( static function (): void {
 	$wpmind_display = SuiteIntegration::display();
+	$whitelabel     = ! empty( $wpmind_display['whitelabel'] );
+
+	$tools_btn = Wenpai_Admin_UI::button_html(
+		[
+			'label'   => __( '诊断与工具', 'wpmind' ),
+			'href'    => AdminPage::url( [ 'tab' => 'tools' ] ),
+			'variant' => 'secondary',
+		]
+	);
 
 	wpmind_page_head(
-		__( '帮助', 'wpmind' ),
-		__( '先连接算力或密钥，再按需启用模块。', 'wpmind' )
+		__( '帮助与支持', 'wpmind' ),
+		'',
+		$tools_btn
 	);
-	?>
 
-<div class="wenpai-stack">
-	<?php
-	Wenpai_Admin_UI::card_open(
+	// 1. 快速入口（最多 3 项，白标自动隐藏官方外链）。
+	$quick_links = [
 		[
-			'title' => __( '快速开始', 'wpmind' ),
-			'sub'   => __( '推荐顺序：AI 服务 → 智能路由 → 模块 → 分析', 'wpmind' ),
-			'tile'  => false,
-		]
-	);
-	Wenpai_Admin_UI::row(
-		[
-			'icon_html'  => AdminIcons::svg( 'key' ),
-			'state'      => 'accent',
-			'title'      => __( '配置 AI 服务', 'wpmind' ),
-			'desc'       => __( '开启文派心思官方算力，或在 Provider 服务页填入自有密钥并测试连接。', 'wpmind' ),
-			'href'       => AdminPage::url( [ 'tab' => 'cloud' ] ),
-			'right_html' => AdminIcons::svg( 'arrow-right' ),
-		]
-	);
-	Wenpai_Admin_UI::row(
-		[
-			'icon_html'  => AdminIcons::svg( 'route' ),
-			'state'      => 'accent',
-			'title'      => __( '智能路由', 'wpmind' ),
-			'desc'       => __( '选择路由策略与故障转移优先级。', 'wpmind' ),
-			'href'       => AdminPage::url( [ 'tab' => 'routing' ] ),
-			'right_html' => AdminIcons::svg( 'arrow-right' ),
-		]
-	);
-	Wenpai_Admin_UI::row(
-		[
-			'icon_html'  => AdminIcons::svg( 'modules' ),
-			'state'      => 'accent',
-			'title'      => __( '启用能力模块', 'wpmind' ),
-			'desc'       => __( '按需打开 GEO、精确缓存或 API 网关。', 'wpmind' ),
-			'href'       => AdminPage::url( [ 'tab' => 'modules' ] ),
-			'right_html' => AdminIcons::svg( 'arrow-right' ),
-		]
-	);
-	Wenpai_Admin_UI::row(
-		[
-			'icon_html'  => AdminIcons::svg( 'analytics' ),
-			'state'      => 'accent',
-			'title'      => __( '用量与预算', 'wpmind' ),
-			'desc'       => __( '查看调用统计并设置每日或每月预算。', 'wpmind' ),
-			'href'       => AdminPage::url( [ 'tab' => 'analytics' ] ),
-			'right_html' => AdminIcons::svg( 'arrow-right' ),
-		]
-	);
-	Wenpai_Admin_UI::card_close();
+			'icon'  => 'sparkle',
+			'title' => __( '配置 AI 服务', 'wpmind' ),
+			'desc'  => __( '开启官方算力或接入模型服务商密钥', 'wpmind' ),
+			'href'  => AdminPage::url( [ 'tab' => 'cloud' ] ),
+		],
+	];
+	if ( '' !== $wpmind_display['docs_url'] ) {
+		$quick_links[] = [
+			'icon_html' => AdminIcons::svg( 'doc' ),
+			'title'     => __( '使用文档', 'wpmind' ),
+			'desc'      => __( '配置指引、模块说明与开发接口文档', 'wpmind' ),
+			'href'      => $wpmind_display['docs_url'],
+			'target'    => '_blank',
+			'official'  => true,
+		];
+	}
+	if ( '' !== $wpmind_display['feedback_url'] ) {
+		$quick_links[] = [
+			'icon'     => 'feedback',
+			'title'    => __( '问题反馈', 'wpmind' ),
+			'desc'     => __( '提交使用问题或功能建议', 'wpmind' ),
+			'href'     => $wpmind_display['feedback_url'],
+			'target'   => '_blank',
+			'official' => true,
+		];
+	}
 
-	Wenpai_Admin_UI::help(
+	// 2. 折叠问答分组（kit 默认无编号、可折叠、线框 bare 图标）。
+	$groups = [
 		[
-			'groups' => [
+			'title' => __( '快速配置与路由', 'wpmind' ),
+			'icon'  => 'sparkle',
+			'open'  => true,
+			'steps' => [
 				[
-					'title'       => __( '常见问题与部署说明', 'wpmind' ),
-					'icon'        => 'help',
-					'collapsible' => true,
-					'open'        => true,
-					'numbered'    => true,
-					'steps'       => [
-						[
-							'title' => __( '官方算力与自有 API Key 可以同时启用吗？', 'wpmind' ),
-							'body'  => __( '可以。启用后两者会一起参与智能路由，并可在「智能路由」页固定优先顺序。', 'wpmind' ),
-						],
-						[
-							'title' => __( '如何通过 wp-config.php 锁定服务商密钥？', 'wpmind' ),
-							'body'  => __( '定义 WPMIND_LOCKED_PROVIDERS 与 WPMIND_API_KEYS 常量后，对应服务商密钥由配置文件托管且后台隐藏输入框。', 'wpmind' ),
-						],
-						[
-							'title' => __( '如何排查某项服务熔断或连接失败？', 'wpmind' ),
-							'body'  => __( '在「AI 服务 → Provider 服务」页展开对应端点点击「测试连接」，或到「工具」页导出脱敏诊断包提交支持。', 'wpmind' ),
-						],
+					'title' => __( '官方算力与自有 API Key 可以同时启用吗？', 'wpmind' ),
+					'body'  => __( '可以。启用后两者会一起参与智能路由，可在「AI 服务 → 心思 AI」选择混用策略，或在「智能路由」页固定优先顺序。', 'wpmind' ),
+				],
+				[
+					'title' => __( '如何按需启用能力模块？', 'wpmind' ),
+					'body'  => __( '进入「模块」页按需开关 GEO 优化、精确缓存、API 网关等内置模块，开关即点即存；核心模块常驻运行。', 'wpmind' ),
+				],
+				[
+					'title' => __( '如何联动全站文派生态插件？', 'wpmind' ),
+					'body'  => __( '在文派别名、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动经文派心思统一路由与记账。', 'wpmind' ),
+				],
+			],
+		],
+		[
+			'title' => __( '密钥托管与安全', 'wpmind' ),
+			'icon'  => 'shield-check',
+			'open'  => false,
+			'steps' => [
+				[
+					'title' => __( '如何通过 wp-config.php 锁定模型服务商密钥？', 'wpmind' ),
+					'body'  => __( '定义 WPMIND_LOCKED_PROVIDERS 与 WPMIND_API_KEYS 常量后，对应模型服务商密钥由配置文件托管，后台自动隐藏输入框。', 'wpmind' ),
+				],
+				[
+					'title' => __( 'API Key 在站点中如何保存？', 'wpmind' ),
+					'body'  => __( '所有模型服务商的 API Key 均加密存储，后台仅显示脱敏指纹；导出端点配置与诊断包时自动剔除密钥。', 'wpmind' ),
+				],
+			],
+		],
+		[
+			'title' => __( '故障排查与诊断', 'wpmind' ),
+			'icon'  => 'tools',
+			'open'  => false,
+			'steps' => [
+				[
+					'title' => __( '如何排查某项模型服务熔断或连接失败？', 'wpmind' ),
+					'body'  => __( '在「AI 服务 → 模型服务商」页展开对应端点点击「测试连接」，或到「工具」页导出脱敏诊断包提交支持。', 'wpmind' ),
+				],
+				[
+					'title' => __( '批量生成任务会直接覆盖已有内容吗？', 'wpmind' ),
+					'body'  => __( '不会。批量任务采用预演、审核、写入与撤销流程，仅已批准项会写入内容，且支持回退原值。', 'wpmind' ),
+				],
+			],
+		],
+	];
+
+	// 3. 折叠环境与支持信息（支持一键复制，不含密钥）。
+	$modules        = class_exists( ModuleLoader::class ) ? ModuleLoader::instance()->get_modules() : [];
+	$total_modules  = count( $modules );
+	$active_modules = count( array_filter( $modules, static fn( $m ) => ! empty( $m['enabled'] ) ) );
+
+	$cloud        = SuiteIntegration::cloud_status();
+	$cloud_ready  = ! empty( $cloud['enabled'] ) && ! empty( $cloud['bound'] );
+	$providers    = class_exists( FailoverManager::class ) ? FailoverManager::instance()->get_status_summary() : [];
+	$online_count = $cloud_ready ? 1 : 0;
+	foreach ( $providers as $pid => $p ) {
+		if ( 'wenpai_cloud' === (string) $pid && ! empty( $cloud['enabled'] ) ) {
+			continue;
+		}
+		$state = (string) ( $p['state'] ?? '' );
+		if ( 'healthy' === $state || 'closed' === $state ) {
+			++$online_count;
+		}
+	}
+
+	$wp_version   = (string) get_bloginfo( 'version' );
+	$modules_text = sprintf(
+		/* translators: 1: enabled module count, 2: total module count */
+		__( '%1$d / %2$d 个', 'wpmind' ),
+		$active_modules,
+		$total_modules
+	);
+	$services_text = $online_count > 0
+		? sprintf(
+			/* translators: %d: online model service count */
+			__( '%d 项在线', 'wpmind' ),
+			$online_count
+		)
+		: __( '待配置', 'wpmind' );
+
+	$product_label = $whitelabel ? $wpmind_display['brand'] : $wpmind_display['plugin_name'];
+	$copy_lines    = [
+		sprintf( '%s: %s', $product_label, WPMIND_VERSION ),
+		sprintf( 'WordPress: %s', $wp_version ),
+		sprintf( 'PHP: %s', PHP_VERSION ),
+		sprintf( 'Modules: %d/%d', $active_modules, $total_modules ),
+		sprintf( 'Online Services: %d', $online_count ),
+	];
+
+	Wenpai_Admin_UI::help_page(
+		[
+			'slug'        => 'wpmind',
+			'whitelabel'  => $whitelabel,
+			'quick_links' => $quick_links,
+			'groups'      => $groups,
+			'diagnostics' => [
+				'title'     => __( '环境与支持信息', 'wpmind' ),
+				'meta'      => sprintf( '%1$s %2$s · PHP %3$s', $product_label, WPMIND_VERSION, PHP_VERSION ),
+				'items'     => [
+					[
+						'label' => __( '当前版本', 'wpmind' ),
+						'value' => WPMIND_VERSION,
+					],
+					[
+						'label' => __( 'WordPress / PHP', 'wpmind' ),
+						'value' => sprintf( 'WordPress %1$s · PHP %2$s', $wp_version, PHP_VERSION ),
+					],
+					[
+						'label' => __( '已启用模块', 'wpmind' ),
+						'value' => $modules_text,
+					],
+					[
+						'label' => __( '可用模型服务', 'wpmind' ),
+						'value' => $services_text,
 					],
 				],
+				'copy_text' => implode( "\n", $copy_lines ),
+				'note'      => __( '提交支持工单时可复制附带，不含密钥。', 'wpmind' ),
 			],
 		]
 	);
-
-	$has_ext = '' !== $wpmind_display['docs_url']
-		|| '' !== $wpmind_display['feedback_url']
-		|| '' !== $wpmind_display['github_url'];
-	if ( $has_ext ) {
-		Wenpai_Admin_UI::card_open(
-			[
-				'title' => __( '文档与支持', 'wpmind' ),
-				'tile'  => false,
-			]
-		);
-		if ( '' !== $wpmind_display['docs_url'] ) {
-			Wenpai_Admin_UI::row(
-				[
-					'icon_html'  => AdminIcons::svg( 'doc' ),
-					'title'      => __( '使用文档', 'wpmind' ),
-					'desc'       => __( '配置指引、模块说明与开发接口文档。', 'wpmind' ),
-					'right_html' => Wenpai_Admin_UI::button_html(
-						[
-							'label'   => __( '查看文档', 'wpmind' ),
-							'href'    => $wpmind_display['docs_url'],
-							'variant' => 'ghost',
-							'size'    => 'sm',
-							'target'  => '_blank',
-						]
-					),
-				]
-			);
-		}
-		if ( '' !== $wpmind_display['feedback_url'] ) {
-			Wenpai_Admin_UI::row(
-				[
-					'icon_html'  => AdminIcons::svg( 'feedback' ),
-					'title'      => __( '技术支持与反馈', 'wpmind' ),
-					'desc'       => __( '提交问题时建议附带脱敏诊断包。', 'wpmind' ),
-					'right_html' => Wenpai_Admin_UI::button_html(
-						[
-							'label'   => __( '提交反馈', 'wpmind' ),
-							'href'    => $wpmind_display['feedback_url'],
-							'variant' => 'ghost',
-							'size'    => 'sm',
-							'target'  => '_blank',
-						]
-					),
-				]
-			);
-		}
-		if ( '' !== $wpmind_display['github_url'] ) {
-			Wenpai_Admin_UI::row(
-				[
-					'icon_html'  => AdminIcons::svg( 'package' ),
-					'title'      => __( '开源仓库', 'wpmind' ),
-					'desc'       => __( '查看源代码与各版本更新记录。', 'wpmind' ),
-					'right_html' => Wenpai_Admin_UI::button_html(
-						[
-							'label'   => __( '访问仓库', 'wpmind' ),
-							'href'    => $wpmind_display['github_url'],
-							'variant' => 'ghost',
-							'size'    => 'sm',
-							'target'  => '_blank',
-						]
-					),
-				]
-			);
-		}
-		Wenpai_Admin_UI::card_close();
-	}
-	?>
-</div>
-	<?php
 } )();

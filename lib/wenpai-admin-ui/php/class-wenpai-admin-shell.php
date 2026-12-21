@@ -13,11 +13,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/traits/trait-wenpai-admin-shell-feedback.php';
+
 if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 	/**
 	 * Echoes markup. Product fills the inner pages.
 	 */
 	class Wenpai_Admin_Shell {
+
+		use Wenpai_Admin_Shell_Feedback;
 
 		/**
 		 * Default Cyberforums prefilled topic endpoint.
@@ -32,6 +36,23 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 * @var int
 		 */
 		const DEFAULT_FEEDBACK_CATEGORY_ID = 2;
+
+		/**
+		 * Active shell-level row/card icon style ('bare', 'tile', 'none', or '').
+		 * Reset on close() so pages never leak state into later renders.
+		 *
+		 * @var string
+		 */
+		private static $row_icon_style = '';
+
+		/**
+		 * Return the active shell-level icon style for rows, folds, and cards.
+		 *
+		 * @return string 'bare'|'tile'|'none'|''.
+		 */
+		public static function row_icon_style() {
+			return self::$row_icon_style;
+		}
 
 		/**
 		 * Echo the opening chrome: top bar, brand, tabs and main wrapper.
@@ -63,6 +84,8 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 *     @type array  $links           Footer links: array of array{ url, label } (0.2.5+). An
 		 *                                   entry with 'text' and no url is plain text (escaped).
 		 *     @type string $main_class      Extra classes on main.wenpai-main (0.2.5+), e.g. is-narrow.
+		 *     @type string $row_icon_style  Optional page-wide row/fold/card icon style: 'bare' (17px light-line
+		 *                                   Plan B icons), 'tile' (default 36px box), or 'none' (0.15.0+).
 		 *     @type string $new_tab_label   Screen-reader hint after the feedback and footer links,
 		 *                                   which open in a new tab (0.3.0+). Default 「（在新标签页打开）」;
 		 *                                   '' prints none. Pass it to close() too for the footer.
@@ -78,8 +101,14 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 				$home = $tabs[0]['url'];
 			}
 
-			$slug = isset( $args['slug'] ) && is_string( $args['slug'] ) ? sanitize_key( $args['slug'] ) : '';
-			echo '<div class="wenpai-app"' . ( '' !== $slug ? ' data-wenpai-product="' . esc_attr( $slug ) . '"' : '' ) . '>';
+			$slug       = isset( $args['slug'] ) && is_string( $args['slug'] ) ? sanitize_key( $args['slug'] ) : '';
+			$icon_style = isset( $args['row_icon_style'] ) && is_string( $args['row_icon_style'] ) ? sanitize_key( $args['row_icon_style'] ) : '';
+			if ( ! in_array( $icon_style, array( 'bare', 'tile', 'none' ), true ) ) {
+				$icon_style = '';
+			}
+			self::$row_icon_style = $icon_style;
+			$app_cls              = 'wenpai-app' . ( 'bare' === $icon_style ? ' wenpai-app--bare-icons' : '' );
+			echo '<div class="' . esc_attr( $app_cls ) . '"' . ( '' !== $slug ? ' data-wenpai-product="' . esc_attr( $slug ) . '"' : '' ) . self::dev_audit_attrs( 'shell_open' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			echo '<div class="wenpai-top"><div class="wenpai-wrap">';
 			echo '<div class="wenpai-head">';
 			echo '<a class="wenpai-brand" href="' . esc_url( $home ) . '">';
@@ -87,7 +116,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			echo '<span class="wenpai-name">' . esc_html( $name ) . '</span>';
 			echo '</a>';
 			if ( array() !== $tabs ) {
-				echo '<nav class="wenpai-tabs" aria-label="' . esc_attr( $name ) . '">';
+				echo '<nav class="wenpai-tabs" aria-label="' . esc_attr( $name ) . '"' . self::dev_audit_attrs( 'shell_tabs' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 				foreach ( $tabs as $tab ) {
 					$id    = isset( $tab['id'] ) ? $tab['id'] : '';
 					$label = isset( $tab['label'] ) ? $tab['label'] : '';
@@ -159,7 +188,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			$doc = isset( $args['doc_url'] ) ? $args['doc_url'] : '';
 			$dl  = isset( $args['doc_label'] ) ? $args['doc_label'] : '';
 
-			echo '<footer class="foot">';
+			echo '<footer class="foot"' . self::dev_audit_attrs( 'shell_footer' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			if ( '' !== $ver ) {
 				echo '<span>' . esc_html( $ver ) . '</span>';
 			}
@@ -198,6 +227,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			echo '</footer>';
 			echo '</main>';
 			echo '</div>';
+			self::$row_icon_style = '';
 		}
 
 		/**
@@ -209,7 +239,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 * @param string $lede_extra_html Optional inline HTML appended inside .wenpai-lede (e.g. drawer_toggle_html(); escaped by caller).
 		 */
 		public static function page_head( $title, $lede = '', $aside = '', $lede_extra_html = '' ) {
-			echo '<div class="wenpai-page-head">';
+			echo '<div class="wenpai-page-head"' . self::dev_audit_attrs( 'shell_page_head' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			echo '<div>';
 			echo '<h1 class="wenpai-h1">' . esc_html( $title ) . '</h1>';
 			if ( '' !== $lede || '' !== $lede_extra_html ) {
@@ -250,7 +280,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			$aside_html = isset( $args['aside_html'] ) ? (string) $args['aside_html'] : '';
 			$arrow      = class_exists( 'Wenpai_Admin_Icons', false ) ? Wenpai_Admin_Icons::svg( 'arrow-left' ) : '';
 
-			echo '<div class="wenpai-subhead">';
+			echo '<div class="wenpai-subhead"' . self::dev_audit_attrs( 'shell_subpage_head' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			if ( '' !== $back_url && '' !== $back_label ) {
 				echo '<a class="wenpai-back" href="' . esc_url( $back_url ) . '">';
 				echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Wenpai_Admin_Icons::svg() safe SVG.
@@ -262,409 +292,139 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		}
 
 		/**
-		 * Build a standard prefilled Cyberforums feedback URL with a sanitized runtime summary.
+		 * Register standardized WordPress Plugins list (`plugins.php`) action links and row meta links.
 		 *
-		 * Only includes non-sensitive environment facts (plugin name/version, WordPress version,
-		 * PHP major.minor.release, multisite boolean) plus optional caller-provided extra_context.
-		 * Never collects site domain, IP, email, keys, or user PII.
+		 * Action links prepend 「设置」 (plus optional extra actions such as 「模板库」).
+		 * Row meta appends 「插件主页」 / 「使用文档」 / 「问题反馈」 while respecting white-label `hide_links`.
 		 *
-		 * In white-label mode (explicit whitelabel flag, WPCY_WHITELABEL* constants, or
-		 * wenpai_plugin_display filter), returns '' when no custom base_url or feedback_url
-		 * override is supplied so default meta.cyberforums.com links are never exposed.
+		 * @since 0.15.0
 		 *
-		 * @param array $args {
-		 *     Feedback URL arguments.
+		 * @param string $plugin_file Absolute path to the main plugin file (`__FILE__`).
+		 * @param array  $args {
+		 *     Plugin links configuration.
 		 *
-		 *     @type int          $category_id    Cyberforums category ID. Default 2 (文派开源).
-		 *     @type array|string $tags           Topic tag(s). Default array( 'bug' ).
-		 *     @type string       $plugin_name    Optional plugin display name.
-		 *     @type string       $plugin_version Optional plugin version string.
-		 *     @type string       $title          Optional prefilled topic title.
-		 *     @type string|array $extra_context  Optional extra non-sensitive context appended to body.
-		 *     @type string       $base_url       Optional endpoint base URL (defaults to
-		 *                                        https://meta.cyberforums.com/new-topic; white-label overridable).
-		 *     @type string       $feedback_url   Optional explicit full custom feedback URL override.
-		 *     @type string       $slug           Optional plugin slug for wenpai_plugin_display filter.
-		 *     @type bool         $whitelabel     Optional explicit white-label flag.
+		 *     @type string $slug           Plugin slug (e.g. `wpmind`, `bisheng`, `wp-china-yes`).
+		 *     @type string $settings_url   Canonical settings URL. Falls back to `Wenpai_Admin_Menu::url( $menu_slug )`.
+		 *     @type string $menu_slug      Admin menu slug when `$settings_url` is omitted.
+		 *     @type string $settings_label Action label. Default `'设置'`.
+		 *     @type array  $extra_actions  Optional list of `array( 'label' => string, 'url' => string )` after 「设置」.
+		 *     @type string $homepage_url   Optional plugin homepage URL.
+		 *     @type string $docs_url       Optional documentation URL.
+		 *     @type string $support_url    Optional support / feedback URL.
+		 *     @type string $capability     Required capability for settings link. Default `'manage_options'`.
 		 * }
-		 * @return string Escaped http(s) URL via esc_url(), or '' when suppressed/invalid.
+		 * @return void
 		 */
-		public static function feedback_url( $args = array() ) {
-			if ( ! is_array( $args ) ) {
-				$args = array();
+		public static function register_plugin_links( $plugin_file, array $args = array() ) {
+			if ( ! is_string( $plugin_file ) || '' === $plugin_file || ! function_exists( 'add_filter' ) || ! function_exists( 'plugin_basename' ) ) {
+				return;
 			}
-			$raw = self::build_feedback_url_raw( $args );
-			return '' === $raw ? '' : esc_url( $raw, array( 'http', 'https' ) );
-		}
+			$basename       = plugin_basename( $plugin_file );
+			$slug           = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : sanitize_key( dirname( $basename ) );
+			$menu_slug      = isset( $args['menu_slug'] ) && is_scalar( $args['menu_slug'] ) ? sanitize_key( (string) $args['menu_slug'] ) : $slug;
+			$settings_label = isset( $args['settings_label'] ) && is_scalar( $args['settings_label'] ) && '' !== trim( (string) $args['settings_label'] )
+				? (string) $args['settings_label']
+				: '设置';
+			$capability     = isset( $args['capability'] ) && is_scalar( $args['capability'] ) && '' !== trim( (string) $args['capability'] )
+				? (string) $args['capability']
+				: 'manage_options';
+			$extra_actions  = isset( $args['extra_actions'] ) && is_array( $args['extra_actions'] ) ? $args['extra_actions'] : array();
 
-		/**
-		 * Resolve an optional feedback slot (URL string or feedback_url() config array) with white-label protection.
-		 *
-		 * Internal helper shared by Wenpai_Admin_Shell::close() and Wenpai_Admin_UI::help_html().
-		 * Returns a raw validated http(s) URL so the caller escapes it once with esc_url().
-		 *
-		 * @param string|array $feedback URL string or feedback_url() args (plus optional 'label').
-		 * @param array        $context  Optional surrounding shell/help args (slug, whitelabel, feedback_label, feedback_url).
-		 * @return array{url: string, label: string}
-		 */
-		public static function resolve_feedback( $feedback, $context = array() ) {
-			$empty   = array(
-				'url'   => '',
-				'label' => '',
-			);
-			$context = is_array( $context ) ? $context : array();
-			$default = isset( $context['feedback_label'] ) && '' !== trim( (string) $context['feedback_label'] )
-				? trim( (string) $context['feedback_label'] )
-				: '反馈';
-
-			if ( is_string( $feedback ) ) {
-				$url = self::sanitize_http_url( $feedback );
-				if ( '' === $url ) {
-					return $empty;
-				}
-				if ( self::is_default_feedback_host( $url ) ) {
-					$wl = self::whitelabel_state( $context );
-					if ( $wl['active'] ) {
-						$override = self::resolve_whitelabel_override_url( $context, $wl );
-						if ( '' === $override ) {
-							return $empty;
+			add_filter(
+				'plugin_action_links_' . $basename,
+				static function ( $links ) use ( $args, $menu_slug, $settings_label, $capability, $extra_actions ) {
+					$links = is_array( $links ) ? $links : array();
+					if ( function_exists( 'current_user_can' ) && ! current_user_can( $capability ) ) {
+						return $links;
+					}
+					$url = isset( $args['settings_url'] ) && is_scalar( $args['settings_url'] ) ? trim( (string) $args['settings_url'] ) : '';
+					if ( '' === $url && '' !== $menu_slug && class_exists( 'Wenpai_Admin_Menu', false ) ) {
+						$url = Wenpai_Admin_Menu::url( $menu_slug );
+					}
+					$prepended = array();
+					if ( '' !== $url ) {
+						$prepended[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $settings_label ) . '</a>';
+					}
+					foreach ( $extra_actions as $act ) {
+						if ( ! is_array( $act ) || empty( $act['label'] ) || empty( $act['url'] ) ) {
+							continue;
 						}
-						$url = $override;
+						$act_cap = isset( $act['capability'] ) && is_scalar( $act['capability'] ) ? (string) $act['capability'] : '';
+						if ( '' !== $act_cap && function_exists( 'current_user_can' ) && ! current_user_can( $act_cap ) ) {
+							continue;
+						}
+						$prepended[] = '<a href="' . esc_url( (string) $act['url'] ) . '">' . esc_html( (string) $act['label'] ) . '</a>';
 					}
+					return array_merge( $prepended, $links );
 				}
-				return array(
-					'url'   => $url,
-					'label' => $default,
-				);
-			}
-
-			if ( ! is_array( $feedback ) || array() === $feedback ) {
-				return $empty;
-			}
-
-			$cfg = $feedback;
-			if ( ! isset( $cfg['slug'] ) && isset( $context['slug'] ) ) {
-				$cfg['slug'] = $context['slug'];
-			}
-			if ( ! isset( $cfg['whitelabel'] ) && isset( $context['whitelabel'] ) ) {
-				$cfg['whitelabel'] = $context['whitelabel'];
-			}
-			$url = self::build_feedback_url_raw( $cfg, $context );
-			if ( '' === $url ) {
-				return $empty;
-			}
-			$label = isset( $feedback['label'] ) && '' !== trim( (string) $feedback['label'] )
-				? trim( (string) $feedback['label'] )
-				: $default;
-
-			return array(
-				'url'   => $url,
-				'label' => $label,
-			);
-		}
-
-		/**
-		 * Build a raw (non-HTML-entity-escaped) prefilled feedback URL.
-		 *
-		 * @param array $args    feedback_url() args.
-		 * @param array $context Optional caller context for white-label fallback.
-		 * @return string Raw http(s) URL, or '' when suppressed/invalid.
-		 */
-		private static function build_feedback_url_raw( array $args, array $context = array() ) {
-			$wl = self::whitelabel_state( $args );
-
-			$has_explicit = isset( $args['feedback_url'] ) && is_string( $args['feedback_url'] ) && '' !== trim( $args['feedback_url'] );
-			if ( $has_explicit ) {
-				$explicit = self::sanitize_http_url( $args['feedback_url'] );
-				if ( '' === $explicit ) {
-					return '';
-				}
-				if ( $wl['active'] && self::is_default_feedback_host( $explicit ) ) {
-					return self::resolve_whitelabel_override_url( $context, $wl );
-				}
-				return $explicit;
-			}
-
-			$has_custom_base = isset( $args['base_url'] ) && is_string( $args['base_url'] ) && '' !== trim( $args['base_url'] );
-			$base_url        = $has_custom_base
-				? self::sanitize_http_url( $args['base_url'] )
-				: self::DEFAULT_FEEDBACK_BASE_URL;
-			if ( '' === $base_url ) {
-				return '';
-			}
-
-			if ( $wl['active'] && self::is_default_feedback_host( $base_url ) ) {
-				return self::resolve_whitelabel_override_url( $context, $wl );
-			}
-
-			$category_id = self::DEFAULT_FEEDBACK_CATEGORY_ID;
-			if ( isset( $args['category_id'] ) && is_numeric( $args['category_id'] ) && 0 < (int) $args['category_id'] ) {
-				$category_id = (int) $args['category_id'];
-			}
-
-			$query = array(
-				'category_id' => (string) $category_id,
 			);
 
-			$tags = self::normalize_feedback_tags( $args );
-			if ( '' !== $tags ) {
-				$query['tags'] = $tags;
-			}
-
-			if ( isset( $args['title'] ) && is_scalar( $args['title'] ) ) {
-				$title = self::clean_single_line( (string) $args['title'] );
-				if ( '' !== $title ) {
-					$query['title'] = $title;
-				}
-			}
-
-			$query['body'] = self::build_feedback_body( $args );
-
-			$pairs = array();
-			foreach ( $query as $key => $value ) {
-				$pairs[] = rawurlencode( $key ) . '=' . rawurlencode( $value );
-			}
-			$sep = false === strpos( $base_url, '?' ) ? '?' : '&';
-			return $base_url . $sep . implode( '&', $pairs );
-		}
-
-		/**
-		 * Normalize feedback tags into a comma-separated string.
-		 *
-		 * @param array $args feedback_url() args.
-		 * @return string
-		 */
-		private static function normalize_feedback_tags( array $args ) {
-			if ( ! array_key_exists( 'tags', $args ) || null === $args['tags'] ) {
-				return 'bug';
-			}
-			$raw = $args['tags'];
-			if ( is_string( $raw ) ) {
-				$raw = explode( ',', $raw );
-			} elseif ( ! is_array( $raw ) ) {
-				return '';
-			}
-			$clean = array();
-			foreach ( $raw as $tag ) {
-				if ( ! is_scalar( $tag ) ) {
-					continue;
-				}
-				$tag = self::clean_single_line( (string) $tag );
-				if ( '' !== $tag ) {
-					$clean[] = $tag;
-				}
-			}
-			return implode( ',', array_values( array_unique( $clean ) ) );
-		}
-
-		/**
-		 * Build sanitized runtime environment body text (zero PII / domain / IP / keys).
-		 *
-		 * @param array $args feedback_url() args.
-		 * @return string
-		 */
-		private static function build_feedback_body( array $args ) {
-			$plugin_name    = isset( $args['plugin_name'] ) && is_scalar( $args['plugin_name'] )
-				? self::clean_single_line( (string) $args['plugin_name'] )
-				: '';
-			$plugin_version = isset( $args['plugin_version'] ) && is_scalar( $args['plugin_version'] )
-				? self::clean_single_line( (string) $args['plugin_version'] )
-				: '';
-
-			$env_lines = array();
-			$plugin    = trim( $plugin_name . ( '' !== $plugin_version ? ' ' . $plugin_version : '' ) );
-			if ( '' !== $plugin ) {
-				$env_lines[] = '- 插件：' . $plugin;
-			}
-			$env_lines[] = '- WordPress：' . self::safe_wp_version();
-			$env_lines[] = '- PHP：' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION;
-			$multisite   = function_exists( 'is_multisite' ) && is_multisite();
-			$env_lines[] = '- 多站点：' . ( $multisite ? '是' : '否' );
-
-			$body = "### 运行环境\n" . implode( "\n", $env_lines );
-
-			$extra = self::normalize_extra_context( isset( $args['extra_context'] ) ? $args['extra_context'] : '' );
-			if ( '' !== $extra ) {
-				$body .= "\n\n### 补充信息\n" . $extra;
-			}
-			return $body;
-		}
-
-		/**
-		 * Format optional extra_context (string or array) safely as plain text.
-		 *
-		 * @param mixed $extra Caller-provided context.
-		 * @return string
-		 */
-		private static function normalize_extra_context( $extra ) {
-			if ( is_string( $extra ) ) {
-				$text = str_replace( array( "\r\n", "\r" ), "\n", $extra );
-				$text = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text );
-				return trim( (string) $text );
-			}
-			if ( ! is_array( $extra ) ) {
-				return '';
-			}
-			$lines = array();
-			foreach ( $extra as $key => $val ) {
-				if ( ! is_scalar( $val ) ) {
-					continue;
-				}
-				$clean_val = self::clean_single_line( (string) $val );
-				if ( '' === $clean_val ) {
-					continue;
-				}
-				if ( is_string( $key ) && '' !== trim( $key ) ) {
-					$lines[] = '- ' . self::clean_single_line( $key ) . '：' . $clean_val;
-				} else {
-					$lines[] = '- ' . $clean_val;
-				}
-			}
-			return implode( "\n", $lines );
-		}
-
-		/**
-		 * Sanitized WordPress version string without reading site metadata.
-		 *
-		 * @return string
-		 */
-		private static function safe_wp_version() {
-			global $wp_version;
-			$ver = '';
-			if ( isset( $wp_version ) && is_string( $wp_version ) ) {
-				$ver = $wp_version;
-			} elseif ( function_exists( 'get_bloginfo' ) ) {
-				$ver = (string) get_bloginfo( 'version' );
-			}
-			$ver = (string) preg_replace( '/[^0-9A-Za-z._-]/', '', trim( $ver ) );
-			return '' !== $ver ? $ver : 'unknown';
-		}
-
-		/**
-		 * Detect active white-label state and any configured custom feedback URL override.
-		 *
-		 * @param array $args Args that may include 'whitelabel' and 'slug'.
-		 * @return array{active: bool, override_url: string}
-		 */
-		private static function whitelabel_state( array $args ) {
-			$active       = ! empty( $args['whitelabel'] );
-			$override_url = '';
-
-			if ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) ) {
-				$active = true;
-			}
-			if ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) ) {
-				$active = true;
-			}
-			if ( defined( 'WPCY_WHITELABEL_FEEDBACK_URL' ) && is_scalar( constant( 'WPCY_WHITELABEL_FEEDBACK_URL' ) ) ) {
-				$const_url = trim( (string) constant( 'WPCY_WHITELABEL_FEEDBACK_URL' ) );
-				if ( '' !== $const_url ) {
-					$override_url = $const_url;
-				}
-			}
-
-			if ( function_exists( 'apply_filters' ) ) {
-				$slug     = isset( $args['slug'] ) && is_string( $args['slug'] ) ? sanitize_key( $args['slug'] ) : '';
-				$defaults = array(
-					'brand'         => '',
-					'plugin_name'   => '',
-					'help_url'      => '',
-					'feedback_url'  => '',
-					'docs_url'      => '',
-					'news_feed_url' => '',
-					'whitelabel'    => false,
-					'hide_links'    => false,
-				);
-				$display  = apply_filters( 'wenpai_plugin_display', $defaults, $slug ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide display contract defined in docs/design/wenpai-admin-ui/display-names.md.
-				if ( is_array( $display ) ) {
-					if ( ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] ) ) {
-						$active = true;
+			add_filter(
+				'plugin_row_meta',
+				static function ( $links, $file ) use ( $basename, $slug, $args ) {
+					$links = is_array( $links ) ? $links : array();
+					if ( $file !== $basename ) {
+						return $links;
 					}
-					foreach ( array( 'brand', 'plugin_name', 'help_url', 'docs_url', 'news_feed_url' ) as $key ) {
-						if ( isset( $display[ $key ] ) && is_string( $display[ $key ] ) && '' !== trim( $display[ $key ] ) ) {
-							$active = true;
-							break;
+					$defaults = array(
+						'docs_url'     => isset( $args['docs_url'] ) && is_scalar( $args['docs_url'] ) ? trim( (string) $args['docs_url'] ) : '',
+						'feedback_url' => isset( $args['support_url'] ) && is_scalar( $args['support_url'] ) ? trim( (string) $args['support_url'] ) : '',
+						'homepage_url' => isset( $args['homepage_url'] ) && is_scalar( $args['homepage_url'] ) ? trim( (string) $args['homepage_url'] ) : '',
+						'hide_links'   => false,
+					);
+					$display  = function_exists( 'apply_filters' )
+						? apply_filters( 'wenpai_plugin_display', $defaults, $slug ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide display contract.
+						: $defaults;
+					if ( ! is_array( $display ) ) {
+						$display = $defaults;
+					}
+					$hide_links = ! empty( $display['hide_links'] )
+						|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
+
+					$existing_urls = array();
+					foreach ( $links as $idx => $link_html ) {
+						if ( is_string( $link_html ) && preg_match( '/href=[\'"]([^\'"]+)[\'"]/i', $link_html, $m ) ) {
+							$norm = rtrim( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), '/' );
+							if ( $hide_links && '' !== $defaults['homepage_url'] && rtrim( $defaults['homepage_url'], '/' ) === $norm ) {
+								unset( $links[ $idx ] );
+								continue;
+							}
+							$existing_urls[ $norm ] = true;
 						}
 					}
-					if ( isset( $display['feedback_url'] ) && is_string( $display['feedback_url'] ) && '' !== trim( $display['feedback_url'] ) ) {
-						$active = true;
-						if ( '' === $override_url ) {
-							$override_url = trim( $display['feedback_url'] );
+
+					$meta_map = array(
+						array(
+							'url'   => $hide_links ? '' : ( ! empty( $display['homepage_url'] ) ? (string) $display['homepage_url'] : $defaults['homepage_url'] ),
+							'label' => '插件主页',
+						),
+						array(
+							'url'   => ! empty( $display['docs_url'] ) ? (string) $display['docs_url'] : ( $hide_links ? '' : $defaults['docs_url'] ),
+							'label' => '使用文档',
+						),
+						array(
+							'url'   => ! empty( $display['feedback_url'] ) ? (string) $display['feedback_url'] : ( $hide_links ? '' : $defaults['feedback_url'] ),
+							'label' => '问题反馈',
+						),
+					);
+
+					foreach ( $meta_map as $item ) {
+						$href = trim( (string) $item['url'] );
+						if ( '' === $href || ! preg_match( '#^https?://#i', $href ) ) {
+							continue;
 						}
+						$norm_href = rtrim( $href, '/' );
+						if ( isset( $existing_urls[ $norm_href ] ) ) {
+							continue;
+						}
+						$existing_urls[ $norm_href ] = true;
+						$links[]                     = '<a href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $item['label'] ) . '</a>';
 					}
-				}
-			}
-
-			return array(
-				'active'       => $active,
-				'override_url' => $override_url,
+					return array_values( $links );
+				},
+				10,
+				2
 			);
-		}
-
-		/**
-		 * Resolve a non-default custom feedback URL when white-label mode is active.
-		 *
-		 * @param array $context Caller context that may include 'feedback_url'.
-		 * @param array $wl      Result from whitelabel_state().
-		 * @return string Validated non-default http(s) URL, or ''.
-		 */
-		private static function resolve_whitelabel_override_url( array $context, array $wl ) {
-			$candidates = array();
-			if ( isset( $context['feedback_url'] ) && is_string( $context['feedback_url'] ) ) {
-				$candidates[] = $context['feedback_url'];
-			}
-			if ( isset( $wl['override_url'] ) && is_string( $wl['override_url'] ) ) {
-				$candidates[] = $wl['override_url'];
-			}
-			foreach ( $candidates as $candidate ) {
-				$clean = self::sanitize_http_url( $candidate );
-				if ( '' !== $clean && ! self::is_default_feedback_host( $clean ) ) {
-					return $clean;
-				}
-			}
-			return '';
-		}
-
-		/**
-		 * Validate and normalize an http(s) URL string.
-		 *
-		 * @param string $url Raw URL.
-		 * @return string Clean URL or ''.
-		 */
-		private static function sanitize_http_url( $url ) {
-			$url = trim( (string) $url );
-			if ( '' === $url || ! preg_match( '#^https?://[^/\s]+#i', $url ) ) {
-				return '';
-			}
-			if ( function_exists( 'esc_url_raw' ) ) {
-				$url = esc_url_raw( $url, array( 'http', 'https' ) );
-			}
-			return preg_match( '#^https?://[^/\s]+#i', $url ) ? $url : '';
-		}
-
-		/**
-		 * Whether a URL points to the default WenPai Cyberforums host.
-		 *
-		 * @param string $url URL to inspect.
-		 * @return bool
-		 */
-		private static function is_default_feedback_host( $url ) {
-			if ( ! preg_match( '~^https?://(?:[^@/?#]+@)?(\[[^\]]+\]|[^/:?#]+)~i', (string) $url, $m ) ) {
-				return false;
-			}
-			$host = strtolower( rtrim( $m[1], '.' ) );
-			return 'meta.cyberforums.com' === $host || '.meta.cyberforums.com' === substr( $host, -21 );
-		}
-
-		/**
-		 * Strip control characters and collapse newlines for single-line text.
-		 *
-		 * @param string $value Input string.
-		 * @return string
-		 */
-		private static function clean_single_line( $value ) {
-			$value = preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $value );
-			return trim( (string) $value );
 		}
 
 		/**
@@ -676,6 +436,28 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		private static function new_tab_hint( $args ) {
 			$label = isset( $args['new_tab_label'] ) ? (string) $args['new_tab_label'] : '（在新标签页打开）';
 			return '' === $label ? '' : '<span class="screen-reader-text">' . esc_html( $label ) . '</span>';
+		}
+
+		/**
+		 * Dev-only source attributes when WENPAI_DEV_AUDIT is enabled (zero output otherwise).
+		 *
+		 * @param string $component Logical shell surface name.
+		 * @return string
+		 */
+		private static function dev_audit_attrs( $component ) {
+			if ( ! defined( 'WENPAI_DEV_AUDIT' ) || ! WENPAI_DEV_AUDIT ) {
+				return '';
+			}
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
+				$ui_file = __DIR__ . '/class-wenpai-admin-ui.php';
+				if ( is_readable( $ui_file ) ) {
+					require_once $ui_file;
+				}
+			}
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
+				return '';
+			}
+			return Wenpai_Admin_UI::dev_audit_attrs( $component );
 		}
 	}
 }

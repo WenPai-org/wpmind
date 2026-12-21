@@ -92,7 +92,7 @@
 		var p = ITEM_PILLS[ status ] || [ status || '', 'mute' ];
 		var html = '<span class="wenpai-micro-tag' + microTagTone( p[1] ) + '">' + esc( p[0] ) + '</span>';
 		if ( errorMessage ) {
-			html += ' <span class="meta">— ' + esc( errorMessage ) + '</span>';
+			html += ' <span class="meta">' + esc( errorMessage ) + '</span>';
 		}
 		return html;
 	}

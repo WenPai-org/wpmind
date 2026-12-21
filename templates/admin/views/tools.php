@@ -18,10 +18,7 @@ use WPMind\Admin\SuiteIntegration;
 		$wpmind_kit_version = (string) $wpmind_kit_info['version'];
 	}
 
-	wpmind_page_head(
-		__( '工具', 'wpmind' ),
-		__( '导出诊断包与迁移端点配置。', 'wpmind' )
-	);
+	wpmind_page_head( __( '工具', 'wpmind' ) );
 	?>
 
 <div class="wenpai-stack">
@@ -60,8 +57,6 @@ use WPMind\Admin\SuiteIntegration;
 	);
 	Wenpai_Admin_UI::card_foot(
 		[
-			'start'   => true,
-			'meta'    => __( '导出文件仅包含结构配置，不会泄露 API Key。', 'wpmind' ),
 			'actions' => [
 				[
 					'label'   => __( '导出端点配置', 'wpmind' ),
@@ -94,7 +89,7 @@ use WPMind\Admin\SuiteIntegration;
 				</span>
 				<span class="wenpai-file__list"></span>
 			</span>
-			<p class="wenpai-field__desc"><?php esc_html_e( '选择 JSON 后先预检差异，确认后写入。', 'wpmind' ); ?></p>
+			<p class="wenpai-field__desc"><?php esc_html_e( '选择 JSON 后先预检差异，确认后再写入。', 'wpmind' ); ?></p>
 		</div>
 	</div>
 	<div id="wpmind-import-confirm-box" class="wenpai-stack wenpai-stack--xs" hidden>
@@ -115,12 +110,6 @@ use WPMind\Admin\SuiteIntegration;
 		</div>
 	</div>
 	<?php
-	Wenpai_Admin_UI::card_foot(
-		[
-			'start' => true,
-			'meta'  => __( '两步确认机制防止误覆盖现有端点设置。', 'wpmind' ),
-		]
-	);
 	Wenpai_Admin_UI::card_close();
 
 	// ---- 版本与环境信息 ----

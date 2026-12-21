@@ -85,7 +85,7 @@ use WPMind\Provider\EndpointRepository;
 
 	wpmind_page_head(
 		__( '智能路由', 'wpmind' ),
-		__( '策略、优先级、故障转移一页管。状态自动更新，熔断 Provider 自动跳过。', 'wpmind' ),
+		__( '策略、优先级与故障转移统一管理，熔断服务商自动跳过。', 'wpmind' ),
 		$status_pill
 	);
 
@@ -99,7 +99,7 @@ use WPMind\Provider\EndpointRepository;
 					'current' => false,
 				],
 				[
-					'label'   => __( 'Provider 服务', 'wpmind' ),
+					'label'   => __( '模型服务商', 'wpmind' ),
 					'href'    => AdminPage::url( [ 'tab' => 'services' ] ),
 					'current' => false,
 				],
@@ -114,21 +114,6 @@ use WPMind\Provider\EndpointRepository;
 	?>
 
 <div class="wpmind-routing-panel">
-	<div class="wpmind-rt__bar">
-		<?php
-		Wenpai_Admin_UI::seg_radio(
-			[
-				'name'  => 'routing_strategy',
-				'value' => $current_strategy,
-				'items' => $strategy_items,
-				'label' => __( '路由策略', 'wpmind' ),
-			]
-		);
-		?>
-		<span class="wpmind-rt__bar-label"><?php esc_html_e( '路由策略', 'wpmind' ); ?></span>
-		<span class="meta"><?php echo esc_html( $strategy_desc ); ?></span>
-	</div>
-
 	<div class="wenpai-stack">
 		<?php // ---- 卡 1：路由参数 ---- ?>
 		<form method="post" action="options.php" id="wpmind-routing-params-form">
@@ -137,11 +122,27 @@ use WPMind\Provider\EndpointRepository;
 			Wenpai_Admin_UI::card_open(
 				[
 					'title' => __( '路由参数', 'wpmind' ),
-					'sub'   => __( '超时时间与默认兜底服务', 'wpmind' ),
 					'tile'  => false,
 				]
 			);
 			?>
+			<div class="wenpai-field wenpai-field--row field">
+				<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '路由策略', 'wpmind' ); ?></span></div>
+				<div class="field-ctl">
+					<?php
+					Wenpai_Admin_UI::seg_radio(
+						[
+							'name'  => 'routing_strategy',
+							'value' => $current_strategy,
+							'items' => $strategy_items,
+							'label' => __( '路由策略', 'wpmind' ),
+						]
+					);
+					?>
+					<p class="wenpai-field__desc"><?php echo esc_html( $strategy_desc ); ?></p>
+				</div>
+			</div>
+
 			<div class="wenpai-field wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind_request_timeout"><?php esc_html_e( '请求超时', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
@@ -154,7 +155,7 @@ use WPMind\Provider\EndpointRepository;
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind_default_provider"><?php esc_html_e( '默认服务', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
 					<select id="wpmind_default_provider" name="wpmind_default_provider">
-						<option value=""><?php esc_html_e( '— 自动按路由选择 —', 'wpmind' ); ?></option>
+						<option value=""><?php esc_html_e( '自动按路由选择', 'wpmind' ); ?></option>
 						<?php
 						foreach ( $endpoints as $ep_key => $ep_info ) :
 							$ep_id         = (string) $ep_key;
@@ -166,7 +167,7 @@ use WPMind\Provider\EndpointRepository;
 							<option value="<?php echo esc_attr( $ep_id ); ?>" <?php selected( $default_provider, $ep_id ); ?>><?php echo esc_html( $provider_name( $ep_id ) ); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<p class="wenpai-field__desc"><?php esc_html_e( '未命中策略排序时的兜底 Provider（仅列已配置服务）。', 'wpmind' ); ?></p>
+					<p class="wenpai-field__desc"><?php esc_html_e( '未命中策略排序时的兜底服务商（仅列已配置服务）。', 'wpmind' ); ?></p>
 				</div>
 			</div>
 			<?php
@@ -202,7 +203,6 @@ use WPMind\Provider\EndpointRepository;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title' => __( '运行状态', 'wpmind' ),
-				'sub'   => __( '当前命中路由与故障转移链', 'wpmind' ),
 				'tile'  => false,
 			]
 		);
@@ -408,7 +408,7 @@ use WPMind\Provider\EndpointRepository;
 		Wenpai_Admin_UI::card_foot(
 			[
 				'start'        => true,
-				'meta'         => __( '未配置 Key 的 Provider 不参与排序。', 'wpmind' ),
+				'meta'         => __( '未配置 Key 的服务商不参与排序。', 'wpmind' ),
 				'actions_html' => $priority_foot_actions,
 			]
 		);

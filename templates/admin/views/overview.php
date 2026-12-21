@@ -222,7 +222,7 @@ use WPMind\Routing\IntelligentRouter;
 	// 按 2026-11-16 原型：页头保持纯净，不放多余动作按钮.
 	wpmind_page_head(
 		__( '概览', 'wpmind' ),
-		__( 'AI 服务中枢：一页查看熔断、预算、用量与缓存命中。需要处理的事会出现在顶部提示里。', 'wpmind' )
+		__( '查看服务健康、用量费用与缓存命中状态。', 'wpmind' )
 	);
 	?>
 
@@ -350,7 +350,7 @@ use WPMind\Routing\IntelligentRouter;
 		}
 		$sub_parts[] = sprintf(
 			/* translators: 1: healthy providers, 2: total providers */
-			__( '%1$d/%2$d Provider 在线', 'wpmind' ),
+			__( '%1$d/%2$d 服务商在线', 'wpmind' ),
 			$health_ok,
 			$health_total
 		);
@@ -376,7 +376,7 @@ use WPMind\Routing\IntelligentRouter;
 			<div class="wpmind-ov__col">
 				<div class="wpmind-ov__colhead">
 					<?php echo AdminIcons::svg( 'pulse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-					<span><?php esc_html_e( 'Provider 健康', 'wpmind' ); ?></span>
+					<span><?php esc_html_e( '模型服务商健康', 'wpmind' ); ?></span>
 				</div>
 				<?php
 				if ( $unconfigured ) {
@@ -407,7 +407,7 @@ use WPMind\Routing\IntelligentRouter;
 									$unit_label
 								)
 								: __( '站点已绑定 · 等待首次同步余额', 'wpmind' ) )
-							: __( '尚未绑定文派云通行证', 'wpmind' );
+							: __( '尚未绑定文派通行证', 'wpmind' );
 						$cloud_pill = Wenpai_Admin_UI::pill_html(
 							[
 								'text'  => $cloud_bound ? __( '已连接', 'wpmind' ) : __( '待绑定', 'wpmind' ),
@@ -585,11 +585,7 @@ use WPMind\Routing\IntelligentRouter;
 		<?php
 		Wenpai_Admin_UI::card_close();
 
-		// ---- 3. 底部单行卡级折叠：模块健康（1:1 还原 2026-11-16 原型 details.card） ----
-		$chevron_svg = class_exists( 'Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
-			? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico' )
-			: '';
-
+		// ---- 3. 底部单行卡级折叠：模块健康 ----
 		$mod_icon_map = [
 			'cost-control'       => 'dollar',
 			'analytics'          => 'analytics',
@@ -599,83 +595,66 @@ use WPMind\Routing\IntelligentRouter;
 			'media-intelligence' => 'image',
 			'auto-meta'          => 'sparkle',
 		];
-		?>
-		<details class="card wpmind-ov__fold">
-			<summary>
-				<span class="wpmind-ov__fold-ico"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?></span>
-				<span class="section-title"><?php esc_html_e( '模块健康', 'wpmind' ); ?></span>
-				<span class="meta">
-					<?php
-					echo esc_html(
-						sprintf(
-							/* translators: 1: active count, 2: total count */
-							__( '%1$d / %2$d 已启用 · 禁用可提升性能', 'wpmind' ),
-							$active_count,
-							count( $modules )
-						)
-					);
-					?>
-				</span>
-			</summary>
-			<div class="wpmind-ov__fold-body">
-				<div>
-					<?php
-					foreach ( $modules as $mid => $m ) {
-						$mid        = (string) $mid;
-						$enabled    = ! empty( $m['enabled'] );
-						$title_html = esc_html( (string) ( $m['name'] ?? $mid ) );
-						if ( empty( $m['can_disable'] ) ) {
-							$title_html .= ' ' . Wenpai_Admin_UI::pill_html(
-								[
-									'text'  => __( '核心', 'wpmind' ),
-									'state' => 'mute',
-								]
-							);
-						}
-						$ikey = $mod_icon_map[ $mid ] ?? 'modules';
-						Wenpai_Admin_UI::row(
-							[
-								'icon_html'  => AdminIcons::svg( $ikey ) ?: AdminIcons::svg( 'modules' ),
-								'state'      => $enabled ? 'ok' : '',
-								'title_html' => $title_html,
-								'desc'       => (string) ( $m['description'] ?? '' ),
-								'pill'       => [
-									'text'  => $enabled ? __( '已启用', 'wpmind' ) : __( '未启用', 'wpmind' ),
-									'state' => $enabled ? 'ok' : 'mute',
-								],
-							]
-						);
-					}
-					?>
-				</div>
-				<?php
-				Wenpai_Admin_UI::card_foot(
+
+		$mod_rows_html = '';
+		foreach ( $modules as $mid => $m ) {
+			$mid        = (string) $mid;
+			$enabled    = ! empty( $m['enabled'] );
+			$title_html = esc_html( (string) ( $m['name'] ?? $mid ) );
+			if ( empty( $m['can_disable'] ) ) {
+				$title_html .= ' ' . Wenpai_Admin_UI::pill_html(
 					[
-						'start'        => true,
-						'meta'         => __( '模块开关在「模块」页。', 'wpmind' ),
-						'actions_html' => Wenpai_Admin_UI::button_html(
-							[
-								'label'   => __( '模块管理', 'wpmind' ),
-								'href'    => $modules_url,
-								'variant' => 'secondary',
-							]
-						),
+						'text'  => __( '核心', 'wpmind' ),
+						'state' => 'mute',
 					]
 				);
-				?>
-			</div>
-		</details>
+			}
+			$ikey           = $mod_icon_map[ $mid ] ?? 'modules';
+			$mod_rows_html .= Wenpai_Admin_UI::row_html(
+				[
+					'icon_html'  => AdminIcons::svg( $ikey ) ?: AdminIcons::svg( 'modules' ),
+					'state'      => $enabled ? 'ok' : '',
+					'title_html' => $title_html,
+					'desc'       => (string) ( $m['description'] ?? '' ),
+					'pill'       => [
+						'text'  => $enabled ? __( '已启用', 'wpmind' ) : __( '未启用', 'wpmind' ),
+						'state' => $enabled ? 'ok' : 'mute',
+					],
+				]
+			);
+		}
 
-		<?php
+		Wenpai_Admin_UI::disclosure(
+			[
+				'icon_html'    => AdminIcons::svg( 'modules' ),
+				'title'        => __( '模块健康', 'wpmind' ),
+				'meta'         => sprintf(
+					/* translators: 1: active count, 2: total count */
+					__( '%1$d / %2$d 已启用 · 禁用可提升性能', 'wpmind' ),
+					$active_count,
+					count( $modules )
+				),
+				'body_html'    => '<div>' . $mod_rows_html . '</div>',
+				'note'         => __( '模块开关在「模块」页。', 'wpmind' ),
+				'control_html' => Wenpai_Admin_UI::button_html(
+					[
+						'label'   => __( '模块管理', 'wpmind' ),
+						'href'    => $modules_url,
+						'variant' => 'secondary',
+					]
+				),
+			]
+		);
+
 		// 有实际跨插件调用时，补充同形态折叠卡展示生态插件调用.
 		if ( ! empty( $context_stats ) ) {
 			$plugin_labels = [
-				'wpslug'      => __( '文派别名（WPSlug）', 'wpmind' ),
-				'bisheng'     => __( '笔笙（Bisheng）', 'wpmind' ),
-				'wpicp'       => __( '文派合规（WPICP）', 'wpmind' ),
-				'wpdocs'      => __( '文派文档（WPDocs）', 'wpmind' ),
-				'wpsss'       => __( '文派智储（WPSSS）', 'wpmind' ),
-				'wpcomments'  => __( '文派评论（WPComments）', 'wpmind' ),
+				'wpslug'      => __( '文派别名', 'wpmind' ),
+				'bisheng'     => __( '笔笙编辑器', 'wpmind' ),
+				'wpicp'       => __( '文派备案', 'wpmind' ),
+				'wpdocs'      => __( '文派文档', 'wpmind' ),
+				'wpsss'       => __( '文派智储', 'wpmind' ),
+				'wpcomments'  => __( '文派评论', 'wpmind' ),
 				'api-gateway' => __( '外部 API 网关', 'wpmind' ),
 				'wpmind'      => __( '文派心思内置模块', 'wpmind' ),
 			];
@@ -700,82 +679,67 @@ use WPMind\Routing\IntelligentRouter;
 				$by_caller[ $caller ]['credits']  += (int) ( $ctx_row['credits'] ?? 0 );
 			}
 			uasort( $by_caller, static fn( $a, $b ) => $b['requests'] <=> $a['requests'] );
-			?>
-			<details class="card wpmind-ov__fold">
-				<summary>
-					<span class="wpmind-ov__fold-ico"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?></span>
-					<span class="section-title"><?php esc_html_e( '生态插件调用', 'wpmind' ); ?></span>
-					<span class="meta">
-						<?php
-						echo esc_html(
-							sprintf(
-								/* translators: 1: caller count, 2: total requests */
-								__( '%1$d 个来源 · 累计 %2$s 次', 'wpmind' ),
-								count( $by_caller ),
-								number_format_i18n( $caller_total )
-							)
-						);
-						?>
-					</span>
-				</summary>
-				<div class="wpmind-ov__fold-body">
-					<div>
-						<?php
-						foreach ( array_slice( $by_caller, 0, 8, true ) as $caller_slug => $agg ) {
-							$tok_fmt    = class_exists( UsageTracker::class )
-								? UsageTracker::format_tokens( (int) $agg['tokens'] )
-								: number_format_i18n( (int) $agg['tokens'] );
-							$desc_parts = [ $tok_fmt . ' tok' ];
-							if ( (int) $agg['credits'] > 0 ) {
-								$desc_parts[] = sprintf(
-									/* translators: 1: credits count, 2: credits unit label */
-									__( '%1$s %2$s', 'wpmind' ),
-									number_format_i18n( (int) $agg['credits'] ),
-									$unit_label
-								);
-							}
-							Wenpai_Admin_UI::row(
-								[
-									'icon_html' => AdminIcons::svg( 'modules' ),
-									'title'     => $plugin_labels[ $caller_slug ] ?? $caller_slug,
-									'desc'      => implode( ' · ', $desc_parts ),
-									'pill'      => [
-										'text'  => sprintf(
-											/* translators: %s: request count */
-											__( '%s 次', 'wpmind' ),
-											number_format_i18n( (int) $agg['requests'] )
-										),
-										'state' => 'ok',
-									],
-								]
-							);
-						}
-						?>
-					</div>
-					<?php
-					Wenpai_Admin_UI::card_foot(
-						[
-							'start'        => true,
-							'meta'         => __( '全站插件统一经 WPMind PHP 接口调用，共用路由与预算。', 'wpmind' ),
-							'actions_html' => Wenpai_Admin_UI::button_html(
-								[
-									'label'   => __( '查看分析', 'wpmind' ),
-									'href'    => $analytics_url,
-									'variant' => 'ghost',
-								]
-							) . Wenpai_Admin_UI::button_html(
-								[
-									'label'   => __( '任务记录', 'wpmind' ),
-									'href'    => $workflow_url,
-									'variant' => 'ghost',
-								]
-							),
-						]
+
+			$eco_rows_html = '';
+			foreach ( array_slice( $by_caller, 0, 8, true ) as $caller_slug => $agg ) {
+				$tok_fmt    = class_exists( UsageTracker::class )
+					? UsageTracker::format_tokens( (int) $agg['tokens'] )
+					: number_format_i18n( (int) $agg['tokens'] );
+				$desc_parts = [ $tok_fmt . ' tok' ];
+				if ( (int) $agg['credits'] > 0 ) {
+					$desc_parts[] = sprintf(
+						/* translators: 1: credits count, 2: credits unit label */
+						__( '%1$s %2$s', 'wpmind' ),
+						number_format_i18n( (int) $agg['credits'] ),
+						$unit_label
 					);
-					?>
-				</div>
-			</details>
-		<?php } ?>
+				}
+				$eco_rows_html .= Wenpai_Admin_UI::row_html(
+					[
+						'icon_html' => AdminIcons::svg( 'modules' ),
+						'title'     => $plugin_labels[ $caller_slug ] ?? $caller_slug,
+						'desc'      => implode( ' · ', $desc_parts ),
+						'pill'      => [
+							'text'  => sprintf(
+								/* translators: %s: request count */
+								__( '%s 次', 'wpmind' ),
+								number_format_i18n( (int) $agg['requests'] )
+							),
+							'state' => 'ok',
+						],
+					]
+				);
+			}
+
+			Wenpai_Admin_UI::disclosure(
+				[
+					'icon'         => 'plug',
+					'title'        => __( '生态插件调用', 'wpmind' ),
+					'meta'         => sprintf(
+						/* translators: 1: caller count, 2: total requests */
+						__( '%1$d 个来源 · 累计 %2$s 次', 'wpmind' ),
+						count( $by_caller ),
+						number_format_i18n( $caller_total )
+					),
+					'body_html'    => '<div>' . $eco_rows_html . '</div>',
+					'note'         => __( '全站插件统一经文派心思公共接口调用，共用路由与预算。', 'wpmind' ),
+					'control_html' => Wenpai_Admin_UI::button_html(
+						[
+							'label'   => __( '查看分析', 'wpmind' ),
+							'href'    => $analytics_url,
+							'variant' => 'ghost',
+						]
+					) . Wenpai_Admin_UI::button_html(
+						[
+							'label'   => __( '任务记录', 'wpmind' ),
+							'href'    => $workflow_url,
+							'variant' => 'ghost',
+						]
+					),
+				]
+			);
+		}
+		?>
 	</div>
 	<?php
 } )();

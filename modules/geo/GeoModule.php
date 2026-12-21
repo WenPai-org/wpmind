@@ -70,7 +70,12 @@ class GeoModule implements ModuleInterface {
 	 * @return string
 	 */
 	public function get_description(): string {
-		return __( 'AI 搜索引擎优化：Markdown、llms.txt 与结构化数据', 'wpmind' );
+		$whitelabel = class_exists( \WPMind\Admin\SuiteIntegration::class )
+			&& ! empty( \WPMind\Admin\SuiteIntegration::display()['whitelabel'] );
+		if ( ! $whitelabel ) {
+			return __( 'AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测（寻鹿 GEO 标准）', 'wpmind' );
+		}
+		return __( 'AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测', 'wpmind' );
 	}
 
 	/**

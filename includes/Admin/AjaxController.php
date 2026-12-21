@@ -530,6 +530,15 @@ final class AjaxController {
 		$range = isset( $_POST['range'] ) ? sanitize_text_field( $_POST['range'] ) : '7d';
 
 		if ( ! class_exists( AnalyticsManager::class ) ) {
+			$analytics_manager_file = defined( 'WPMIND_PLUGIN_DIR' )
+				? WPMIND_PLUGIN_DIR . 'modules/analytics/includes/AnalyticsManager.php'
+				: '';
+			if ( '' !== $analytics_manager_file && file_exists( $analytics_manager_file ) ) {
+				require_once $analytics_manager_file;
+			}
+		}
+
+		if ( ! class_exists( AnalyticsManager::class ) ) {
 			wp_send_json_error( [ 'message' => __( 'Analytics 模块未启用', 'wpmind' ) ] );
 		}
 

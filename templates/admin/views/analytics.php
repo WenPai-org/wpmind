@@ -7,10 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-wpmind_page_head(
-	__( '分析', 'wpmind' ),
-	__( '追踪 Token 消耗、费用估算与预算。', 'wpmind' )
-);
+wpmind_page_head( __( '分析', 'wpmind' ) );
 
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 include WPMIND_PLUGIN_DIR . 'templates/admin/partials/analytics.php';

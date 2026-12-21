@@ -60,11 +60,22 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 				'off'     => __( '未开启', 'wpmind' ),
 			]
 		);
+		$tip_html    = '' !== $desc
+			? ' ' . Wenpai_Admin_UI::tip_html(
+				[
+					'text'  => $desc,
+					'label' => sprintf(
+						/* translators: %s: field label */
+						__( '查看「%s」说明', 'wpmind' ),
+						$label
+					),
+				]
+			)
+			: '';
 		echo '<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">'
-		. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>'
+		. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' . $tip_html . '</div>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by tip_html().
 		. '<div class="field-ctl">'
 		. $switch_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		. ( '' !== $desc ? '<p class="wenpai-field__desc">' . esc_html( $desc ) . '</p>' : '' )
 		. '</div></div>';
 	};
 
@@ -127,7 +138,7 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 					: '',
 			]
 		);
-		$wpmind_switch( 'gw-enabled', $gateway_enabled, __( '启用网关', 'wpmind' ), __( '关闭后 REST 网关接口停止响应。', 'wpmind' ) );
+		$wpmind_switch( 'gw-enabled', $gateway_enabled, __( 'API 网关', 'wpmind' ), __( '关闭后 REST 网关接口停止响应。', 'wpmind' ) );
 		$wpmind_num( 'gw-rpm', $default_rpm, 1, 10000, __( '默认 RPM 限制', 'wpmind' ) );
 		$wpmind_num( 'gw-tpm', $default_tpm, 1000, 10000000, __( '默认 TPM 限制', 'wpmind' ) );
 		$wpmind_num( 'gw-sse', $sse_global_limit, 1, 200, __( 'SSE 全局并发', 'wpmind' ) );
@@ -136,10 +147,8 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 		$wpmind_switch( 'gw-log-prompts', $log_prompts, __( '记录 Prompt 内容', 'wpmind' ), __( '仅在排查问题时开启，将原文记入审计日志。', 'wpmind' ) );
 		?>
 		<div class="card-foot">
-			<span class="wenpai-actions">
-				<button type="button" class="btn btn-primary" id="gw-save-settings"><?php esc_html_e( '保存网关设置', 'wpmind' ); ?></button>
-				<span id="gw-save-msg" class="meta" hidden></span>
-			</span>
+			<span id="gw-save-msg" class="meta" hidden></span>
+			<button type="button" class="btn btn-primary" id="gw-save-settings"><?php esc_html_e( '保存网关设置', 'wpmind' ); ?></button>
 		</div>
 		<?php Wenpai_Admin_UI::card_close(); ?>
 	</div>

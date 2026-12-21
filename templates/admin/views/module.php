@@ -8,10 +8,12 @@
 defined( 'ABSPATH' ) || exit();
 
 use WPMind\Admin\AdminPage;
+use WPMind\Admin\SuiteIntegration;
 
 $wpmind_module_id = AdminPage::current_module();
 $wpmind_modules   = \WPMind\Core\ModuleLoader::instance()->get_modules();
 $wpmind_module    = $wpmind_modules[ $wpmind_module_id ] ?? null;
+$wpmind_display   = SuiteIntegration::display();
 
 $wpmind_tpl = WPMIND_PLUGIN_DIR . 'modules/' . $wpmind_module_id . '/templates/settings.php';
 if ( ! file_exists( $wpmind_tpl ) ) {
@@ -38,6 +40,25 @@ if ( $wpmind_on && 'api-gateway' === $wpmind_module_id && '1' !== get_option( 'w
 	$wpmind_pill_state = 'warn';
 }
 
+$wpmind_aside_pills = [];
+if ( 'geo' === $wpmind_module_id && empty( $wpmind_display['whitelabel'] ) ) {
+	$wpmind_aside_pills[] = Wenpai_Admin_UI::pill_html(
+		[
+			'text'  => __( '由寻鹿 GEO 提供', 'wpmind' ),
+			'state' => 'mute',
+		]
+	);
+}
+$wpmind_aside_pills[] = Wenpai_Admin_UI::pill_html(
+	[
+		'text'  => $wpmind_pill_text,
+		'state' => $wpmind_pill_state,
+	]
+);
+$wpmind_aside_html    = count( $wpmind_aside_pills ) > 1
+	? '<span class="wenpai-row wenpai-row--tight">' . implode( '', $wpmind_aside_pills ) . '</span>'
+	: $wpmind_aside_pills[0];
+
 // 二级详情页头统一放在 .wenpai-stack 外侧，保持 1120px 满宽与顶栏、页脚对齐。
 Wenpai_Admin_Shell::subpage_head(
 	[
@@ -45,12 +66,7 @@ Wenpai_Admin_Shell::subpage_head(
 		'back_url'   => AdminPage::url( [ 'tab' => 'modules' ] ),
 		'back_label' => __( '返回模块列表', 'wpmind' ),
 		'lede'       => $wpmind_desc,
-		'aside_html' => Wenpai_Admin_UI::pill_html(
-			[
-				'text'  => $wpmind_pill_text,
-				'state' => $wpmind_pill_state,
-			]
-		),
+		'aside_html' => $wpmind_aside_html,
 	]
 );
 ?>
