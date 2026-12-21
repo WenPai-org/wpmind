@@ -828,7 +828,10 @@ final class PassportAndWalletTest extends TestCase {
 		$raw_stored = (string) get_option( WenpaiCloud::OPTION_TOKEN, '' );
 		$this->assertNotSame( self::FAKE_STANDALONE_TOKEN, $raw_stored );
 		$this->assertTrue( Secrets::is_encrypted( $raw_stored ) );
-		$this->assertStringStartsWith( Secrets::ENC_PREFIX_SODIUM, $raw_stored );
+		$expected_prefix = function_exists( 'sodium_crypto_aead_xchacha20poly1305_ietf_encrypt' )
+			? Secrets::ENC_PREFIX_SODIUM
+			: 'enc:v1:';
+		$this->assertStringStartsWith( $expected_prefix, $raw_stored );
 		$this->assertFalse( $GLOBALS['wpmind_test_autoload'][ WenpaiCloud::OPTION_TOKEN ] );
 		$this->assertSame( self::FAKE_STANDALONE_TOKEN, WenpaiCloud::read_standalone_token() );
 		$this->assertSame( Secrets::fingerprint( self::FAKE_STANDALONE_TOKEN ), WenpaiCloud::standalone_token_fingerprint() );
