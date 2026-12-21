@@ -465,13 +465,13 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertSame( 'wenpai_cloud', $usage[0][6] );
 		self::assertSame( 'wpicp_rewrite', $usage[0][5] );
 
-		// ProviderDefinitions 接入且不注册到 WP 7 SDK provider map。
+		// ProviderDefinitions 接入并注册到 WP 7 SDK provider map（WP 7.2 Connectors 可校验密钥）。
 		$def = ProviderDefinitions::get( WenpaiCloud::PROVIDER_ID );
 		self::assertNotNull( $def );
 		self::assertTrue( (bool) ( $def['is_cloud'] ?? false ) );
 		self::assertSame( '文派心思官方算力', $def['name'] );
 		self::assertSame( '心思点数', $def['display_name'] );
-		self::assertNotContains( WenpaiCloud::PROVIDER_ID, ProviderRegistrar::getSupportedProviderIds() );
+		self::assertContains( WenpaiCloud::PROVIDER_ID, ProviderRegistrar::getSupportedProviderIds() );
 	}
 
 	/**
@@ -650,10 +650,10 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		}
 		self::assertStringContainsString( '$in_filter', $functions_src );
 
-		// ProviderRegistrar 无 custom_base_url 时不要求 enabled+key 即注册（源码契约核验，无 WP7 SDK 依赖）。
+		// ProviderRegistrar 不要求 enabled+key 即注册，也不再因 custom_base_url 跳过（由 EndpointRepository::resolve 处理）。
 		$registrar_src = (string) file_get_contents( WPMIND_PLUGIN_DIR . 'includes/Providers/ProviderRegistrar.php' );
 		self::assertStringNotContainsString( "empty( \$endpoints[ \$key ]['enabled'] )", $registrar_src );
-		self::assertStringContainsString( "empty( \$endpoints[ \$key ]['custom_base_url'] )", $registrar_src );
+		self::assertStringNotContainsString( "empty( \$endpoints[ \$key ]['custom_base_url'] )", $registrar_src );
 	}
 
 	/**

@@ -172,6 +172,15 @@ final class AutoMetaModule implements ModuleInterface {
 	}
 
 	/**
+	 * Check whether WooCommerce product support is active.
+	 *
+	 * @return bool
+	 */
+	private function is_woocommerce_active(): bool {
+		return class_exists( 'WooCommerce' ) || ( function_exists( 'post_type_exists' ) && post_type_exists( 'product' ) );
+	}
+
+	/**
 	 * Register read-only preview abilities.
 	 */
 	public function register_abilities(): void {
@@ -182,10 +191,11 @@ final class AutoMetaModule implements ModuleInterface {
 		wp_register_ability(
 			'wpmind/auto-meta-preview',
 			[
-				'label'               => __( 'WPMind Auto Meta Preview', 'wpmind' ),
-				'description'         => __( 'Generate proposed excerpt, SEO description, tags, category and FAQ for a published post without writing anything.', 'wpmind' ),
-				'category'            => 'wpmind-content',
-				'input_schema'        => [
+				'label'                 => __( 'WPMind Auto Meta Preview', 'wpmind' ),
+				'description'           => __( 'Generate proposed excerpt, SEO description, tags, category and FAQ for a published post without writing anything.', 'wpmind' ),
+				'category'              => 'wpmind-content',
+				'required_capabilities' => [ 'edit_posts' ],
+				'input_schema'          => [
 					'type'       => 'object',
 					'required'   => [ 'post_id' ],
 					'properties' => [
@@ -195,27 +205,70 @@ final class AutoMetaModule implements ModuleInterface {
 						],
 					],
 				],
-				'output_schema'       => [
+				'output_schema'         => [
 					'type'        => 'object',
 					'description' => __( 'Proposed meta fields payload.', 'wpmind' ),
 				],
-				'permission_callback' => static function (): bool {
-					return current_user_can( 'manage_options' );
+				'permission_callback'   => static function (): bool {
+					return current_user_can( 'edit_posts' );
 				},
-				'execute_callback'    => [ $this, 'execute_auto_meta_preview_ability' ],
-				'meta'                => [
+				'execute_callback'      => [ $this, 'execute_auto_meta_preview_ability' ],
+				'meta'                  => [
+					'public'       => true,
+					'show_in_rest' => true,
 					'annotations'  => [
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
 					],
-					'show_in_rest' => true,
 					'mcp'          => [
 						'public' => true,
 					],
 				],
 			]
 		);
+
+		if ( $this->is_woocommerce_active() ) {
+			wp_register_ability(
+				'wpmind/product-copy-preview',
+				[
+					'label'                 => __( 'WPMind Product Copy Preview', 'wpmind' ),
+					'description'           => __( 'Generate proposed WooCommerce product short description, SEO description, and suggested product tags without writing anything.', 'wpmind' ),
+					'category'              => 'wpmind-content',
+					'required_capabilities' => [ 'edit_products' ],
+					'input_schema'          => [
+						'type'       => 'object',
+						'required'   => [ 'product_id' ],
+						'properties' => [
+							'product_id' => [
+								'type'        => 'integer',
+								'description' => __( 'WooCommerce product post ID.', 'wpmind' ),
+							],
+						],
+					],
+					'output_schema'         => [
+						'type'        => 'object',
+						'description' => __( 'Proposed product short description, SEO description, and suggested product tags payload.', 'wpmind' ),
+					],
+					'permission_callback'   => static function (): bool {
+						return current_user_can( 'edit_products' );
+					},
+					'execute_callback'      => [ $this, 'execute_product_copy_preview_ability' ],
+					'meta'                  => [
+						'public'       => true,
+						'show_in_rest' => true,
+						'annotations'  => [
+							'readonly'    => true,
+							'destructive' => false,
+							'idempotent'  => true,
+						],
+						'mcp'          => [
+							'public' => true,
+						],
+					],
+				]
+			);
+		}
 	}
 
 	/**
@@ -239,6 +292,43 @@ final class AutoMetaModule implements ModuleInterface {
 		}
 
 		$result = $this->generator->preview_meta( $post_id );
+		if ( is_wp_error( $result ) ) {
+			return [
+				'success' => false,
+				'error'   => [
+					'code'    => $result->get_error_code(),
+					'message' => $result->get_error_message(),
+				],
+			];
+		}
+
+		return [
+			'success' => true,
+			'data'    => $result,
+		];
+	}
+
+	/**
+	 * Ability execute callback: read-only preview of WooCommerce product copy.
+	 *
+	 * @param mixed ...$args Ability input.
+	 * @return array{success:bool, data?:mixed, error?:array{code:string,message:string}}
+	 */
+	public function execute_product_copy_preview_ability( ...$args ): array {
+		$input      = is_array( $args[0] ?? null ) ? $args[0] : [];
+		$product_id = (int) ( $input['product_id'] ?? 0 );
+
+		if ( $product_id <= 0 || null === $this->generator ) {
+			return [
+				'success' => false,
+				'error'   => [
+					'code'    => 'wpmind_product_copy_preview_bad_input',
+					'message' => __( 'Invalid product_id.', 'wpmind' ),
+				],
+			];
+		}
+
+		$result = $this->generator->preview_product_copy( $product_id );
 		if ( is_wp_error( $result ) ) {
 			return [
 				'success' => false,

@@ -111,8 +111,12 @@ class MarkdownFeed {
 			$post_id = url_to_postid( home_url( $clean_uri ) );
 
 			if ( $post_id ) {
+				$post_type                     = get_post_type( $post_id );
 				$query_vars['p']               = $post_id;
 				$query_vars['wpmind_markdown'] = 1;
+				if ( is_string( $post_type ) && '' !== $post_type && 'post' !== $post_type ) {
+					$query_vars['post_type'] = $post_type;
+				}
 				// Clear other query vars that might conflict.
 				unset( $query_vars['error'], $query_vars['name'], $query_vars['category_name'] );
 			}
@@ -133,8 +137,10 @@ class MarkdownFeed {
 		$accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ) : '';
 
 		if ( false !== strpos( $accept, 'text/markdown' ) ) {
-			// Check if this is a singular post request.
-			if ( ! empty( $wp->query_vars['name'] ) || ! empty( $wp->query_vars['p'] ) ) {
+			// Check if this is a singular post (or WooCommerce product) request.
+			$is_product_query = ! empty( $wp->query_vars['product'] )
+				&& ( class_exists( 'WooCommerce' ) || ( function_exists( 'post_type_exists' ) && post_type_exists( 'product' ) ) );
+			if ( ! empty( $wp->query_vars['name'] ) || ! empty( $wp->query_vars['p'] ) || $is_product_query ) {
 				$wp->query_vars['wpmind_markdown'] = 1;
 			}
 		}

@@ -72,6 +72,9 @@ final class AutoMetaAjaxController {
 
 		// Post types (whitelist).
 		$allowed_types = get_post_types( [ 'public' => true ], 'names' );
+		if ( post_type_exists( 'product' ) ) {
+			$allowed_types['product'] = 'product';
+		}
 		$post_types    = [];
 		$raw_types     = $raw['post_types'] ?? [];
 		if ( is_array( $raw_types ) ) {
@@ -120,15 +123,31 @@ final class AutoMetaAjaxController {
 			wp_send_json_error( [ 'message' => __( '生成失败，请检查 API 配置', 'wpmind' ) ] );
 		}
 
-		$post = get_post( $post_id );
-		$faq  = get_post_meta( $post_id, '_wpmind_faq_schema', true );
+		$post         = get_post( $post_id );
+		$faq          = get_post_meta( $post_id, '_wpmind_faq_schema', true );
+		$tag_taxonomy = $post instanceof \WP_Post ? $generator->resolve_tag_taxonomy( $post->post_type ) : 'post_tag';
+		$cat_taxonomy = $post instanceof \WP_Post ? $generator->resolve_category_taxonomy( $post->post_type ) : 'category';
+
+		$tags = 'post_tag' === $tag_taxonomy
+			? wp_get_post_tags( $post_id, [ 'fields' => 'names' ] )
+			: wp_get_object_terms( $post_id, $tag_taxonomy, [ 'fields' => 'names' ] );
+		if ( is_wp_error( $tags ) ) {
+			$tags = [];
+		}
+
+		$categories = 'category' === $cat_taxonomy
+			? wp_get_post_categories( $post_id, [ 'fields' => 'names' ] )
+			: wp_get_object_terms( $post_id, $cat_taxonomy, [ 'fields' => 'names' ] );
+		if ( is_wp_error( $categories ) ) {
+			$categories = [];
+		}
 
 		wp_send_json_success(
 			[
 				'message'         => __( '元数据生成成功', 'wpmind' ),
-				'excerpt'         => $post->post_excerpt,
-				'tags'            => wp_get_post_tags( $post_id, [ 'fields' => 'names' ] ),
-				'categories'      => wp_get_post_categories( $post_id, [ 'fields' => 'names' ] ),
+				'excerpt'         => $post instanceof \WP_Post ? $post->post_excerpt : '',
+				'tags'            => $tags,
+				'categories'      => $categories,
 				'faq'             => $faq ? json_decode( $faq, true ) : [],
 				'seo_description' => get_post_meta( $post_id, '_wpmind_seo_description', true ),
 				'generated_at'    => get_post_meta( $post_id, '_wpmind_auto_meta_generated_at', true ),

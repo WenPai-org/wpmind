@@ -24,6 +24,7 @@ final class AiClientEnvironment {
 	 *   sdk_version: ?string,
 	 *   has_connectors: bool,
 	 *   has_prompt_fn: bool,
+	 *   has_embedding_fn: bool,
 	 *   supports_ai: bool
 	 * }
 	 */
@@ -63,12 +64,13 @@ final class AiClientEnvironment {
 		}
 
 		return array(
-			'wp_version'     => $wp_version,
-			'sdk_source'     => $sdk_source,
-			'sdk_version'    => $sdk_version,
-			'has_connectors' => class_exists( 'WP_Connector_Registry' ),
-			'has_prompt_fn'  => function_exists( 'wp_ai_client_prompt' ),
-			'supports_ai'    => $supports_ai,
+			'wp_version'       => $wp_version,
+			'sdk_source'       => $sdk_source,
+			'sdk_version'      => $sdk_version,
+			'has_connectors'   => class_exists( 'WP_Connector_Registry' ),
+			'has_prompt_fn'    => function_exists( 'wp_ai_client_prompt' ),
+			'has_embedding_fn' => function_exists( 'wp_ai_client_embedding' ),
+			'supports_ai'      => $supports_ai,
 		);
 	}
 }

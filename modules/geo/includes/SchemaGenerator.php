@@ -82,7 +82,57 @@ class SchemaGenerator {
 			return;
 		}
 
+		if ( $this->should_skip_for_woocommerce_product( $post ) ) {
+			return;
+		}
+
 		$this->output_schema( $post );
+	}
+
+	/**
+	 * Check whether schema output should be skipped for a WooCommerce product page
+	 * when WooCommerce's native WC_Structured_Data is active.
+	 *
+	 * Prevents duplicate or conflicting Article/Product JSON-LD output.
+	 * Degrades with zero overhead for non-product post types.
+	 *
+	 * @param \WP_Post $post The post object.
+	 * @return bool True when WPMind schema output should be skipped.
+	 */
+	public function should_skip_for_woocommerce_product( \WP_Post $post ): bool {
+		if ( 'product' !== $post->post_type ) {
+			return false;
+		}
+
+		$wc_structured_data_active = class_exists( 'WC_Structured_Data' );
+		if ( ! $wc_structured_data_active ) {
+			$wc = self::call_optional_function( 'WC' );
+			if ( is_object( $wc ) && isset( $wc->structured_data ) && is_object( $wc->structured_data ) ) {
+				$wc_structured_data_active = true;
+			}
+		}
+
+		/**
+		 * Filter whether to skip WPMind JSON-LD schema output for a WooCommerce product page.
+		 *
+		 * @param bool     $skip True to skip output when WooCommerce structured data is active.
+		 * @param \WP_Post $post The product post object.
+		 */
+		return (bool) apply_filters( 'wpmind_schema_skip_wc_product', $wc_structured_data_active, $post );
+	}
+
+	/**
+	 * Safely invoke an optional third-party global function without requiring static stubs.
+	 *
+	 * @param string $function_name Global function name.
+	 * @return mixed Return value or null when function does not exist.
+	 */
+	private static function call_optional_function( string $function_name ) {
+		if ( ! function_exists( $function_name ) ) {
+			return null;
+		}
+
+		return $function_name();
 	}
 
 	/**
@@ -161,6 +211,10 @@ class SchemaGenerator {
 	 * @return array Schema data.
 	 */
 	public function generate_article_schema( \WP_Post $post ): array {
+		if ( $this->should_skip_for_woocommerce_product( $post ) ) {
+			return array();
+		}
+
 		$schema = array(
 			'@context' => 'https://schema.org',
 			'@type'    => $this->get_article_type( $post ),

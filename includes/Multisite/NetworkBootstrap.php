@@ -55,8 +55,9 @@ final class NetworkBootstrap {
 		// Fallback WP HTTP header filter for outbound requests to mind-api.wenpai.net.
 		add_filter( 'http_request_args', [ self::class, 'filter_http_request_args' ], 10, 2 );
 
-		// Optional WP 7.0+ Core AI Client prompt guard for over-quota subsites in Multisite.
+		// Optional WP 7.0+ Core AI Client prompt & WP 7.2+ embedding guards for over-quota subsites in Multisite.
 		add_filter( 'wp_ai_client_prevent_prompt', [ self::class, 'filter_prevent_prompt' ], 10, 2 );
+		add_filter( 'wp_ai_client_prevent_embedding', [ self::class, 'filter_prevent_embedding' ], 10, 2 );
 
 		self::$initialized = true;
 	}
@@ -212,6 +213,32 @@ final class NetworkBootstrap {
 	 * @return bool
 	 */
 	public static function filter_prevent_prompt( $prevent, $prompt_builder = null ): bool {
+		return self::evaluate_core_ai_prevent( $prevent, $prompt_builder, 'wp_core_ai', 'wpmind_multisite_prompt_prevented' );
+	}
+
+	/**
+	 * Optional wp_ai_client_prevent_embedding filter blocking over-quota Multisite subsites (WP 7.2+).
+	 *
+	 * Never blocks single-site embedding calls or unconfigured networks.
+	 *
+	 * @param bool  $prevent           Current prevent state.
+	 * @param mixed $embedding_builder Optional WP_AI_Client_Embedding_Builder instance.
+	 * @return bool
+	 */
+	public static function filter_prevent_embedding( $prevent, $embedding_builder = null ): bool {
+		return self::evaluate_core_ai_prevent( $prevent, $embedding_builder, 'wp_core_embedding', 'wpmind_multisite_embedding_prevented' );
+	}
+
+	/**
+	 * Shared Multisite over-quota prevention evaluator for Core AI Client prompt/embedding hooks.
+	 *
+	 * @param mixed  $prevent     Current prevent state.
+	 * @param mixed  $builder     Optional WP AI Client builder instance.
+	 * @param string $context     Usage context tag.
+	 * @param string $action_hook Action hook fired when execution is prevented.
+	 * @return bool
+	 */
+	private static function evaluate_core_ai_prevent( $prevent, $builder, string $context, string $action_hook ): bool {
 		if ( (bool) $prevent ) {
 			return true;
 		}
@@ -225,12 +252,12 @@ final class NetworkBootstrap {
 			return false;
 		}
 
-		$provider_id = self::extract_prompt_provider_id( $prompt_builder );
+		$provider_id = self::extract_prompt_provider_id( $builder );
 
 		if ( class_exists( '\WPMind\Modules\CostControl\BudgetChecker' ) ) {
-			$decision = \WPMind\Modules\CostControl\BudgetChecker::instance()->can_make_request( $provider_id, 'wp_core_ai' );
+			$decision = \WPMind\Modules\CostControl\BudgetChecker::instance()->can_make_request( $provider_id, $context );
 			if ( empty( $decision['allowed'] ) ) {
-				do_action( 'wpmind_multisite_prompt_prevented', $decision, NetworkPool::current_blog_id() );
+				do_action( $action_hook, $decision, NetworkPool::current_blog_id() );
 				return true;
 			}
 			return false;
@@ -238,7 +265,7 @@ final class NetworkBootstrap {
 
 		$quota = NetworkLedger::evaluate_multisite_quota();
 		if ( ! empty( $quota['exceeded'] ) && 'disable' === ( $quota['mode'] ?? 'disable' ) ) {
-			do_action( 'wpmind_multisite_prompt_prevented', $quota, NetworkPool::current_blog_id() );
+			do_action( $action_hook, $quota, NetworkPool::current_blog_id() );
 			return true;
 		}
 

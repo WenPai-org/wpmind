@@ -169,11 +169,15 @@ final class SiteHealth {
 					'label' => __( 'Connectors API', 'wpmind' ),
 					'value' => $env['has_connectors'] ? __( 'yes', 'wpmind' ) : __( 'no', 'wpmind' ),
 				),
-				'has_prompt_fn'  => array(
+				'has_prompt_fn'    => array(
 					'label' => __( 'wp_ai_client_prompt()', 'wpmind' ),
 					'value' => $env['has_prompt_fn'] ? __( 'yes', 'wpmind' ) : __( 'no', 'wpmind' ),
 				),
-				'supports_ai'    => array(
+				'has_embedding_fn' => array(
+					'label' => __( 'wp_ai_client_embedding()', 'wpmind' ),
+					'value' => $env['has_embedding_fn'] ? __( 'yes', 'wpmind' ) : __( 'no', 'wpmind' ),
+				),
+				'supports_ai'      => array(
 					'label' => __( 'wp_supports_ai()', 'wpmind' ),
 					'value' => $env['supports_ai'] ? __( 'yes', 'wpmind' ) : __( 'no', 'wpmind' ),
 				),

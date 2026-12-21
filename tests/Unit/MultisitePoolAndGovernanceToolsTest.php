@@ -138,8 +138,11 @@ final class MultisitePoolAndGovernanceToolsTest extends TestCase {
 
 		$cloud_def = $registry->items['wenpai_cloud'];
 		self::assertSame( 'ai_provider', $cloud_def['type'] );
-		self::assertStringContainsString( 'mind-api.wenpai.net', (string) $cloud_def['base_url'] );
+		self::assertArrayNotHasKey( 'base_url', $cloud_def, 'WP 7.2 Connectors schema strips base_url' );
 		self::assertSame( 'connectors_ai_wenpai_cloud_api_key', $cloud_def['authentication']['setting_name'] );
+		self::assertSame( 'WENPAI_CLOUD_API_KEY', $cloud_def['authentication']['constant_name'] );
+		self::assertSame( 'WENPAI_CLOUD_API_KEY', $cloud_def['authentication']['env_var_name'] );
+		self::assertSame( '__return_true', $cloud_def['plugin']['is_active'] );
 
 		// Zero dual-write check: no connectors_ai_* options written.
 		foreach ( array_keys( $GLOBALS['wpmind_test_options'] ) as $opt_name ) {

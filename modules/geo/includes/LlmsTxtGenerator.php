@@ -368,6 +368,12 @@ class LlmsTxtGenerator {
 			}
 		}
 
+		// Get WooCommerce products when WooCommerce is active (zero overhead otherwise).
+		$products_section = $this->get_products_section();
+		if ( '' !== $products_section ) {
+			$sections['products'] = $products_section;
+		}
+
 		/**
 		 * Filter the assembled llms.txt sections before concatenation.
 		 *
@@ -392,6 +398,59 @@ class LlmsTxtGenerator {
 		}
 
 		return $output;
+	}
+
+	/**
+	 * Build the WooCommerce product catalog section for llms.txt.
+	 *
+	 * Degrades cleanly with zero queries when WooCommerce is inactive.
+	 *
+	 * @return string Markdown section or empty string.
+	 */
+	private function get_products_section(): string {
+		$has_wc = class_exists( 'WooCommerce' )
+			|| function_exists( 'wc_get_product' )
+			|| ( function_exists( 'post_type_exists' ) && post_type_exists( 'product' ) );
+		if ( ! $has_wc ) {
+			return '';
+		}
+
+		$max_products = (int) apply_filters( 'wpmind_llms_txt_products_limit', 20 );
+		$max_products = max( 1, min( 50, $max_products ) );
+
+		$products = get_posts(
+			array(
+				'numberposts' => $max_products,
+				'post_status' => 'publish',
+				'post_type'   => 'product',
+			)
+		);
+
+		if ( empty( $products ) ) {
+			return '';
+		}
+
+		$lines = array();
+		foreach ( $products as $product_post ) {
+			if ( $this->is_post_noai( $product_post ) ) {
+				continue;
+			}
+			$url   = get_permalink( $product_post );
+			$title = esc_html( get_the_title( $product_post ) );
+			$desc  = wp_trim_words( get_the_excerpt( $product_post ), 15, '...' );
+
+			if ( '' !== $desc ) {
+				$lines[] = "- [{$title}]({$url}): {$desc}\n";
+			} else {
+				$lines[] = "- [{$title}]({$url})\n";
+			}
+		}
+
+		if ( empty( $lines ) ) {
+			return '';
+		}
+
+		return '## ' . __( '商品目录', 'wpmind' ) . "\n\n" . implode( '', $lines ) . "\n";
 	}
 
 	/**

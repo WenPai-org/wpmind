@@ -28,6 +28,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 	$wpmind_total      = count( $wpmind_modules );
 	$wpmind_enabled    = count( $wpmind_on_list );
 	$ecosystem_plugins = SuiteIntegration::ecosystem_integrations();
+	$whitelabel        = SuiteIntegration::is_whitelabel_hidden();
 
 	$wpmind_module_switch = static function ( string $mod_id, array $mod ): string {
 		$locked  = empty( $mod['can_disable'] );
@@ -214,7 +215,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 
 	Wenpai_Admin_UI::card_open(
 		[
-			'title'             => __( '生态联动插件', 'wpmind' ),
+			'title'             => __( '智能联动插件', 'wpmind' ),
 			'tile'              => false,
 			'head_actions_html' => Wenpai_Admin_UI::pill_html(
 				[
@@ -226,7 +227,11 @@ use WPMind\Modules\CostControl\UsageTracker;
 	);
 
 	if ( empty( $ecosystem_plugins ) ) {
-		echo '<p class="meta">' . esc_html__( '当前未检测到已启用的文派生态插件。启用文派叶子、笔笙编辑器、文派别名、文派备案、文派文档或文派智储后，会自动显示在此列表。', 'wpmind' ) . '</p>';
+		echo '<p class="meta">' . esc_html(
+			$whitelabel
+				? __( '当前未检测到已启用的生态联动插件。', 'wpmind' )
+				: __( '当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派别名、文派备案、文派文档或文派智储后，会自动显示在此列表。', 'wpmind' )
+		) . '</p>';
 	} else {
 		foreach ( $ecosystem_plugins as $eco ) {
 			$title_html = esc_html( $eco['name'] );
@@ -305,6 +310,36 @@ use WPMind\Modules\CostControl\UsageTracker;
 		]
 	);
 	Wenpai_Admin_UI::card_close();
+
+	$active_eco_slugs     = array_values( array_filter( array_column( $ecosystem_plugins, 'slug' ), 'is_string' ) );
+	$remaining_affiliated = array_values(
+		array_diff(
+			[ 'wpbee', 'bisheng', 'wpslug', 'wpdocs', 'wpsss', 'wpicp' ],
+			$active_eco_slugs
+		)
+	);
+
+	if ( ! empty( $remaining_affiliated ) ) {
+		Wenpai_Admin_UI::affiliated_plugins(
+			[
+				'current_slug'    => 'wpmind',
+				'title'           => __( '文派联属插件', 'wpmind' ),
+				'only'            => $remaining_affiliated,
+				'show_all_drawer' => false,
+				'show_partners'   => false,
+				'show_learn_more' => true,
+				'whitelabel'      => $whitelabel,
+				'synergies'       => [
+					'wpbee'   => __( '将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 MCP 客户端（权限收敛、二次确认、30 天撤销）。', 'wpmind' ),
+					'bisheng' => __( '在笔笙前台实景编辑中直接复用心思大模型通道与文案改写。', 'wpmind' ),
+					'wpslug'  => __( '文章、分类与媒体标题转英文别名时复用心思模型路由。', 'wpmind' ),
+					'wpdocs'  => __( '为站点知识库文档提供 AI 摘要与语义检索支持。', 'wpmind' ),
+					'wpsss'   => __( '生成的图片与媒体素材自动同步至对象存储与 CDN。', 'wpmind' ),
+					'wpicp'   => __( '复用心思模型辅助核验页面广告法合规提示。', 'wpmind' ),
+				],
+			]
+		);
+	}
 	?>
 </div>
 	<?php

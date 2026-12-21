@@ -69,14 +69,12 @@ class AltTextGenerator {
 			return new \WP_Error( 'wpmind_alt_no_url', __( '无法获取图片地址', 'wpmind' ) );
 		}
 
-		$lang = $this->get_language_label();
+		$lang   = $this->get_language_label();
+		$prompt = $this->build_alt_text_prompt( $attachment_id, $lang );
 
 		$result = wpmind_vision(
 			$image_input,
-			sprintf(
-				'为这张图片生成简洁的 alt text（%s），直接输出文本，不要引号或前缀。',
-				$lang
-			),
+			$prompt,
 			[
 				'max_tokens'  => 100,
 				'temperature' => 0.3,
@@ -150,14 +148,12 @@ class AltTextGenerator {
 			return;
 		}
 
-		$lang = $this->get_language_label();
+		$lang   = $this->get_language_label();
+		$prompt = $this->build_alt_text_prompt( $attachment_id, $lang );
 
 		$result = wpmind_vision(
 			$image_input,
-			sprintf(
-				'为这张图片生成简洁的 alt text（%s），直接输出文本，不要引号或前缀。',
-				$lang
-			),
+			$prompt,
 			[
 				'max_tokens'  => 100,
 				'temperature' => 0.3,
@@ -196,7 +192,7 @@ class AltTextGenerator {
 	private function generate_title_and_caption( int $attachment_id, string $image_url ): void {
 		$result = wpmind_vision(
 			$image_url,
-			'为这张图片生成：1) 简短标题（10字以内）2) 一句话描述。JSON格式：{"title":"...","caption":"..."}',
+			$this->build_title_caption_prompt( $attachment_id ),
 			[
 				'max_tokens'  => 200,
 				'temperature' => 0.3,
@@ -366,6 +362,197 @@ class AltTextGenerator {
 
 		$url = wp_get_attachment_url( $attachment_id );
 		return $url ?: null;
+	}
+
+	/**
+	 * Build the alt text generation prompt, enriching with WooCommerce product context when applicable.
+	 *
+	 * @param int    $attachment_id Attachment post ID.
+	 * @param string $lang          Language label (e.g. '中文' or 'English').
+	 * @return string Vision prompt.
+	 */
+	public function build_alt_text_prompt( int $attachment_id, string $lang ): string {
+		$prompt = sprintf(
+			'为这张图片生成简洁的 alt text（%s），直接输出文本，不要引号或前缀。',
+			$lang
+		);
+
+		$context_suffix = $this->format_product_context_hint( $attachment_id );
+		if ( '' !== $context_suffix ) {
+			$prompt .= ' ' . $context_suffix;
+		}
+
+		return $prompt;
+	}
+
+	/**
+	 * Build the title and caption prompt, enriching with WooCommerce product context when applicable.
+	 *
+	 * @param int $attachment_id Attachment post ID.
+	 * @return string Vision prompt.
+	 */
+	public function build_title_caption_prompt( int $attachment_id ): string {
+		$prompt = '为这张图片生成：1) 简短标题（10字以内）2) 一句话描述。JSON格式：{"title":"...","caption":"..."}';
+
+		$context_suffix = $this->format_product_context_hint( $attachment_id );
+		if ( '' !== $context_suffix ) {
+			$prompt .= ' ' . $context_suffix;
+		}
+
+		return $prompt;
+	}
+
+	/**
+	 * Resolve associated WooCommerce product context (title and categories) for an attachment.
+	 *
+	 * Degrades to zero overhead when WooCommerce is inactive.
+	 *
+	 * @param int $attachment_id Attachment post ID.
+	 * @return array{product_id:int,title:string,categories:list<string>}|null Product context or null.
+	 */
+	public function resolve_product_context( int $attachment_id ): ?array {
+		if ( $attachment_id <= 0 || ! $this->is_woocommerce_active() ) {
+			return null;
+		}
+
+		$product_post = $this->find_related_product_post( $attachment_id );
+		if ( ! $product_post instanceof \WP_Post ) {
+			return null;
+		}
+
+		$title = sanitize_text_field( wp_strip_all_tags( (string) $product_post->post_title ) );
+
+		$categories = [];
+		if ( function_exists( 'wp_get_object_terms' ) ) {
+			$terms = wp_get_object_terms( $product_post->ID, 'product_cat', [ 'fields' => 'names' ] );
+			if ( ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $term_name ) {
+					$clean = sanitize_text_field( (string) $term_name );
+					if ( '' !== $clean ) {
+						$categories[] = $clean;
+					}
+				}
+			}
+		}
+
+		if ( '' === $title && empty( $categories ) ) {
+			return null;
+		}
+
+		return [
+			'product_id' => (int) $product_post->ID,
+			'title'      => $title,
+			'categories' => $categories,
+		];
+	}
+
+	/**
+	 * Format a safe prompt suffix from related WooCommerce product metadata.
+	 *
+	 * @param int $attachment_id Attachment post ID.
+	 * @return string Context hint or empty string.
+	 */
+	private function format_product_context_hint( int $attachment_id ): string {
+		$context = $this->resolve_product_context( $attachment_id );
+		if ( null === $context ) {
+			return '';
+		}
+
+		$parts = [];
+		if ( '' !== $context['title'] ) {
+			$parts[] = '商品名称：' . $context['title'];
+		}
+		if ( ! empty( $context['categories'] ) ) {
+			$parts[] = '商品分类：' . implode( '、', array_slice( $context['categories'], 0, 5 ) );
+		}
+
+		if ( empty( $parts ) ) {
+			return '';
+		}
+
+		return '这是一张电商商品图片（' . implode( '；', $parts ) . '），请结合商品信息生成准确的电商场景描述。';
+	}
+
+	/**
+	 * Find the WooCommerce product post referencing an attachment via post_parent,
+	 * featured image (_thumbnail_id), or gallery (_product_image_gallery).
+	 *
+	 * @param int $attachment_id Attachment post ID.
+	 * @return \WP_Post|null Related product post or null.
+	 */
+	private function find_related_product_post( int $attachment_id ): ?\WP_Post {
+		$attachment = get_post( $attachment_id );
+		if ( $attachment instanceof \WP_Post && (int) $attachment->post_parent > 0 ) {
+			$parent = get_post( (int) $attachment->post_parent );
+			if ( $parent instanceof \WP_Post && 'product' === $parent->post_type && 'trash' !== $parent->post_status ) {
+				return $parent;
+			}
+		}
+
+		// Check featured image match first.
+		$thumb_matches = get_posts(
+			[
+				'post_type'              => 'product',
+				'post_status'            => 'any',
+				'posts_per_page'         => 1,
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+				'meta_query'             => [
+					[
+						'key'     => '_thumbnail_id',
+						'value'   => (string) $attachment_id,
+						'compare' => '=',
+					],
+				],
+			]
+		);
+		foreach ( $thumb_matches as $candidate ) {
+			if ( 'product' === $candidate->post_type && 'trash' !== $candidate->post_status ) {
+				return $candidate;
+			}
+		}
+
+		// Check product image gallery CSV references with exact ID verification.
+		$gallery_matches = get_posts(
+			[
+				'post_type'              => 'product',
+				'post_status'            => 'any',
+				'posts_per_page'         => 10,
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+				'meta_query'             => [
+					[
+						'key'     => '_product_image_gallery',
+						'value'   => (string) $attachment_id,
+						'compare' => 'LIKE',
+					],
+				],
+			]
+		);
+		foreach ( $gallery_matches as $candidate ) {
+			if ( 'product' !== $candidate->post_type || 'trash' === $candidate->post_status ) {
+				continue;
+			}
+			$gallery_raw = (string) get_post_meta( $candidate->ID, '_product_image_gallery', true );
+			if ( '' === $gallery_raw ) {
+				continue;
+			}
+			$gallery_ids = array_map( 'intval', array_filter( array_map( 'trim', explode( ',', $gallery_raw ) ) ) );
+			if ( in_array( $attachment_id, $gallery_ids, true ) ) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Check whether WooCommerce product support is active.
+	 *
+	 * @return bool
+	 */
+	private function is_woocommerce_active(): bool {
+		return class_exists( 'WooCommerce' ) || ( function_exists( 'post_type_exists' ) && post_type_exists( 'product' ) );
 	}
 
 	/**

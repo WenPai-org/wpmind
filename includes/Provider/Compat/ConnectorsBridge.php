@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace WPMind\Provider\Compat;
 
 use WPMind\Provider\ConnectorCredentials;
-use WPMind\Provider\ProviderDefinitions;
 use WPMind\Provider\WenpaiCloud;
 use WPMind\Providers\ProviderRegistrar;
 
@@ -37,7 +36,7 @@ final class ConnectorsBridge {
 	 * @return bool
 	 */
 	public static function is_supported(): bool {
-		return class_exists( 'WP_Connector_Registry' ) || function_exists( 'wp_register_connector' );
+		return class_exists( 'WP_Connector_Registry' );
 	}
 
 	/**
@@ -69,47 +68,40 @@ final class ConnectorsBridge {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function get_connector_definitions(): array {
-		$plugin_dir = defined( 'WPMIND_PLUGIN_DIR' ) ? (string) constant( 'WPMIND_PLUGIN_DIR' ) : '';
-		$plugin_url = defined( 'WPMIND_PLUGIN_URL' ) ? (string) constant( 'WPMIND_PLUGIN_URL' ) : '';
+		$plugin_dir      = defined( 'WPMIND_PLUGIN_DIR' ) ? (string) constant( 'WPMIND_PLUGIN_DIR' ) : '';
+		$plugin_url      = defined( 'WPMIND_PLUGIN_URL' ) ? (string) constant( 'WPMIND_PLUGIN_URL' ) : '';
+		$plugin_basename = defined( 'WPMIND_PLUGIN_BASENAME' ) ? (string) constant( 'WPMIND_PLUGIN_BASENAME' ) : 'wpmind/wpmind.php';
 
-		$cloud_svg  = $plugin_dir . 'assets/images/providers/wenpai_cloud.svg';
-		$cloud_logo = ( '' !== $plugin_dir && file_exists( $cloud_svg ) )
-			? $plugin_url . 'assets/images/providers/wenpai_cloud.svg'
-			: ( '' !== $plugin_url ? $plugin_url . 'assets/images/wpmind-logo.webp' : null );
-
-		$definitions = [
-			WenpaiCloud::PROVIDER_ID => [
-				'name'           => __( '文派心思 (Wenpai Cloud)', 'wpmind' ),
-				'description'    => __( 'WPMind 托管算力网关（mind-api.wenpai.net），免维护多家第三方密钥。', 'wpmind' ),
-				'type'           => 'ai_provider',
-				'base_url'       => WenpaiCloud::base_url(),
-				'logo_url'       => $cloud_logo,
-				'authentication' => [
-					'method'          => 'api_key',
-					'credentials_url' => WenpaiCloud::CONNECT_URL,
-					'setting_name'    => ConnectorCredentials::option_name( WenpaiCloud::PROVIDER_ID ),
-				],
-			],
+		$plugin_meta = [
+			'file'      => $plugin_basename,
+			'is_active' => '__return_true',
 		];
 
+		$definitions = [];
 		foreach ( ProviderRegistrar::getConnectorMeta() as $provider_id => $meta ) {
-			$logo_file = $plugin_dir . 'assets/images/providers/' . $provider_id . '.svg';
-			$logo_url  = ( '' !== $plugin_dir && file_exists( $logo_file ) )
-				? $plugin_url . 'assets/images/providers/' . $provider_id . '.svg'
-				: null;
+			$provider_id = (string) $provider_id;
+			$logo_url    = self::resolve_logo_url( $provider_id, $plugin_dir, $plugin_url );
+			$const_key   = strtoupper( str_replace( '-', '_', sanitize_key( $provider_id ) ) ) . '_API_KEY';
 
-			$definitions[ $provider_id ] = [
+			$definition = [
 				'name'           => $meta['name'],
 				'description'    => $meta['description'],
 				'type'           => 'ai_provider',
-				'base_url'       => ProviderDefinitions::default_base_url( (string) $provider_id ),
-				'logo_url'       => $logo_url,
+				'plugin'         => $plugin_meta,
 				'authentication' => [
 					'method'          => 'api_key',
 					'credentials_url' => $meta['credentials_url'],
-					'setting_name'    => ConnectorCredentials::option_name( (string) $provider_id ),
+					'setting_name'    => ConnectorCredentials::option_name( $provider_id ),
+					'constant_name'   => $const_key,
+					'env_var_name'    => $const_key,
 				],
 			];
+
+			if ( null !== $logo_url && '' !== $logo_url ) {
+				$definition['logo_url'] = $logo_url;
+			}
+
+			$definitions[ $provider_id ] = $definition;
 		}
 
 		/**
@@ -119,6 +111,31 @@ final class ConnectorsBridge {
 		 * @param array<string, array<string, mixed>> $definitions Connector definitions keyed by provider ID.
 		 */
 		return apply_filters( 'wpmind_connectors_bridge_definitions', $definitions );
+	}
+
+	/**
+	 * Resolve optional connector logo URL for a provider ID.
+	 *
+	 * @param string $provider_id Provider ID.
+	 * @param string $plugin_dir  Plugin directory path.
+	 * @param string $plugin_url  Plugin base URL.
+	 * @return string|null
+	 */
+	private static function resolve_logo_url( string $provider_id, string $plugin_dir, string $plugin_url ): ?string {
+		if ( '' === $plugin_dir || '' === $plugin_url ) {
+			return null;
+		}
+
+		$logo_file = $plugin_dir . 'assets/images/providers/' . $provider_id . '.svg';
+		if ( file_exists( $logo_file ) ) {
+			return $plugin_url . 'assets/images/providers/' . $provider_id . '.svg';
+		}
+
+		if ( WenpaiCloud::PROVIDER_ID === $provider_id && file_exists( $plugin_dir . 'assets/images/wpmind-logo.webp' ) ) {
+			return $plugin_url . 'assets/images/wpmind-logo.webp';
+		}
+
+		return null;
 	}
 
 	/**
@@ -132,12 +149,16 @@ final class ConnectorsBridge {
 	}
 
 	/**
-	 * Register missing WPMind connectors and return newly registered IDs.
+	 * Register or refresh WPMind connectors and return registered IDs.
+	 *
+	 * When WordPress core auto-discovers WPMind providers at init:15, this method
+	 * cleanly unregisters and re-registers them with localized labels/descriptions
+	 * and plugin metadata without triggering _doing_it_wrong().
 	 *
 	 * Never writes or deletes connectors_ai_* options (single source of truth preserved).
 	 *
 	 * @param mixed $registry Optional WP_Connector_Registry instance passed by core.
-	 * @return list<string> Provider IDs newly registered during this call.
+	 * @return list<string> Provider IDs registered or refreshed during this call.
 	 */
 	public static function sync_connectors( $registry = null ): array {
 		if ( ! is_object( $registry ) && ! self::is_supported() ) {
@@ -148,58 +169,29 @@ final class ConnectorsBridge {
 			$registry = \WP_Connector_Registry::get_instance();
 		}
 
+		if ( ! is_object( $registry ) || ! method_exists( $registry, 'register' ) ) {
+			return [];
+		}
+
 		$registered_now = [];
 		foreach ( self::get_connector_definitions() as $provider_id => $definition ) {
-			if ( self::is_already_registered( $provider_id, $registry ) ) {
-				continue;
+			$is_registered = method_exists( $registry, 'is_registered' ) && (bool) $registry->is_registered( $provider_id );
+
+			if ( $is_registered ) {
+				if ( ! method_exists( $registry, 'unregister' ) ) {
+					continue;
+				}
+				if ( null === $registry->unregister( $provider_id ) ) {
+					continue;
+				}
 			}
 
-			if ( self::register_single_connector( $provider_id, $definition, $registry ) ) {
+			$result = $registry->register( $provider_id, $definition );
+			if ( null !== $result && false !== $result && ! is_wp_error( $result ) ) {
 				$registered_now[] = $provider_id;
 			}
 		}
 
 		return $registered_now;
-	}
-
-	/**
-	 * Check whether a connector ID is already registered in core.
-	 *
-	 * @param string $provider_id Connector ID.
-	 * @param mixed  $registry    Registry instance if available.
-	 * @return bool
-	 */
-	private static function is_already_registered( string $provider_id, $registry ): bool {
-		if ( is_object( $registry ) && method_exists( $registry, 'is_registered' ) ) {
-			return (bool) $registry->is_registered( $provider_id );
-		}
-
-		if ( function_exists( 'wp_has_connector' ) ) {
-			return (bool) wp_has_connector( $provider_id );
-		}
-
-		return false;
-	}
-
-	/**
-	 * Register a single connector definition via registry object or core helper function.
-	 *
-	 * @param string               $provider_id Connector ID.
-	 * @param array<string, mixed> $definition  Connector metadata array.
-	 * @param mixed                $registry    Registry instance if available.
-	 * @return bool
-	 */
-	private static function register_single_connector( string $provider_id, array $definition, $registry ): bool {
-		if ( is_object( $registry ) && method_exists( $registry, 'register' ) ) {
-			$result = $registry->register( $provider_id, $definition );
-			return false !== $result && ! is_wp_error( $result );
-		}
-
-		if ( function_exists( 'wp_register_connector' ) ) {
-			$result = wp_register_connector( $provider_id, $definition );
-			return false !== $result && ! is_wp_error( $result );
-		}
-
-		return false;
 	}
 }

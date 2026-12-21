@@ -621,7 +621,17 @@ class ChatService extends AbstractService {
 		if ( $this->should_use_sdk( $provider, $args ) ) {
 			$sdk        = new \WPMind\SDK\SDKAdapter();
 			$start_time = microtime( true );
-			$result     = $sdk->chat( $args, $provider, $model );
+			$has_guard  = class_exists( '\\WPMind\\WPMind' );
+			if ( $has_guard ) {
+				\WPMind\WPMind::begin_sdk_call();
+			}
+			try {
+				$result = $sdk->chat( $args, $provider, $model );
+			} finally {
+				if ( $has_guard ) {
+					\WPMind\WPMind::end_sdk_call();
+				}
+			}
 			$latency_ms = (int) ( ( microtime( true ) - $start_time ) * 1000 );
 
 			if ( ! is_wp_error( $result ) ) {

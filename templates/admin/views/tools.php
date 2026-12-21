@@ -151,6 +151,16 @@ use WPMind\Admin\SuiteIntegration;
 			],
 		]
 	);
+	$wpmind_wp72_diag = SuiteIntegration::wp72_mcp_diagnostics( SuiteIntegration::is_whitelabel_hidden() );
+	Wenpai_Admin_UI::row(
+		[
+			'icon_html' => AdminIcons::svg( 'route' ),
+			'title'     => __( 'WordPress 7.2 能力与 MCP 桥接', 'wpmind' ),
+			'desc'      => $wpmind_wp72_diag['summary'],
+			'tip'       => $wpmind_wp72_diag['tip'],
+			'pill'      => $wpmind_wp72_diag['pill'],
+		]
+	);
 	$resource_actions = '';
 	if ( '' !== $wpmind_display['docs_url'] ) {
 		$resource_actions .= Wenpai_Admin_UI::button_html(

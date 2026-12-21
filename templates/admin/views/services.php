@@ -232,12 +232,16 @@ use WPMind\Admin\SuiteIntegration;
 
 			$configured_text_items   = [];
 			$unconfigured_text_items = [];
+			$endpoint_repo           = new \WPMind\Provider\EndpointRepository();
+			$has_wp_connectors       = class_exists( 'WP_Connector_Registry' );
 	foreach ( $byok_endpoints as $key => $endpoint ) {
-		$key         = (string) $key;
-		$has_api_key = $wpmind_instance->has_api_key( $key );
-		$enabled     = ! empty( $endpoint['enabled'] );
-		$is_locked   = SuiteIntegration::is_provider_locked( $key );
-		$is_default  = $default_provider === $key;
+		$key                = (string) $key;
+		$has_api_key        = $wpmind_instance->has_api_key( $key );
+		$enabled            = ! empty( $endpoint['enabled'] );
+		$is_locked          = SuiteIntegration::is_provider_locked( $key );
+		$is_default         = $default_provider === $key;
+		$key_source         = $endpoint_repo->key_source( $key );
+		$from_wp_connectors = 'wp_connectors' === $key_source;
 
 		$cb_state   = '';
 		$cb_details = [];
@@ -365,6 +369,19 @@ use WPMind\Admin\SuiteIntegration;
 										<span class="wpmind-key__eye-off" hidden><?php echo AdminIcons::svg( 'eye-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 									</button>
 								</div>
+								<?php if ( $from_wp_connectors ) : ?>
+									<div class="wenpai-row wenpai-row--tight">
+										<?php
+										Wenpai_Admin_UI::pill(
+											[
+												'text'  => __( '来源：WordPress 连接器', 'wpmind' ),
+												'state' => 'mute',
+											]
+										);
+										?>
+										<span class="meta"><?php esc_html_e( '当前生效密钥读取自 WordPress 连接器设置。', 'wpmind' ); ?></span>
+									</div>
+								<?php endif; ?>
 								<?php if ( $has_api_key && '' !== $fp ) : ?>
 									<p class="wenpai-field__desc wpmind-key-meta" data-provider="<?php echo esc_attr( $key ); ?>">
 										<?php
@@ -448,11 +465,16 @@ use WPMind\Admin\SuiteIntegration;
 				<?php
 				$body_html = (string) ob_get_clean();
 
+				$fold_desc = (string) ( $endpoint['display_name'] ?? $key );
+				if ( $from_wp_connectors ) {
+					$fold_desc .= ' · ' . __( '来源：WordPress 连接器', 'wpmind' );
+				}
+
 				$fold_entry = [
 					'id'        => 'endpoint-' . $key,
 					'logo_html' => $wpmind_mark( $key ),
 					'title'     => (string) $endpoint['name'],
-					'desc'      => (string) ( $endpoint['display_name'] ?? $key ),
+					'desc'      => $fold_desc,
 					'pill'      => $fold_pill,
 					'open'      => $open,
 					'body_html' => $body_html,
@@ -463,6 +485,23 @@ use WPMind\Admin\SuiteIntegration;
 					$unconfigured_text_items[] = $fold_entry;
 				}
 	}
+
+			$text_head_actions = Wenpai_Admin_UI::pill_html(
+				[
+					'text'  => __( 'Key 加密保存', 'wpmind' ),
+					'state' => 'mute',
+				]
+			);
+			if ( $has_wp_connectors ) {
+				$text_head_actions = Wenpai_Admin_UI::button_html(
+					[
+						'label'   => __( '管理 WordPress 连接器', 'wpmind' ),
+						'href'    => admin_url( 'options-connectors.php' ),
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					]
+				) . ' ' . $text_head_actions;
+			}
 
 			Wenpai_Admin_UI::card_open(
 				[
@@ -477,12 +516,7 @@ use WPMind\Admin\SuiteIntegration;
 							: __( '自动按路由选择', 'wpmind' )
 					),
 					'tile'              => false,
-					'head_actions_html' => Wenpai_Admin_UI::pill_html(
-						[
-							'text'  => __( 'Key 加密保存', 'wpmind' ),
-							'state' => 'mute',
-						]
-					),
+					'head_actions_html' => $text_head_actions,
 				]
 			);
 	if ( ! empty( $configured_text_items ) ) {

@@ -10,6 +10,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 use WPMind\Admin\AdminPage;
+use WPMind\Admin\SuiteIntegration;
 use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 
 ( static function (): void {
@@ -303,7 +304,49 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 			?>
 			<p class="meta"><?php esc_html_e( '认证方式：请求头携带 Authorization: Bearer sk_mind_YOUR_KEY。', 'wpmind' ); ?></p>
 		</div>
-		<?php Wenpai_Admin_UI::card_close(); ?>
+		<?php
+		$wpbee_active = SuiteIntegration::is_wpbee_active();
+		$whitelabel   = SuiteIntegration::is_whitelabel_hidden();
+		if ( $wpbee_active ) {
+			Wenpai_Admin_UI::row(
+				[
+					'icon'       => 'server',
+					'title'      => __( 'MCP 远程运维协同', 'wpmind' ),
+					'desc'       => __( '已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与心思治理能力。', 'wpmind' ),
+					'pill'       => [
+						'text'  => __( '已联动', 'wpmind' ),
+						'state' => 'ok',
+					],
+					'right_html' => Wenpai_Admin_UI::button_html(
+						[
+							'label'   => __( '打开小蜜蜂', 'wpmind' ),
+							'href'    => SuiteIntegration::wpbee_settings_url(),
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						]
+					),
+				]
+			);
+		} elseif ( ! $whitelabel ) {
+			Wenpai_Admin_UI::row(
+				[
+					'icon'       => 'server',
+					'title'      => __( '需要让 AI 客户端通过 MCP 管理站点？', 'wpmind' ),
+					'desc'       => __( 'API 网关面向外部程序调用本站点大模型（OpenAI 协议）；如需让 Claude、ChatGPT、Cursor 安全操作站点内容、WooCommerce 商品与运维，请配合文派小蜜蜂使用。', 'wpmind' ),
+					'right_html' => Wenpai_Admin_UI::button_html(
+						[
+							'label'   => __( '了解文派小蜜蜂', 'wpmind' ),
+							'href'    => 'https://wpbee.com',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+							'target'  => '_blank',
+						]
+					),
+				]
+			);
+		}
+		Wenpai_Admin_UI::card_close();
+		?>
 	</div>
 
 	<!-- Panel 4: Audit Logs -->

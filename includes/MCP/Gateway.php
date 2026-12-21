@@ -204,6 +204,7 @@ final class Gateway {
 			array_unique(
 				array_merge(
 					$this->ability_names,
+					$this->get_registered_governance_ability_names(),
 					$this->get_registered_content_ability_names()
 				)
 			)
@@ -492,18 +493,18 @@ final class Gateway {
 	 * @return array<string,array>
 	 */
 	private function get_ability_definitions(): array {
-		$read_annotations = [
-			'readonly'    => true,
+		$write_annotations = [
+			'readonly'    => false,
 			'destructive' => false,
-			'idempotent'  => true,
+			'idempotent'  => false,
 		];
 
 		$definitions = [
-			'mind/chat'              => [
-				'label'               => __( 'WPMind Chat', 'wpmind' ),
-				'description'         => __( 'Execute routed chat completions via WPMind.', 'wpmind' ),
-				'category'            => self::ABILITY_CATEGORY,
-				'input_schema'        => [
+			'mind/chat'            => [
+				'label'                 => __( 'WPMind Chat', 'wpmind' ),
+				'description'           => __( 'Execute routed chat completions via WPMind.', 'wpmind' ),
+				'category'              => self::ABILITY_CATEGORY,
+				'input_schema'          => [
 					'type'       => 'object',
 					'properties' => [
 						'messages' => [
@@ -523,91 +524,27 @@ final class Gateway {
 						],
 					],
 				],
-				'output_schema'       => [
+				'output_schema'         => [
 					'type'        => 'object',
 					'description' => __( 'Chat execution result payload.', 'wpmind' ),
 				],
-				'permission_callback' => [ $this, 'can_read_gateway_data' ],
-				'execute_callback'    => [ $this, 'execute_chat_ability' ],
-				'meta'                => [
-					'annotations'  => $read_annotations,
+				'required_capabilities' => [ 'manage_options' ],
+				'permission_callback'   => [ $this, 'can_read_gateway_data' ],
+				'execute_callback'      => [ $this, 'execute_chat_ability' ],
+				'meta'                  => [
+					'public'       => true,
 					'show_in_rest' => true,
+					'annotations'  => $write_annotations,
 					'mcp'          => [
 						'public' => true,
 					],
 				],
 			],
-			'mind/get-providers'     => [
-				'label'               => __( 'WPMind Get Providers', 'wpmind' ),
-				'description'         => __( 'Get provider availability, routing and failover status.', 'wpmind' ),
-				'category'            => self::ABILITY_CATEGORY,
-				'input_schema'        => [
-					'type'       => 'object',
-					'properties' => [],
-				],
-				'output_schema'       => [
-					'type'        => 'object',
-					'description' => __( 'Provider status payload.', 'wpmind' ),
-				],
-				'permission_callback' => [ $this, 'can_read_gateway_data' ],
-				'execute_callback'    => [ $this, 'execute_get_providers_ability' ],
-				'meta'                => [
-					'annotations'  => $read_annotations,
-					'show_in_rest' => true,
-					'mcp'          => [
-						'public' => true,
-					],
-				],
-			],
-			'mind/get-usage-stats'   => [
-				'label'               => __( 'WPMind Get Usage Stats', 'wpmind' ),
-				'description'         => __( 'Get usage, cost, and cache statistics.', 'wpmind' ),
-				'category'            => self::ABILITY_CATEGORY,
-				'input_schema'        => [
-					'type'       => 'object',
-					'properties' => [],
-				],
-				'output_schema'       => [
-					'type'        => 'object',
-					'description' => __( 'Usage statistics payload.', 'wpmind' ),
-				],
-				'permission_callback' => [ $this, 'can_read_gateway_data' ],
-				'execute_callback'    => [ $this, 'execute_get_usage_stats_ability' ],
-				'meta'                => [
-					'annotations'  => $read_annotations,
-					'show_in_rest' => true,
-					'mcp'          => [
-						'public' => true,
-					],
-				],
-			],
-			'mind/get-budget-status' => [
-				'label'               => __( 'WPMind Get Budget Status', 'wpmind' ),
-				'description'         => __( 'Get budget guardrail status and thresholds.', 'wpmind' ),
-				'category'            => self::ABILITY_CATEGORY,
-				'input_schema'        => [
-					'type'       => 'object',
-					'properties' => [],
-				],
-				'output_schema'       => [
-					'type'        => 'object',
-					'description' => __( 'Budget summary payload.', 'wpmind' ),
-				],
-				'permission_callback' => [ $this, 'can_read_gateway_data' ],
-				'execute_callback'    => [ $this, 'execute_get_budget_status_ability' ],
-				'meta'                => [
-					'annotations'  => $read_annotations,
-					'show_in_rest' => true,
-					'mcp'          => [
-						'public' => true,
-					],
-				],
-			],
-			'mind/switch-strategy'   => [
-				'label'               => __( 'WPMind Switch Strategy', 'wpmind' ),
-				'description'         => __( 'Switch active routing strategy.', 'wpmind' ),
-				'category'            => self::ABILITY_CATEGORY,
-				'input_schema'        => [
+			'mind/switch-strategy' => [
+				'label'                 => __( 'WPMind Switch Strategy', 'wpmind' ),
+				'description'           => __( 'Switch active routing strategy.', 'wpmind' ),
+				'category'              => self::ABILITY_CATEGORY,
+				'input_schema'          => [
 					'type'       => 'object',
 					'required'   => [ 'strategy' ],
 					'properties' => [
@@ -617,19 +554,17 @@ final class Gateway {
 						],
 					],
 				],
-				'output_schema'       => [
+				'output_schema'         => [
 					'type'        => 'object',
 					'description' => __( 'Routing strategy switch result payload.', 'wpmind' ),
 				],
-				'permission_callback' => [ $this, 'can_manage_gateway' ],
-				'execute_callback'    => [ $this, 'execute_switch_strategy_ability' ],
-				'meta'                => [
-					'annotations'  => [
-						'readonly'    => false,
-						'destructive' => false,
-						'idempotent'  => false,
-					],
+				'required_capabilities' => [ 'manage_options' ],
+				'permission_callback'   => [ $this, 'can_manage_gateway' ],
+				'execute_callback'      => [ $this, 'execute_switch_strategy_ability' ],
+				'meta'                  => [
+					'public'       => true,
 					'show_in_rest' => true,
+					'annotations'  => $write_annotations,
 					'mcp'          => [
 						'public' => true,
 					],
@@ -644,6 +579,26 @@ final class Gateway {
 		 * @param array<string,array> $definitions Ability definitions.
 		 */
 		return apply_filters( 'wpmind_mcp_gateway_ability_definitions', $definitions );
+	}
+
+	/**
+	 * Collect registered canonical wpmind/* governance abilities for MCP server exposure.
+	 *
+	 * @return list<string>
+	 */
+	private function get_registered_governance_ability_names(): array {
+		if ( ! function_exists( 'wp_has_ability' ) || ! class_exists( GovernanceToolsBridge::class ) ) {
+			return [];
+		}
+
+		$names = [];
+		foreach ( GovernanceToolsBridge::ALLOWED_TOOLS as $tool_name ) {
+			if ( wp_has_ability( $tool_name ) ) {
+				$names[] = $tool_name;
+			}
+		}
+
+		return $names;
 	}
 
 	/**

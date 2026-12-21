@@ -63,6 +63,13 @@ abstract class AbstractOpenAiCompatibleProvider extends AbstractApiProvider {
 				$modelClass = static::textGenerationModelClass();
 				return new $modelClass( $modelMetadata, $providerMetadata );
 			}
+
+			if ( $capability->isEmbeddingGeneration() ) {
+				$embeddingClass = static::embeddingGenerationModelClass();
+				if ( null !== $embeddingClass ) {
+					return new $embeddingClass( $modelMetadata, $providerMetadata );
+				}
+			}
 		}
 
 		throw new RuntimeException(
@@ -80,6 +87,15 @@ abstract class AbstractOpenAiCompatibleProvider extends AbstractApiProvider {
 	 * @return class-string<ModelInterface>
 	 */
 	abstract protected static function textGenerationModelClass(): string;
+
+	/**
+	 * 获取可选的向量嵌入模型类名（WP 7.2+ Embedding API 扩展点）。
+	 *
+	 * @return class-string<ModelInterface>|null
+	 */
+	protected static function embeddingGenerationModelClass(): ?string {
+		return null;
+	}
 
 	/**
 	 * 获取 Provider Logo 文件路径

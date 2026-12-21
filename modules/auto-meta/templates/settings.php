@@ -26,6 +26,12 @@ use WPMind\Admin\AdminPage;
 	$month_gen = (int) ( $stats[ $month_key ] ?? 0 );
 
 	$public_types = get_post_types( [ 'public' => true ], 'objects' );
+	if ( post_type_exists( 'product' ) && ! isset( $public_types['product'] ) ) {
+		$product_type_obj = get_post_type_object( 'product' );
+		if ( $product_type_obj ) {
+			$public_types['product'] = $product_type_obj;
+		}
+	}
 
 	$sections = [
 		'am-settings' => __( '功能开关', 'wpmind' ),
@@ -128,9 +134,14 @@ use WPMind\Admin\AdminPage;
 			<div class="field-ctl">
 				<ul class="wenpai-checkgroup__list">
 					<?php foreach ( $public_types as $type_obj ) : ?>
+						<?php
+						$type_label = 'product' === $type_obj->name
+							? __( '商品 (product)', 'wpmind' )
+							: $type_obj->labels->singular_name;
+						?>
 						<li><label class="chk">
 							<input type="checkbox" name="wpmind_auto_meta_post_types[]" value="<?php echo esc_attr( $type_obj->name ); ?>" <?php checked( in_array( $type_obj->name, $post_types, true ) ); ?>>
-							<span class="wenpai-checkgroup__text"><?php echo esc_html( $type_obj->labels->singular_name ); ?></span>
+							<span class="wenpai-checkgroup__text"><?php echo esc_html( $type_label ); ?></span>
 						</label></li>
 					<?php endforeach; ?>
 				</ul>

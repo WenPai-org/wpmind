@@ -73,6 +73,81 @@ final class WPMind {
 	private array $custom_endpoints = [];
 
 	/**
+	 * In-flight WP 7.0+ Core AI Client call depth (prompt + embedding).
+	 *
+	 * @var int
+	 */
+	private static int $core_ai_depth = 0;
+
+	/**
+	 * Start timestamps (microtime(true)) for active WP Core AI Client calls.
+	 *
+	 * @var list<float>
+	 */
+	private static array $core_ai_start_times = [];
+
+	/**
+	 * In-flight WPMind SDKAdapter call depth (prevents duplicate failover recording).
+	 *
+	 * @var int
+	 */
+	private static int $sdk_call_depth = 0;
+
+	/**
+	 * Saved core AI depths before entering SDKAdapter calls for exception-safe cleanup.
+	 *
+	 * @var list<int>
+	 */
+	private static array $sdk_saved_core_depths = [];
+
+	/**
+	 * Mark entry into an SDKAdapter call (paired with end_sdk_call() in finally).
+	 *
+	 * @return void
+	 */
+	public static function begin_sdk_call(): void {
+		self::$sdk_saved_core_depths[] = self::$core_ai_depth;
+		++self::$sdk_call_depth;
+	}
+
+	/**
+	 * Mark exit from an SDKAdapter call and restore any leaked core AI depth on error.
+	 *
+	 * @return void
+	 */
+	public static function end_sdk_call(): void {
+		if ( self::$sdk_call_depth > 0 ) {
+			--self::$sdk_call_depth;
+		}
+		$saved_depth = array_pop( self::$sdk_saved_core_depths );
+		if ( is_int( $saved_depth ) && self::$core_ai_depth > $saved_depth ) {
+			self::$core_ai_depth       = $saved_depth;
+			self::$core_ai_start_times = array_slice( self::$core_ai_start_times, 0, $saved_depth );
+		}
+	}
+
+	/**
+	 * Whether execution is currently inside a WP 7.0+ Core AI Client call.
+	 *
+	 * @return bool
+	 */
+	public static function is_in_core_ai_call(): bool {
+		return self::$core_ai_depth > 0;
+	}
+
+	/**
+	 * Reset in-flight core AI / SDK tracking counters (for unit tests).
+	 *
+	 * @return void
+	 */
+	public static function reset_core_ai_tracking(): void {
+		self::$core_ai_depth         = 0;
+		self::$core_ai_start_times   = [];
+		self::$sdk_call_depth        = 0;
+		self::$sdk_saved_core_depths = [];
+	}
+
+	/**
 	 * 获取单例实例
 	 *
 	 * @return WPMind
@@ -262,8 +337,11 @@ final class WPMind {
 		add_filter( 'ai_experiments_preferred_models_for_text_generation', [ $this, 'filter_preferred_models' ] );
 		add_filter( 'wp_ai_client_default_request_timeout', [ $this, 'filter_request_timeout' ] );
 
-		// WP 7.0+ core AI call token usage into Cost Control.
+		// WP 7.0+ core AI prompt & WP 7.2+ embedding lifecycle hooks (usage capture + anti-double-counting).
+		add_action( 'wp_ai_client_before_generate_result', [ $this, 'on_before_core_ai_call' ] );
 		add_action( 'wp_ai_client_after_generate_result', [ $this, 'capture_core_ai_usage' ] );
+		add_action( 'wp_ai_client_before_generate_embedding', [ $this, 'on_before_core_ai_call' ] );
+		add_action( 'wp_ai_client_after_generate_embedding', [ $this, 'capture_core_embedding_usage' ] );
 
 		$this->init_mcp_gateway();
 
@@ -354,16 +432,61 @@ final class WPMind {
 
 
 	/**
-	 * Capture token usage from WP 7.0 core AI calls into Cost Control.
+	 * Track entry into a WP 7.0+ Core AI Client prompt or WP 7.2+ embedding call.
+	 *
+	 * Prevents http_api_debug from double-counting token usage and failover state
+	 * when the underlying HTTP request completes.
+	 *
+	 * @param mixed $event Optional BeforeGenerateResultEvent or BeforeGenerateEmbeddingEvent.
+	 * @since 0.16.0
+	 */
+	public function on_before_core_ai_call( $event = null ): void {
+		unset( $event );
+		++self::$core_ai_depth;
+		self::$core_ai_start_times[] = microtime( true );
+	}
+
+	/**
+	 * Capture token usage from WP 7.0 core AI prompt calls into Cost Control.
 	 *
 	 * WP 7.0 dispatches AfterGenerateResultEvent after every AI call made
-	 * through wp_ai_client_prompt(). This hook records the token usage so
-	 * that Cost Control tracks ALL AI usage, not just WPMind-routed calls.
+	 * through wp_ai_client_prompt(). This hook records the token usage once
+	 * while http_api_debug skips in-flight core AI calls.
 	 *
 	 * @param object $event AfterGenerateResultEvent from WP 7.0 core.
 	 * @since 4.2.0
 	 */
 	public function capture_core_ai_usage( $event ): void {
+		$this->capture_core_ai_event_usage( $event, 'wp_core_ai' );
+	}
+
+	/**
+	 * Capture token usage from WP 7.2+ core AI embedding calls into Cost Control.
+	 *
+	 * @param object $event AfterGenerateEmbeddingEvent from WP 7.2 core.
+	 * @since 0.16.0
+	 */
+	public function capture_core_embedding_usage( $event ): void {
+		$this->capture_core_ai_event_usage( $event, 'wp_core_embedding' );
+	}
+
+	/**
+	 * Shared handler for AfterGenerateResultEvent and AfterGenerateEmbeddingEvent.
+	 *
+	 * @param object $event   Core AI Client after-generate event object.
+	 * @param string $context Usage context tag (wp_core_ai or wp_core_embedding).
+	 * @return void
+	 */
+	private function capture_core_ai_event_usage( $event, string $context ): void {
+		$latency_ms = 0;
+		if ( self::$core_ai_depth > 0 ) {
+			--self::$core_ai_depth;
+		}
+		$start = array_pop( self::$core_ai_start_times );
+		if ( is_float( $start ) ) {
+			$latency_ms = max( 0, (int) round( ( microtime( true ) - $start ) * 1000 ) );
+		}
+
 		if ( ! is_object( $event ) ) {
 			return;
 		}
@@ -373,10 +496,14 @@ final class WPMind {
 
 		try {
 			$model       = $event->getModel();
-			$provider_id = $model->providerMetadata()->getId();
-			$model_name  = $model->metadata()->getName();
+			$provider_id = (string) $model->providerMetadata()->getId();
+			$model_name  = (string) $model->metadata()->getName();
 		} catch ( \Throwable $e ) {
 			return;
+		}
+
+		if ( '' !== $provider_id && 0 === self::$sdk_call_depth && class_exists( Failover\FailoverManager::class ) ) {
+			Failover\FailoverManager::instance()->record_result( $provider_id, true, $latency_ms );
 		}
 
 		$input_tokens  = 0;
@@ -386,8 +513,11 @@ final class WPMind {
 			$result = $event->getResult();
 			$usage  = $result->getTokenUsage();
 			if ( null !== $usage ) {
-				$input_tokens  = $usage->getPromptTokens();
-				$output_tokens = $usage->getCompletionTokens();
+				$input_tokens  = max( 0, (int) $usage->getPromptTokens() );
+				$output_tokens = max( 0, (int) $usage->getCompletionTokens() );
+				if ( 0 === $input_tokens && 0 === $output_tokens && method_exists( $usage, 'getTotalTokens' ) ) {
+					$input_tokens = max( 0, (int) $usage->getTotalTokens() );
+				}
 			}
 		} catch ( \Throwable $e ) {
 			return;
@@ -401,8 +531,8 @@ final class WPMind {
 				$model_name,
 				$input_tokens,
 				$output_tokens,
-				0,
-				'wp_core_ai',
+				$latency_ms,
+				$context,
 				Provider\WenpaiCloud::payer_for( $provider_id )
 			);
 		}
@@ -514,15 +644,33 @@ final class WPMind {
 		if ( ! is_wp_error( $response ) ) {
 			$status_code = wp_remote_retrieve_response_code( $response );
 			$success     = ( $status_code >= 200 && $status_code < 300 );
-
-			// 记录 Token 用量
-			if ( $success ) {
-				$this->track_token_usage( $response, $provider, $latency_ms );
-			}
 		}
 
-		// 记录结果
-		Failover\FailoverManager::instance()->record_result( $provider, $success, $latency_ms );
+		// WP 7.0+ Core AI Client 调用内：成功时交由 after_generate_* 单次记账与熔断更新，
+		// 失败时（after_generate_* 不会触发）在此归零深度并在非 SDKAdapter 路径记一次失败。
+		if ( self::$core_ai_depth > 0 ) {
+			if ( ! $success ) {
+				--self::$core_ai_depth;
+				$start = array_pop( self::$core_ai_start_times );
+				if ( 0 === $latency_ms && is_float( $start ) ) {
+					$latency_ms = max( 0, (int) round( ( microtime( true ) - $start ) * 1000 ) );
+				}
+				if ( 0 === self::$sdk_call_depth ) {
+					Failover\FailoverManager::instance()->record_result( $provider, false, $latency_ms );
+				}
+			}
+			return;
+		}
+
+		// 记录 Token 用量
+		if ( $success ) {
+			$this->track_token_usage( $response, $provider, $latency_ms );
+		}
+
+		// SDKAdapter 路径由 ChatService 统一调用 record_result()，避免重复记录
+		if ( 0 === self::$sdk_call_depth ) {
+			Failover\FailoverManager::instance()->record_result( $provider, $success, $latency_ms );
+		}
 	}
 
 	/**
@@ -612,17 +760,18 @@ final class WPMind {
 	private function identify_provider_from_url( string $url ): ?string {
 		// 默认域名模式
 		$default_patterns = [
-			'openai'      => 'api.openai.com',
-			'anthropic'   => 'api.anthropic.com',
-			'google'      => 'generativelanguage.googleapis.com',
-			'deepseek'    => 'api.deepseek.com',
-			'qwen'        => 'dashscope.aliyuncs.com',
-			'zhipu'       => 'open.bigmodel.cn',
-			'moonshot'    => 'api.moonshot.cn',
-			'doubao'      => 'ark.cn-beijing.volces.com',
-			'siliconflow' => 'api.siliconflow.cn',
-			'baidu'       => 'baidubce.com',
-			'minimax'     => 'api.minimax.chat',
+			'wenpai_cloud' => 'mind-api.wenpai.net',
+			'openai'       => 'api.openai.com',
+			'anthropic'    => 'api.anthropic.com',
+			'google'       => 'generativelanguage.googleapis.com',
+			'deepseek'     => 'api.deepseek.com',
+			'qwen'         => 'dashscope.aliyuncs.com',
+			'zhipu'        => 'open.bigmodel.cn',
+			'moonshot'     => 'api.moonshot.cn',
+			'doubao'       => 'ark.cn-beijing.volces.com',
+			'siliconflow'  => 'api.siliconflow.cn',
+			'baidu'        => 'baidubce.com',
+			'minimax'      => 'api.minimax.chat',
 		];
 
 		// 首先检查实际使用的 base_url（自定义地址优先，统一由 EndpointRepository 解析）.

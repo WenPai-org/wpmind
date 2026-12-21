@@ -154,14 +154,15 @@ final class GovernanceToolsBridge {
 			$ability = wp_register_ability(
 				$name,
 				[
-					'label'               => $tool['label'],
-					'description'         => $tool['description'],
-					'category'            => $tool['category'],
-					'input_schema'        => $tool['input_schema'],
-					'output_schema'       => $tool['output_schema'],
-					'permission_callback' => $tool['permission_callback'],
-					'execute_callback'    => $tool['execute_callback'],
-					'meta'                => [
+					'label'                 => $tool['label'],
+					'description'           => $tool['description'],
+					'category'              => $tool['category'],
+					'input_schema'          => $tool['input_schema'],
+					'output_schema'         => $tool['output_schema'],
+					'required_capabilities' => $tool['required_capabilities'],
+					'permission_callback'   => $tool['permission_callback'],
+					'execute_callback'      => $tool['execute_callback'],
+					'meta'                  => [
 						'public'       => true,
 						'show_in_rest' => true,
 						'annotations'  => $tool['annotations'],
@@ -217,16 +218,17 @@ final class GovernanceToolsBridge {
 						],
 					],
 				],
-				'output_schema'       => $output_schema,
-				'permission_callback' => [ self::class, 'can_read_site_governance' ],
-				'execute_callback'    => [ self::class, 'execute_get_providers' ],
+				'output_schema'         => $output_schema,
+				'required_capabilities' => [ 'manage_options' ],
+				'permission_callback'   => [ self::class, 'can_read_site_governance' ],
+				'execute_callback'      => [ self::class, 'execute_get_providers' ],
 			],
 			'wpmind/get-usage-stats'       => [
-				'label'               => __( 'WPMind 获取站点用量与插件归因统计', 'wpmind' ),
-				'description'         => __( '只读返回当前站点的今日/本月/累计 AI Token 与费用消耗，以及按调用插件（caller_plugin）的归因拆解。', 'wpmind' ),
-				'category'            => self::CATEGORY,
-				'annotations'         => $readonly_annotations,
-				'input_schema'        => [
+				'label'                 => __( 'WPMind 获取站点用量与插件归因统计', 'wpmind' ),
+				'description'           => __( '只读返回当前站点的今日/本月/累计 AI Token 与费用消耗，以及按调用插件（caller_plugin）的归因拆解。', 'wpmind' ),
+				'category'              => self::CATEGORY,
+				'annotations'           => $readonly_annotations,
+				'input_schema'          => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
 					'properties'           => [
@@ -236,16 +238,17 @@ final class GovernanceToolsBridge {
 						],
 					],
 				],
-				'output_schema'       => $output_schema,
-				'permission_callback' => [ self::class, 'can_read_site_governance' ],
-				'execute_callback'    => [ self::class, 'execute_get_usage_stats' ],
+				'output_schema'         => $output_schema,
+				'required_capabilities' => [ 'manage_options' ],
+				'permission_callback'   => [ self::class, 'can_read_site_governance' ],
+				'execute_callback'      => [ self::class, 'execute_get_usage_stats' ],
 			],
 			'wpmind/get-budget-status'     => [
-				'label'               => __( 'WPMind 获取预算与配额触顶状态', 'wpmind' ),
-				'description'         => __( '只读返回当前站点月度消耗、站内预算限额、多站点双层配额及是否触顶或触发降级。', 'wpmind' ),
-				'category'            => self::CATEGORY,
-				'annotations'         => $readonly_annotations,
-				'input_schema'        => [
+				'label'                 => __( 'WPMind 获取预算与配额触顶状态', 'wpmind' ),
+				'description'           => __( '只读返回当前站点月度消耗、站内预算限额、多站点双层配额及是否触顶或触发降级。', 'wpmind' ),
+				'category'              => self::CATEGORY,
+				'annotations'           => $readonly_annotations,
+				'input_schema'          => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
 					'properties'           => [
@@ -255,16 +258,17 @@ final class GovernanceToolsBridge {
 						],
 					],
 				],
-				'output_schema'       => $output_schema,
-				'permission_callback' => [ self::class, 'can_read_site_governance' ],
-				'execute_callback'    => [ self::class, 'execute_get_budget_status' ],
+				'output_schema'         => $output_schema,
+				'required_capabilities' => [ 'manage_options' ],
+				'permission_callback'   => [ self::class, 'can_read_site_governance' ],
+				'execute_callback'      => [ self::class, 'execute_get_budget_status' ],
 			],
 			'wpmind/network-usage-summary' => [
-				'label'               => __( 'WPMind 获取多站点全网用量与子站配额汇总', 'wpmind' ),
-				'description'         => __( '仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗与配额触顶状态。', 'wpmind' ),
-				'category'            => self::CATEGORY,
-				'annotations'         => $readonly_annotations,
-				'input_schema'        => [
+				'label'                 => __( 'WPMind 获取多站点全网用量与子站配额汇总', 'wpmind' ),
+				'description'           => __( '仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗与配额触顶状态。', 'wpmind' ),
+				'category'              => self::CATEGORY,
+				'annotations'           => $readonly_annotations,
+				'input_schema'          => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
 					'properties'           => [
@@ -278,9 +282,10 @@ final class GovernanceToolsBridge {
 						],
 					],
 				],
-				'output_schema'       => $output_schema,
-				'permission_callback' => [ self::class, 'can_read_network_governance' ],
-				'execute_callback'    => [ self::class, 'execute_network_usage_summary' ],
+				'output_schema'         => $output_schema,
+				'required_capabilities' => [ 'manage_network_options' ],
+				'permission_callback'   => [ self::class, 'can_read_network_governance' ],
+				'execute_callback'      => [ self::class, 'execute_network_usage_summary' ],
 			],
 		];
 	}

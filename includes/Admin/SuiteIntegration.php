@@ -162,9 +162,10 @@ final class SuiteIntegration {
 			? trim( $merged['menu_label'] )
 			: $defaults['menu_label'];
 
-		$constant_wl = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
+		$constant_wl = ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
+			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
 		$brand_diff  = $brand !== $defaults['brand'];
-		$whitelabel  = ! empty( $merged['whitelabel'] ) || $brand_diff || $constant_wl;
+		$whitelabel  = ! empty( $merged['whitelabel'] ) || ! empty( $merged['hide_links'] ) || $brand_diff || $constant_wl;
 
 		$help_url     = is_string( $merged['help_url'] ) ? trim( $merged['help_url'] ) : '';
 		$feedback_url = is_string( $merged['feedback_url'] ) ? trim( $merged['feedback_url'] ) : '';
@@ -193,6 +194,184 @@ final class SuiteIntegration {
 			'docs_url'     => $docs_url,
 			'github_url'   => $github_url,
 			'whitelabel'   => $whitelabel,
+		];
+	}
+
+	/**
+	 * Determine whether white-label link and vendor hiding is active.
+	 *
+	 * Checks `SuiteIntegration::display()['whitelabel']` (including `WPCY_WHITELABEL`,
+	 * `WPCY_WHITELABEL_HIDE_LINKS`, and `wenpai_plugin_display`) as well as
+	 * `wenpai_admin_ui_whitelabel_config`.
+	 *
+	 * @return bool
+	 */
+	public static function is_whitelabel_hidden(): bool {
+		if ( ! empty( self::display()['whitelabel'] ) ) {
+			return true;
+		}
+		if ( function_exists( 'apply_filters' ) ) {
+			$wl_config = apply_filters(
+				'wenpai_admin_ui_whitelabel_config', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai admin UI hook.
+				[
+					'active'     => false,
+					'hide_links' => false,
+				],
+				'wpmind',
+				[]
+			);
+			if ( is_array( $wl_config ) && ( ! empty( $wl_config['hide_links'] ) || ! empty( $wl_config['active'] ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Detect whether WPBee (文派小蜜蜂) is installed and active.
+	 *
+	 * @return bool
+	 */
+	public static function is_wpbee_active(): bool {
+		return self::is_companion_active(
+			[ 'wpbee/wpbee.php', 'wpbee-connect/wpbee-connect.php' ],
+			[ 'WPBEE_VERSION', 'WPBEE_CONNECT_VERSION' ],
+			[ 'WPBee_Connect_Admin' ]
+		);
+	}
+
+	/**
+	 * Check whether WPBee external MCP tools are enabled (`wpbee_connect_allow_external`).
+	 *
+	 * Defaults to enabled (`'1'`) when the option has not been explicitly turned off.
+	 *
+	 * @return bool
+	 */
+	public static function is_wpbee_external_enabled(): bool {
+		$raw = function_exists( 'get_option' ) ? get_option( 'wpbee_connect_allow_external', '1' ) : '1';
+		if ( is_bool( $raw ) ) {
+			return $raw;
+		}
+		if ( is_int( $raw ) || is_float( $raw ) ) {
+			return 0 !== (int) $raw;
+		}
+		$val = strtolower( trim( (string) $raw ) );
+		return ! in_array( $val, [ '', '0', 'false', 'no', 'off' ], true );
+	}
+
+	/**
+	 * Resolve WPBee admin settings URL via `Wenpai_Admin_Menu::plugin_url('wpbee')`.
+	 *
+	 * @return string
+	 */
+	public static function wpbee_settings_url(): string {
+		if ( class_exists( 'Wenpai_Admin_Menu', false ) ) {
+			if ( function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
+				$url = (string) \Wenpai_Admin_Menu::plugin_url( 'wpbee' );
+				if ( '' !== $url ) {
+					return $url;
+				}
+			}
+			$direct = (string) \Wenpai_Admin_Menu::url( 'wpbee' );
+			if ( '' !== $direct ) {
+				return $direct;
+			}
+		}
+		if ( function_exists( 'menu_page_url' ) ) {
+			$resolved = (string) menu_page_url( 'wpbee', false );
+			if ( '' !== $resolved ) {
+				return $resolved;
+			}
+		}
+		$fallback = 'admin' . '.php?page=wpbee';
+		return function_exists( 'admin_url' ) ? (string) admin_url( $fallback ) : $fallback;
+	}
+
+	/**
+	 * Read-only runtime diagnostics for WordPress 7.2 AI capabilities and MCP bridge.
+	 *
+	 * Pure local checks, zero outbound HTTP, white-label safe.
+	 *
+	 * @param bool|null $whitelabel Optional explicit white-label flag.
+	 * @return array{
+	 *     ai_client: bool,
+	 *     connectors: bool,
+	 *     abilities: bool,
+	 *     wpbee_active: bool,
+	 *     wpbee_external: bool,
+	 *     summary: string,
+	 *     tip: string,
+	 *     pill: array{text: string, state: string}
+	 * }
+	 */
+	public static function wp72_mcp_diagnostics( ?bool $whitelabel = null ): array {
+		$has_ai_client  = function_exists( 'wp_ai_client_prompt' );
+		$has_connectors = class_exists( 'WP_Connector_Registry' );
+		$has_abilities  = function_exists( 'wp_register_ability' );
+		$wpbee_active   = self::is_wpbee_active();
+		$wpbee_external = $wpbee_active && self::is_wpbee_external_enabled();
+		$is_wl          = null !== $whitelabel ? $whitelabel : self::is_whitelabel_hidden();
+
+		$core_parts = [];
+		if ( $has_ai_client ) {
+			$core_parts[] = 'AI Client';
+		}
+		if ( $has_connectors ) {
+			$core_parts[] = __( '连接器', 'wpmind' );
+		}
+		if ( $has_abilities ) {
+			$core_parts[] = 'Abilities';
+		}
+		if ( empty( $core_parts ) ) {
+			$core_parts[] = __( '7.2 原生接口未启用', 'wpmind' );
+		}
+
+		if ( $wpbee_active && $wpbee_external ) {
+			$bridge_text = $is_wl
+				? __( 'MCP 桥接已接通', 'wpmind' )
+				: __( '小蜜蜂已接通', 'wpmind' );
+			$pill        = [
+				'text'  => __( '已接通', 'wpmind' ),
+				'state' => 'ok',
+			];
+		} elseif ( $wpbee_active ) {
+			$bridge_text = $is_wl
+				? __( 'MCP 外部工具未开启', 'wpmind' )
+				: __( '小蜜蜂外部工具未开启', 'wpmind' );
+			$pill        = [
+				'text'  => __( '未开启', 'wpmind' ),
+				'state' => 'warn',
+			];
+		} else {
+			$bridge_text = $is_wl
+				? __( 'MCP 桥接未接通', 'wpmind' )
+				: __( '未接通小蜜蜂', 'wpmind' );
+			$pill        = ( $has_ai_client || $has_connectors || $has_abilities )
+				? [
+					'text'  => __( '核心就绪', 'wpmind' ),
+					'state' => 'ok',
+				]
+				: [
+					'text'  => __( '未接通', 'wpmind' ),
+					'state' => 'mute',
+				];
+		}
+
+		$core_parts[] = $bridge_text;
+
+		$tip = $is_wl
+			? __( '实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与 MCP 桥接运行状态（只读诊断，不发起外部请求）。', 'wpmind' )
+			: __( '实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与文派小蜜蜂 MCP 桥接运行状态（只读诊断，不发起外部请求）。', 'wpmind' );
+
+		return [
+			'ai_client'      => $has_ai_client,
+			'connectors'     => $has_connectors,
+			'abilities'      => $has_abilities,
+			'wpbee_active'   => $wpbee_active,
+			'wpbee_external' => $wpbee_external,
+			'summary'        => implode( ' · ', $core_parts ),
+			'tip'            => $tip,
+			'pill'           => $pill,
 		];
 	}
 
@@ -617,7 +796,37 @@ final class SuiteIntegration {
 			];
 		}
 
-		// 2. 笔笙编辑器（Bisheng，兼容旧版 bisheng-html）.
+		// 2. 文派小蜜蜂（WPBee）.
+		if ( self::is_wpbee_active() ) {
+			$wpbee_ver      = defined( 'WPBEE_VERSION' )
+				? (string) constant( 'WPBEE_VERSION' )
+				: ( defined( 'WPBEE_CONNECT_VERSION' ) ? (string) constant( 'WPBEE_CONNECT_VERSION' ) : '' );
+			$wpbee_external = self::is_wpbee_external_enabled();
+			$wpbee_stats    = $by_caller['wpbee'] ?? ( $by_caller['wpbee-connect'] ?? [
+				'requests' => 0,
+				'tokens'   => 0,
+			] );
+			$items['wpbee'] = [
+				'slug'         => 'wpbee',
+				'name'         => __( '文派小蜜蜂（WPBee）', 'wpmind' ),
+				'desc'         => $wpbee_external
+					? __( '外部 AI 客户端可通过 MCP 安全调用站点、WooCommerce 与心思治理能力。', 'wpmind' )
+					: __( '已安装文派小蜜蜂，请在小蜜蜂设置中开启外部 MCP 工具接入。', 'wpmind' ),
+				'feature'      => __( 'MCP 远程运维', 'wpmind' ),
+				'icon'         => 'server',
+				'version'      => $wpbee_ver,
+				'settings_url' => self::wpbee_settings_url(),
+				'requests'     => (int) $wpbee_stats['requests'],
+				'tokens'       => (int) $wpbee_stats['tokens'],
+				'status'       => $wpbee_external
+					? __( '已联动 · 4 项治理能力', 'wpmind' )
+					: __( '外部工具未开启', 'wpmind' ),
+				'status_tone'  => $wpbee_external ? 'ok' : 'warn',
+				'active'       => true,
+			];
+		}
+
+		// 3. 笔笙编辑器（Bisheng，兼容旧版 bisheng-html）.
 		$bisheng_modern = self::is_companion_active(
 			[ 'bisheng/bisheng.php' ],
 			[ 'BISHENG_VERSION' ],

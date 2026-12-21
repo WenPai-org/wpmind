@@ -110,6 +110,124 @@ final class MetaGenerator {
 	}
 
 	/**
+	 * Check whether WooCommerce product support is active.
+	 *
+	 * @return bool
+	 */
+	public static function is_woocommerce_active(): bool {
+		return class_exists( 'WooCommerce' ) || ( function_exists( 'post_type_exists' ) && post_type_exists( 'product' ) );
+	}
+
+	/**
+	 * Resolve the tag taxonomy slug for a given post type.
+	 *
+	 * Maps WooCommerce `product` posts to `product_tag` when WooCommerce is active;
+	 * defaults to `post_tag` with zero overhead otherwise.
+	 *
+	 * @param string $post_type Post type slug.
+	 * @return string Taxonomy slug.
+	 */
+	public function resolve_tag_taxonomy( string $post_type ): string {
+		if ( 'product' === $post_type && self::is_woocommerce_active() ) {
+			return 'product_tag';
+		}
+
+		return 'post_tag';
+	}
+
+	/**
+	 * Resolve the category taxonomy slug for a given post type.
+	 *
+	 * Maps WooCommerce `product` posts to `product_cat` when WooCommerce is active;
+	 * defaults to `category` with zero overhead otherwise.
+	 *
+	 * @param string $post_type Post type slug.
+	 * @return string Taxonomy slug.
+	 */
+	public function resolve_category_taxonomy( string $post_type ): string {
+		if ( 'product' === $post_type && self::is_woocommerce_active() ) {
+			return 'product_cat';
+		}
+
+		return 'category';
+	}
+
+	/**
+	 * Preview WooCommerce product copy (short description, SEO description, suggested tags)
+	 * without mutating the product post, meta, or terms.
+	 *
+	 * @param int $product_id WooCommerce product post ID.
+	 * @return array{product_id:int,short_description:string,seo_description:string,suggested_tags:list<string>}|WP_Error
+	 */
+	public function preview_product_copy( int $product_id ) {
+		if ( ! self::is_woocommerce_active() ) {
+			return new WP_Error( 'wpmind_product_copy_wc_inactive', __( 'WooCommerce 未启用，无法预览商品文案', 'wpmind' ) );
+		}
+
+		$post = get_post( $product_id );
+		if ( ! $post instanceof WP_Post || 'product' !== $post->post_type ) {
+			return new WP_Error( 'wpmind_product_copy_bad_product', __( '商品不存在或类型不是 product', 'wpmind' ) );
+		}
+		if ( ! in_array( $post->post_status, [ 'publish', 'draft', 'pending', 'private' ], true ) ) {
+			return new WP_Error( 'wpmind_product_copy_bad_status', __( '商品状态不可用于文案预览', 'wpmind' ) );
+		}
+
+		$mocked = apply_filters( 'wpmind_product_copy_proposed_override', null, $product_id );
+		if ( is_array( $mocked ) ) {
+			return $this->normalize_product_copy_payload( $product_id, $mocked );
+		}
+		if ( is_wp_error( $mocked ) ) {
+			return $mocked;
+		}
+
+		$meta_mocked = apply_filters( 'wpmind_meta_proposed_override', null, $product_id );
+		if ( is_array( $meta_mocked ) ) {
+			return $this->normalize_product_copy_payload( $product_id, $meta_mocked );
+		}
+		if ( is_wp_error( $meta_mocked ) ) {
+			return $meta_mocked;
+		}
+
+		$content = $this->extract_content( $post );
+		$result  = $this->generate_all_meta( $post, $content );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$data = is_array( $result['data'] ?? null ) ? $result['data'] : [];
+		return $this->normalize_product_copy_payload( $product_id, $data );
+	}
+
+	/**
+	 * Normalize product copy preview payload without mutating any state.
+	 *
+	 * @param int                 $product_id Product post ID.
+	 * @param array<string,mixed> $data       Raw preview data.
+	 * @return array{product_id:int,short_description:string,seo_description:string,suggested_tags:list<string>}
+	 */
+	private function normalize_product_copy_payload( int $product_id, array $data ): array {
+		$raw_tags       = $data['suggested_tags'] ?? $data['tags'] ?? [];
+		$suggested_tags = [];
+		if ( is_array( $raw_tags ) ) {
+			foreach ( $raw_tags as $tag ) {
+				$clean = sanitize_text_field( (string) $tag );
+				if ( '' !== $clean ) {
+					$suggested_tags[] = $clean;
+				}
+			}
+		}
+
+		$short_desc = $data['short_description'] ?? $data['excerpt'] ?? '';
+
+		return [
+			'product_id'        => $product_id,
+			'short_description' => sanitize_text_field( (string) $short_desc ),
+			'seo_description'   => sanitize_text_field( (string) ( $data['seo_description'] ?? '' ) ),
+			'suggested_tags'    => $suggested_tags,
+		];
+	}
+
+	/**
 	 * Preview metadata for a post without writing anything.
 	 *
 	 * Aligns with process_single preflight; never calls save_meta, lock, stats, or actions.
@@ -247,27 +365,57 @@ final class MetaGenerator {
 	 * @return array|WP_Error Structured result or error.
 	 */
 	private function generate_all_meta( WP_Post $post, string $content ): array|WP_Error {
-		$categories = get_categories(
-			[
-				'hide_empty' => false,
-				'fields'     => 'names',
-			]
-		);
-		$cat_list   = implode( '、', array_slice( $categories, 0, 30 ) );
+		$is_product   = 'product' === $post->post_type && self::is_woocommerce_active();
+		$cat_taxonomy = $this->resolve_category_taxonomy( $post->post_type );
+
+		if ( 'category' === $cat_taxonomy ) {
+			$categories = get_categories(
+				[
+					'hide_empty' => false,
+					'fields'     => 'names',
+				]
+			);
+		} else {
+			$terms      = get_terms(
+				[
+					'taxonomy'   => $cat_taxonomy,
+					'hide_empty' => false,
+					'fields'     => 'names',
+					'number'     => 30,
+				]
+			);
+			$categories = is_array( $terms ) ? $terms : [];
+		}
+		$cat_list = implode( '、', array_slice( $categories, 0, 30 ) );
 
 		$locale = get_locale();
 		$lang   = str_starts_with( $locale, 'zh' ) ? '中文' : 'English';
 
-		$prompt  = "分析以下文章，用{$lang}生成元数据。\n\n";
-		$prompt .= "标题：{$post->post_title}\n\n";
-		$prompt .= "内容：{$content}\n\n";
-		$prompt .= "已有分类：{$cat_list}\n\n";
-		$prompt .= "要求：\n";
-		$prompt .= "- excerpt: 100-150字摘要\n";
-		$prompt .= "- seo_description: 120-160字符 SEO 描述\n";
-		$prompt .= "- tags: 3-5个关键词标签\n";
-		$prompt .= "- category: 从已有分类中选择最匹配的1个（必须是已有分类）\n";
-		$prompt .= "- faq: 3个常见问题及简短回答\n";
+		if ( $is_product ) {
+			$prompt  = "分析以下 WooCommerce 商品信息，用{$lang}生成电商元数据。\n\n";
+			$prompt .= "商品名称：{$post->post_title}\n\n";
+			$prompt .= "商品详情：{$content}\n\n";
+			if ( '' !== $cat_list ) {
+				$prompt .= "已有商品分类：{$cat_list}\n\n";
+			}
+			$prompt .= "要求：\n";
+			$prompt .= "- excerpt: 50-120字精炼商品简短描述（post_excerpt），突出核心卖点与适用场景\n";
+			$prompt .= "- seo_description: 120-160字符商品 SEO 描述\n";
+			$prompt .= "- tags: 3-5个商品关键词标签\n";
+			$prompt .= "- category: 从已有商品分类中选择最匹配的1个（必须是已有分类，若无则返回空字符串）\n";
+			$prompt .= "- faq: 3个买家常见选购问题及简短回答\n";
+		} else {
+			$prompt  = "分析以下文章，用{$lang}生成元数据。\n\n";
+			$prompt .= "标题：{$post->post_title}\n\n";
+			$prompt .= "内容：{$content}\n\n";
+			$prompt .= "已有分类：{$cat_list}\n\n";
+			$prompt .= "要求：\n";
+			$prompt .= "- excerpt: 100-150字摘要\n";
+			$prompt .= "- seo_description: 120-160字符 SEO 描述\n";
+			$prompt .= "- tags: 3-5个关键词标签\n";
+			$prompt .= "- category: 从已有分类中选择最匹配的1个（必须是已有分类）\n";
+			$prompt .= "- faq: 3个常见问题及简短回答\n";
+		}
 
 		$schema = [
 			'type'       => 'object',
@@ -316,8 +464,11 @@ final class MetaGenerator {
 	private function save_meta( int $post_id, array $result ): void {
 		$data = $result['data'];
 		$post = get_post( $post_id );
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
 
-		// 1. Excerpt (only when empty).
+		// 1. Excerpt / WooCommerce product short description (only when empty).
 		if ( get_option( 'wpmind_auto_meta_excerpt', '1' ) === '1'
 			&& empty( $post->post_excerpt )
 			&& ! empty( $data['excerpt'] )
@@ -326,35 +477,59 @@ final class MetaGenerator {
 			wp_update_post(
 				[
 					'ID'           => $post_id,
-					'post_excerpt' => sanitize_text_field( $data['excerpt'] ),
+					'post_excerpt' => sanitize_text_field( (string) $data['excerpt'] ),
 				]
 			);
 			add_action( 'post_updated', [ $this, 'on_update' ], 20, 3 );
 		}
 
-		// 2. Tags (only when no tags exist).
+		// 2. Tags (only when no tags exist; product -> product_tag, others -> post_tag).
+		$tag_taxonomy = $this->resolve_tag_taxonomy( $post->post_type );
 		if ( get_option( 'wpmind_auto_meta_tags', '1' ) === '1'
 			&& ! empty( $data['tags'] )
-			&& is_object_in_taxonomy( $post->post_type, 'post_tag' )
+			&& is_array( $data['tags'] )
+			&& is_object_in_taxonomy( $post->post_type, $tag_taxonomy )
 		) {
-			$existing = wp_get_post_tags( $post_id, [ 'fields' => 'names' ] );
-			if ( empty( $existing ) ) {
-				$tags = array_map( 'sanitize_text_field', $data['tags'] );
-				wp_set_post_tags( $post_id, $tags, true );
+			if ( 'post_tag' === $tag_taxonomy ) {
+				$existing = wp_get_post_tags( $post_id, [ 'fields' => 'names' ] );
+				if ( empty( $existing ) ) {
+					$tags = array_map( 'sanitize_text_field', $data['tags'] );
+					wp_set_post_tags( $post_id, $tags, true );
+				}
+			} else {
+				$existing = wp_get_object_terms( $post_id, $tag_taxonomy, [ 'fields' => 'names' ] );
+				if ( ! is_wp_error( $existing ) && empty( $existing ) ) {
+					$tags = array_map( 'sanitize_text_field', $data['tags'] );
+					wp_set_object_terms( $post_id, $tags, $tag_taxonomy, true );
+				}
 			}
 		}
 
-		// 3. Category (only when only default category).
+		// 3. Category (only when unassigned or only default category; product -> product_cat, others -> category).
+		$cat_taxonomy = $this->resolve_category_taxonomy( $post->post_type );
 		if ( get_option( 'wpmind_auto_meta_category', '0' ) === '1'
 			&& ! empty( $data['category'] )
-			&& is_object_in_taxonomy( $post->post_type, 'category' )
+			&& is_object_in_taxonomy( $post->post_type, $cat_taxonomy )
 		) {
-			$current_cats = wp_get_post_categories( $post_id );
-			$default_cat  = (int) get_option( 'default_category' );
-			if ( count( $current_cats ) === 1 && $current_cats[0] === $default_cat ) {
-				$cat = get_cat_ID( sanitize_text_field( $data['category'] ) );
-				if ( $cat > 0 ) {
-					wp_set_post_categories( $post_id, [ $cat ] );
+			if ( 'category' === $cat_taxonomy ) {
+				$current_cats = wp_get_post_categories( $post_id );
+				$default_cat  = (int) get_option( 'default_category' );
+				if ( count( $current_cats ) === 1 && $current_cats[0] === $default_cat ) {
+					$cat = get_cat_ID( sanitize_text_field( (string) $data['category'] ) );
+					if ( $cat > 0 ) {
+						wp_set_post_categories( $post_id, [ $cat ] );
+					}
+				}
+			} else {
+				$current_terms = wp_get_object_terms( $post_id, $cat_taxonomy, [ 'fields' => 'ids' ] );
+				$default_term  = (int) get_option( 'default_product_cat', 0 );
+				$is_unassigned = is_array( $current_terms )
+					&& ( empty( $current_terms ) || ( 1 === count( $current_terms ) && (int) $current_terms[0] === $default_term ) );
+				if ( $is_unassigned ) {
+					$matched = get_term_by( 'name', sanitize_text_field( (string) $data['category'] ), $cat_taxonomy );
+					if ( $matched instanceof \WP_Term ) {
+						wp_set_object_terms( $post_id, [ (int) $matched->term_id ], $cat_taxonomy );
+					}
 				}
 			}
 		}

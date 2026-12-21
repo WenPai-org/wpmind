@@ -19,14 +19,15 @@ use WordPress\AiClient\Providers\ProviderRegistry;
 class ProviderRegistrar {
 
 	private const PROVIDER_MAP = [
-		'deepseek'    => 'WPMind\\Providers\\DeepSeek\\DeepSeekProvider',
-		'qwen'        => 'WPMind\\Providers\\Qwen\\QwenProvider',
-		'zhipu'       => 'WPMind\\Providers\\Zhipu\\ZhipuProvider',
-		'moonshot'    => 'WPMind\\Providers\\Moonshot\\MoonshotProvider',
-		'doubao'      => 'WPMind\\Providers\\Doubao\\DoubaoProvider',
-		'siliconflow' => 'WPMind\\Providers\\SiliconFlow\\SiliconFlowProvider',
-		'baidu'       => 'WPMind\\Providers\\Baidu\\BaiduProvider',
-		'minimax'     => 'WPMind\\Providers\\MiniMax\\MiniMaxProvider',
+		'wenpai_cloud' => 'WPMind\\Providers\\WenpaiCloudProvider',
+		'deepseek'     => 'WPMind\\Providers\\DeepSeek\\DeepSeekProvider',
+		'qwen'         => 'WPMind\\Providers\\Qwen\\QwenProvider',
+		'zhipu'        => 'WPMind\\Providers\\Zhipu\\ZhipuProvider',
+		'moonshot'     => 'WPMind\\Providers\\Moonshot\\MoonshotProvider',
+		'doubao'       => 'WPMind\\Providers\\Doubao\\DoubaoProvider',
+		'siliconflow'  => 'WPMind\\Providers\\SiliconFlow\\SiliconFlowProvider',
+		'baidu'        => 'WPMind\\Providers\\Baidu\\BaiduProvider',
+		'minimax'      => 'WPMind\\Providers\\MiniMax\\MiniMaxProvider',
 	];
 
 	public static function registerProviders( ProviderRegistry $registry, array $endpoints ): void {
@@ -39,28 +40,18 @@ class ProviderRegistrar {
 		$map = apply_filters( 'wpmind_provider_map', self::PROVIDER_MAP );
 
 		foreach ( $map as $key => $provider_class ) {
-			// 官方算力走独立 OpenAI 兼容网关，不注册 WP 7 SDK provider。
-			if ( \WPMind\Provider\WenpaiCloud::PROVIDER_ID === $key ) {
-				continue;
-			}
-
-			// custom_base_url is only honored by the native HTTP path; SDK provider
-			// classes use vendor default endpoints. Skip SDK registration when a
-			// custom base URL is configured to avoid wrong-endpoint requests.
-			$resolved_ep = class_exists( '\WPMind\Provider\EndpointRepository' )
-				? ( new \WPMind\Provider\EndpointRepository() )->get( (string) $key )
-				: null;
-			if ( ! empty( $endpoints[ $key ]['custom_base_url'] ) || ( null !== $resolved_ep && '' !== $resolved_ep->custom_base_url ) ) {
-				continue;
-			}
-
 			if ( ! class_exists( $provider_class ) ) {
 				continue;
 			}
 
-			// Register built-in providers without custom_base_url by default
-			// (no enabled+key prerequisite) so WP 7.x Connectors can discover
-			// and list them for credential setup.
+			// All WPMind OpenAI-compatible providers resolve their actual baseUrl()
+			// via EndpointRepository::resolve(), so custom_base_url endpoints stay
+			// registered in AiClient::defaultRegistry() and WP 7.2 Connectors UI
+			// can validate credentials without wiping keys.
+			$resolved_ep = class_exists( '\WPMind\Provider\EndpointRepository' )
+				? ( new \WPMind\Provider\EndpointRepository() )->get( (string) $key )
+				: null;
+
 			$registry->registerProvider( $provider_class );
 
 			// Credential resolution (4-tier): wp-config > Multisite network locked > site/subsite > WP 7.x Connectors.
@@ -99,7 +90,7 @@ class ProviderRegistrar {
 	}
 
 	/**
-	 * 获取 WP 7.0 Connectors 注册所需的元数据
+	 * 获取 WP 7.0+ Connectors 注册所需的元数据
 	 *
 	 * @since 3.8.0
 	 * @return array<string, array{name: string, description: string, credentials_url: string}>
@@ -108,44 +99,49 @@ class ProviderRegistrar {
 		return apply_filters(
 			'wpmind_connector_meta',
 			[
-				'deepseek'    => [
+				'wenpai_cloud' => [
+					'name'            => __( '文派心思 (Wenpai Cloud)', 'wpmind' ),
+					'description'     => __( 'WPMind 托管算力网关（mind-api.wenpai.net），免维护多家第三方密钥。', 'wpmind' ),
+					'credentials_url' => \WPMind\Provider\WenpaiCloud::CONNECT_URL,
+				],
+				'deepseek'     => [
 					'name'            => 'DeepSeek',
-					'description'     => __( 'Text generation with DeepSeek models.', 'wpmind' ),
+					'description'     => __( '使用 DeepSeek 系列模型进行文本与推理生成。', 'wpmind' ),
 					'credentials_url' => 'https://platform.deepseek.com/api_keys',
 				],
-				'qwen'        => [
-					'name'            => 'Qwen (千问)',
-					'description'     => __( 'Text generation with Alibaba Qwen models.', 'wpmind' ),
+				'qwen'         => [
+					'name'            => __( '千问 (Qwen)', 'wpmind' ),
+					'description'     => __( '使用阿里云通义千问系列模型进行文本生成。', 'wpmind' ),
 					'credentials_url' => 'https://dashscope.console.aliyun.com/apiKey',
 				],
-				'zhipu'       => [
-					'name'            => 'Zhipu AI (智谱)',
-					'description'     => __( 'Text generation with Zhipu GLM models.', 'wpmind' ),
+				'zhipu'        => [
+					'name'            => __( '智谱 AI (GLM)', 'wpmind' ),
+					'description'     => __( '使用智谱 GLM 系列模型进行文本生成。', 'wpmind' ),
 					'credentials_url' => 'https://open.bigmodel.cn/usercenter/apikeys',
 				],
-				'moonshot'    => [
-					'name'            => 'Moonshot (月之暗面)',
-					'description'     => __( 'Text generation with Moonshot Kimi models.', 'wpmind' ),
+				'moonshot'     => [
+					'name'            => __( 'Moonshot (月之暗面)', 'wpmind' ),
+					'description'     => __( '使用 Moonshot Kimi 系列模型进行文本生成。', 'wpmind' ),
 					'credentials_url' => 'https://platform.moonshot.cn/console/api-keys',
 				],
-				'doubao'      => [
-					'name'            => 'Doubao (豆包)',
-					'description'     => __( 'Text generation with ByteDance Doubao models.', 'wpmind' ),
+				'doubao'       => [
+					'name'            => __( '豆包 (Doubao)', 'wpmind' ),
+					'description'     => __( '使用火山引擎豆包系列模型进行文本生成。', 'wpmind' ),
 					'credentials_url' => 'https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey',
 				],
-				'siliconflow' => [
-					'name'            => 'SiliconFlow (硅基流动)',
-					'description'     => __( 'Text generation via SiliconFlow model hub.', 'wpmind' ),
+				'siliconflow'  => [
+					'name'            => __( '硅基流动 (SiliconFlow)', 'wpmind' ),
+					'description'     => __( '通过硅基流动模型平台调用开源与商业大模型。', 'wpmind' ),
 					'credentials_url' => 'https://cloud.siliconflow.cn/account/ak',
 				],
-				'baidu'       => [
-					'name'            => 'Baidu ERNIE (文心一言)',
-					'description'     => __( 'Text generation with Baidu ERNIE models.', 'wpmind' ),
+				'baidu'        => [
+					'name'            => __( '百度文心 (ERNIE)', 'wpmind' ),
+					'description'     => __( '使用百度千帆文心系列模型进行文本生成。', 'wpmind' ),
 					'credentials_url' => 'https://console.bce.baidu.com/qianfan/ais/console/applicationConsole/application',
 				],
-				'minimax'     => [
+				'minimax'      => [
 					'name'            => 'MiniMax',
-					'description'     => __( 'Text generation with MiniMax models.', 'wpmind' ),
+					'description'     => __( '使用 MiniMax 系列模型进行文本生成。', 'wpmind' ),
 					'credentials_url' => 'https://platform.minimaxi.com/user-center/basic-information/interface-key',
 				],
 			]
