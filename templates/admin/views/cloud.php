@@ -13,26 +13,37 @@ use WPMind\Admin\SuiteIntegration;
 use WPMind\Provider\WenpaiCloud;
 
 ( static function (): void {
-	$mode            = class_exists( 'Wenpai_Admin_UI', false ) ? Wenpai_Admin_UI::mode() : 'simple';
-	$display         = SuiteIntegration::display();
-	$cloud           = SuiteIntegration::cloud_status();
-	$cloud_on        = ! empty( $cloud['enabled'] );
-	$cloud_mode      = (string) ( $cloud['mode'] ?? get_option( 'wpmind_cloud_mode', 'primary' ) );
-	$cloud_bound     = ! empty( $cloud['bound'] );
-	$binding_source  = (string) ( $cloud['binding_source'] ?? ( $cloud_bound ? 'suite' : 'none' ) );
-	$cloud_ready     = $cloud_on && $cloud_bound;
-	$cloud_managed   = ! empty( $cloud['managed_by_suite'] );
-	$starter_credits = (int) ( $cloud['starter_credits'] ?? 500 );
-	$unit_label      = (string) ( $cloud['unit_label'] ?? __( '心思点数', 'wpmind' ) );
-	$base_url        = (string) ( $cloud['base_url'] ?? 'https://mind-api.wenpai.net/v1' );
-	$saved_base      = (string) get_option( 'wpmind_cloud_base_url', '' );
-	$bind_url        = (string) ( $cloud['bind_url'] ?? '' );
-	$site_uuid       = (string) ( $cloud['site_uuid'] ?? '' );
-	$token_fp        = (string) ( $cloud['token_fingerprint'] ?? '' );
-	$topup_url       = WenpaiCloud::topup_url( $site_uuid );
-	if ( ! empty( $display['whitelabel'] ) && 0 === strpos( $topup_url, 'https://wenpai.net/' ) ) {
+	$mode               = class_exists( 'Wenpai_Admin_UI', false ) ? Wenpai_Admin_UI::mode() : 'simple';
+	$display            = SuiteIntegration::display();
+	$whitelabel_hidden  = SuiteIntegration::is_whitelabel_hidden();
+	$cloud              = SuiteIntegration::cloud_status();
+	$is_pure_byok       = SuiteIntegration::is_pure_byok_mode( $cloud );
+	$hide_wallet_ui     = $whitelabel_hidden || $is_pure_byok;
+	$cloud_on           = ! empty( $cloud['enabled'] );
+	$cloud_mode         = (string) ( $cloud['mode'] ?? get_option( 'wpmind_cloud_mode', 'primary' ) );
+	$cloud_bound        = ! empty( $cloud['bound'] );
+	$binding_source     = (string) ( $cloud['binding_source'] ?? ( $cloud_bound ? 'suite' : 'none' ) );
+	$cloud_ready        = $cloud_on && $cloud_bound;
+	$cloud_managed      = ! empty( $cloud['managed_by_suite'] );
+	$wpcy_bound         = ! empty( $cloud['wpcy_bound'] );
+	$wpcy_provisioned   = ! empty( $cloud['wpcy_provisioned'] );
+	$wpcy_account_label = (string) ( $cloud['wpcy_account_label'] ?? '' );
+	$wallet_breakdown   = is_array( $cloud['wallet_breakdown'] ?? null ) ? $cloud['wallet_breakdown'] : null;
+	$breakdown_text     = (string) ( $cloud['wallet_breakdown_text'] ?? '' );
+	$redeem_supported   = ! array_key_exists( 'redeem_supported', $cloud ) || ! empty( $cloud['redeem_supported'] );
+	$starter_credits    = (int) ( $cloud['starter_credits'] ?? 500 );
+	$unit_label         = (string) ( $cloud['unit_label'] ?? __( '心思点数', 'wpmind' ) );
+	$base_url           = (string) ( $cloud['base_url'] ?? 'https://mind-api.wenpai.net/v1' );
+	$saved_base         = (string) get_option( 'wpmind_cloud_base_url', '' );
+	$bind_url           = $whitelabel_hidden ? '' : (string) ( $cloud['bind_url'] ?? '' );
+	$site_uuid          = (string) ( $cloud['site_uuid'] ?? '' );
+	$token_fp           = (string) ( $cloud['token_fingerprint'] ?? '' );
+	$topup_url          = $hide_wallet_ui ? '' : WenpaiCloud::topup_url( $site_uuid );
+	if ( $whitelabel_hidden && 0 === strpos( $topup_url, 'https://wenpai.net/' ) ) {
 		$topup_url = '';
 	}
+	$can_one_click_provision = ! $hide_wallet_ui && $wpcy_bound && ! $wpcy_provisioned && ! $cloud_bound;
+	$can_redeem_card         = ! $hide_wallet_ui && $redeem_supported && ( $cloud_bound || $wpcy_bound );
 	$is_const       = defined( 'WPMIND_CLOUD_BASE_URL' ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_BASE_URL' ) );
 	$is_token_const = defined( 'WPMIND_CLOUD_TOKEN' ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_TOKEN' ) );
 
@@ -88,7 +99,7 @@ use WPMind\Provider\WenpaiCloud;
 		]
 	);
 
-	$page_lede = ( ! $cloud_bound && $starter_credits > 0 )
+	$page_lede = ( ! $hide_wallet_ui && ! $cloud_bound && $starter_credits > 0 )
 		? sprintf(
 			/* translators: 1: starter credits count, 2: billing unit label */
 			__( '绑定站点即领 %1$s 体验%2$s，支持与自备 Key 混用。', 'wpmind' ),
@@ -127,21 +138,40 @@ use WPMind\Provider\WenpaiCloud;
 	);
 
 	// 顶部核心四格指标.
-	$balance_val = null !== $cloud['credits_balance']
+	$has_breakdown = is_array( $wallet_breakdown ) && '' !== $breakdown_text;
+	$balance_val   = null !== $cloud['credits_balance']
 		? number_format_i18n( (int) $cloud['credits_balance'] )
 		: '—';
-	if ( null !== $cloud['credits_balance'] ) {
-		$balance_sub = $unit_label;
-	} elseif ( $cloud_bound ) {
-		$balance_sub = __( '调用后同步', 'wpmind' );
-	} elseif ( $starter_credits > 0 ) {
-		$balance_sub = sprintf(
-			/* translators: %s: starter credits count */
-			__( '绑定领 %s 点', 'wpmind' ),
-			number_format_i18n( $starter_credits )
-		);
+	if ( $has_breakdown ) {
+		$balance_label = __( '可用总积分', 'wpmind' );
+		$balance_sub   = __( '积分', 'wpmind' );
 	} else {
-		$balance_sub = $unit_label;
+		$balance_label = sprintf(
+			/* translators: %s: billing unit label */
+			__( '剩余%s', 'wpmind' ),
+			$unit_label
+		);
+		if ( null !== $cloud['credits_balance'] ) {
+			$balance_sub = $unit_label;
+		} elseif ( $cloud_bound ) {
+			$balance_sub = __( '调用后同步', 'wpmind' );
+		} elseif ( $can_one_click_provision ) {
+			$balance_sub = __( '待一键开通', 'wpmind' );
+		} else {
+			$balance_sub = $unit_label;
+		}
+	}
+
+	$breakdown_line = '';
+	if ( ( $cloud_bound || $wpcy_bound ) && $has_breakdown && null !== $cloud['credits_balance'] ) {
+		$breakdown_line = sprintf(
+			/* translators: 1: formatted total available credits, 2: bucket breakdown summary */
+			__( '可用总积分：%1$s（%2$s）', 'wpmind' ),
+			$balance_val,
+			$breakdown_text
+		);
+	} elseif ( ( $cloud_bound || $wpcy_bound ) && $has_breakdown ) {
+		$breakdown_line = $breakdown_text;
 	}
 
 	$used_month = (int) ( $cloud['credits_used_month'] ?? 0 );
@@ -156,10 +186,15 @@ use WPMind\Provider\WenpaiCloud;
 
 	if ( 'suite' === $binding_source ) {
 		$site_val = __( '已绑定', 'wpmind' );
-		$site_sub = '' !== $site_uuid ? substr( $site_uuid, 0, 8 ) . '…' : __( '文派叶子托管', 'wpmind' );
+		$site_sub = '' !== $wpcy_account_label
+			? $wpcy_account_label
+			: ( '' !== $site_uuid ? substr( $site_uuid, 0, 8 ) . '…' : __( '文派叶子托管', 'wpmind' ) );
 	} elseif ( 'standalone' === $binding_source ) {
 		$site_val = __( '已连接', 'wpmind' );
 		$site_sub = __( '独立授权', 'wpmind' );
+	} elseif ( $wpcy_bound ) {
+		$site_val = __( '待开通', 'wpmind' );
+		$site_sub = '' !== $wpcy_account_label ? $wpcy_account_label : __( '文派叶子已绑定', 'wpmind' );
 	} else {
 		$site_val = __( '未绑定', 'wpmind' );
 		$site_sub = $cloud_managed ? __( '文派叶子', 'wpmind' ) : __( '文派通行证', 'wpmind' );
@@ -169,11 +204,7 @@ use WPMind\Provider\WenpaiCloud;
 		[
 			'id'    => 'balance',
 			'icon'  => 'sparkle',
-			'label' => sprintf(
-				/* translators: %s: billing unit label */
-				__( '剩余%s', 'wpmind' ),
-				$unit_label
-			),
+			'label' => $balance_label,
 			'value' => $balance_val,
 			'unit'  => $balance_sub,
 		],
@@ -242,22 +273,57 @@ use WPMind\Provider\WenpaiCloud;
 		}
 	}
 
-	// ---- 1. 顶部四格状态条 ----
-	Wenpai_Admin_UI::card_open();
-	?>
-	<div class="wpmind-ov__stats">
-		<?php foreach ( $stat_cells as $cell ) : ?>
-			<div class="wpmind-ov__stat">
-				<span class="wpmind-ov__stat-ico"><?php echo AdminIcons::svg( $cell['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
-				<div class="wpmind-ov__stat-text">
-					<div class="wpmind-ov__stat-k"><?php echo esc_html( $cell['label'] ); ?></div>
-					<div class="wpmind-ov__stat-v"><span id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] ); ?>"><?php echo esc_html( $cell['value'] ); ?></span><small id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] . '-unit' ); ?>"><?php echo esc_html( $cell['unit'] ); ?></small></div>
+	// ---- 1. 顶部四格状态条（纯 BYOK 或白标未托管时隐藏积分余额条） ----
+	if ( ! $hide_wallet_ui ) :
+		Wenpai_Admin_UI::card_open();
+		?>
+		<div class="wpmind-ov__stats">
+			<?php foreach ( $stat_cells as $cell ) : ?>
+				<div class="wpmind-ov__stat">
+					<span class="wpmind-ov__stat-ico"><?php echo AdminIcons::svg( $cell['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+					<div class="wpmind-ov__stat-text">
+						<div class="wpmind-ov__stat-k"><?php echo esc_html( $cell['label'] ); ?></div>
+						<div class="wpmind-ov__stat-v"><span id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] ); ?>"><?php echo esc_html( $cell['value'] ); ?></span><small id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] . '-unit' ); ?>"><?php echo esc_html( $cell['unit'] ); ?></small></div>
+					</div>
 				</div>
-			</div>
-		<?php endforeach; ?>
-	</div>
-	<?php
-	Wenpai_Admin_UI::card_close();
+			<?php endforeach; ?>
+		</div>
+		<p class="wenpai-field__desc" id="wpmind-cloud-wallet-breakdown"<?php echo '' === $breakdown_line ? ' hidden' : ''; ?>><?php echo esc_html( $breakdown_line ); ?></p>
+		<?php
+		Wenpai_Admin_UI::card_close();
+	endif;
+
+	// ---- 1b. WPCY 通行证已绑定但心思未开通：单行一键授权开通 ----
+	if ( $can_one_click_provision ) :
+		$provision_desc = '' !== $wpcy_account_label
+			? sprintf(
+				/* translators: %s: bound WenPai account label */
+				__( '当前站点已通过文派叶子绑定账号 %s，授权后自动下发心思 AI 专属令牌，无需手动复制密钥。', 'wpmind' ),
+				$wpcy_account_label
+			)
+			: __( '当前站点已通过文派叶子绑定文派账号，授权后自动下发心思 AI 专属令牌，无需手动复制密钥。', 'wpmind' );
+		Wenpai_Admin_UI::card_open( [ 'tight' => true ] );
+		Wenpai_Admin_UI::row(
+			[
+				'icon_html'    => AdminIcons::svg( 'sparkle' ),
+				'state'        => 'accent',
+				'title'        => __( '文派通行证已就绪', 'wpmind' ),
+				'desc'         => $provision_desc,
+				'control_html' => Wenpai_Admin_UI::button_html(
+					[
+						'label'   => __( '使用文派账号一键开通', 'wpmind' ),
+						'type'    => 'button',
+						'variant' => 'primary',
+						'class'   => 'wpmind-cloud-provision',
+						'attrs'   => [
+							'data-wpmind-action' => 'provision-from-wpcy',
+						],
+					]
+				),
+			]
+		);
+		Wenpai_Admin_UI::card_close();
+	endif;
 
 	// ---- 2. 主设置卡：开关 + 混用策略 ----
 	?>
@@ -371,7 +437,7 @@ use WPMind\Provider\WenpaiCloud;
 				]
 			);
 		}
-		if ( ! $cloud_bound && '' !== $bind_url ) {
+		if ( ! $cloud_bound && ! $can_one_click_provision && '' !== $bind_url ) {
 			$cloud_actions .= Wenpai_Admin_UI::button_html(
 				[
 					'label'   => $cloud_managed
@@ -433,8 +499,36 @@ use WPMind\Provider\WenpaiCloud;
 	</form>
 
 	<?php
-	// ---- 3. 折叠参考卡 1：任务量与点数参考（渐进式披露，默认收起） ----
-	$tiers = [
+	// ---- 2b. 静默折叠核销卡密入口（白标或纯 BYOK 时隐藏） ----
+	if ( $can_redeem_card ) {
+		$redeem_control = '<input type="text" id="wpmind-redeem-card-code" name="wpmind_redeem_card_code" value="" placeholder="WP-CASH-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" aria-label="' . esc_attr__( '充值卡卡密', 'wpmind' ) . '">'
+			. Wenpai_Admin_UI::button_html(
+				[
+					'label'   => __( '核销充值卡', 'wpmind' ),
+					'type'    => 'button',
+					'variant' => 'secondary',
+					'class'   => 'wpmind-redeem-card-btn',
+					'attrs'   => [
+						'data-wpmind-action' => 'redeem-card',
+					],
+				]
+			);
+
+		Wenpai_Admin_UI::disclosure(
+			[
+				'icon_html'    => AdminIcons::svg( 'sparkle' ),
+				'title'        => __( '核销充值卡', 'wpmind' ),
+				'meta'         => 'WP-CASH / WP-GIFT / WP-PROMO',
+				'body_html'    => '<p class="meta" id="wpmind-redeem-card-status" role="status" aria-live="polite">' . esc_html__( '支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），核销后立即计入共享积分余额。', 'wpmind' ) . '</p>',
+				'control_html' => $redeem_control,
+				'note'         => __( '大小写不敏感，核销过程不写入明文日志。', 'wpmind' ),
+			]
+		);
+	}
+
+	// ---- 3. 折叠参考卡 1：任务量与点数参考（渐进式披露，默认收起；白标或纯 BYOK 隐藏） ----
+	if ( ! $hide_wallet_ui ) :
+		$tiers = [
 		[
 			'icon'  => 'zap',
 			'state' => 'ok',
@@ -485,17 +579,19 @@ use WPMind\Provider\WenpaiCloud;
 		);
 	}
 
-	Wenpai_Admin_UI::disclosure(
-		[
-			'icon'      => 'sparkle',
-			'title'     => __( '任务量与点数参考', 'wpmind' ),
-			'meta'      => __( '4 档模型 · 约 0.5–20 点 / 次', 'wpmind' ),
-			'body_html' => '<div>' . $tiers_rows_html . '</div>',
-			'note'      => __( '按实际请求长度计费，预付封顶不超扣；支持按月对公开具增值税发票。', 'wpmind' ),
-		]
-	);
+		Wenpai_Admin_UI::disclosure(
+			[
+				'icon'      => 'sparkle',
+				'title'     => __( '任务量与点数参考', 'wpmind' ),
+				'meta'      => __( '4 档模型 · 约 0.5–20 点 / 次', 'wpmind' ),
+				'body_html' => '<div>' . $tiers_rows_html . '</div>',
+				'note'      => __( '按实际请求长度计费，预付封顶不超扣；支持按月对公开具增值税发票。', 'wpmind' ),
+			]
+		);
+	endif;
 
-	// ---- 4. 折叠参考卡 2：生态共用与多站托管（默认收起） ----
+	// ---- 4. 折叠参考卡 2：生态共用与多站托管（默认收起；白标模式隐藏） ----
+	if ( ! $whitelabel_hidden ) :
 	$eco_rows_html = Wenpai_Admin_UI::row_html(
 		[
 			'icon_html'    => AdminIcons::svg( 'modules' ),
@@ -536,18 +632,19 @@ use WPMind\Provider\WenpaiCloud;
 		]
 	);
 
-	Wenpai_Admin_UI::disclosure(
-		[
-			'icon_html' => AdminIcons::svg( 'layers' ),
-			'title'     => __( '生态共用与多站托管', 'wpmind' ),
-			'meta'      => sprintf(
-				/* translators: %d: integrated ecosystem plugin count */
-				__( '已联动 %d 个插件 · 支持建站团队多站额度', 'wpmind' ),
-				$eco_count
-			),
-			'body_html' => '<div>' . $eco_rows_html . '</div>',
-		]
-	);
+		Wenpai_Admin_UI::disclosure(
+			[
+				'icon_html' => AdminIcons::svg( 'layers' ),
+				'title'     => __( '生态共用与多站托管', 'wpmind' ),
+				'meta'      => sprintf(
+					/* translators: %d: integrated ecosystem plugin count */
+					__( '已联动 %d 个插件 · 支持建站团队多站额度', 'wpmind' ),
+					$eco_count
+				),
+				'body_html' => '<div>' . $eco_rows_html . '</div>',
+			]
+		);
+	endif;
 	?>
 </div>
 	<?php

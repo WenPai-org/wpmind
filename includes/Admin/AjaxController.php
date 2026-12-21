@@ -80,6 +80,8 @@ final class AjaxController {
 		add_action( 'wp_ajax_wpmind_import_provider_config', [ $this, 'ajax_import_provider_config' ] );
 		add_action( 'wp_ajax_wpmind_fetch_models', [ $this, 'ajax_fetch_models' ] );
 		add_action( 'wp_ajax_wpmind_cloud_refresh', [ $this, 'ajax_cloud_refresh' ] );
+		add_action( 'wp_ajax_wpmind_provision_from_wpcy', [ $this, 'ajax_provision_from_wpcy' ] );
+		add_action( 'wp_ajax_wpmind_redeem_card', [ $this, 'ajax_redeem_card' ] );
 		// GEO settings are handled by GeoModule.
 	}
 
@@ -127,6 +129,60 @@ final class AjaxController {
 				]
 			)
 		);
+	}
+
+	/**
+	 * AJAX：通过 WPCY 通行证一键授权开通心思 AI 官方服务令牌（`wenpai_request_service_token`）。
+	 *
+	 * @since 0.15.0
+	 */
+	public function ajax_provision_from_wpcy(): void {
+		check_ajax_referer( 'wpmind_ajax', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( [ 'message' => __( '权限不足', 'wpmind' ) ] );
+		}
+
+		$res = SuiteIntegration::provision_from_wpcy( [ 'read', 'charge', 'redeem' ] );
+		if ( is_wp_error( $res ) ) {
+			wp_send_json_error(
+				[
+					'code'    => $res->get_error_code(),
+					'message' => $res->get_error_message(),
+				]
+			);
+		}
+
+		wp_send_json_success( $res );
+	}
+
+	/**
+	 * AJAX：核销文派充值卡（WP-CASH / WP-GIFT / WP-PROMO）。
+	 *
+	 * 输入经 Crockford Base32 规范化校验，绝不记录明文卡密日志。
+	 *
+	 * @since 0.15.0
+	 */
+	public function ajax_redeem_card(): void {
+		check_ajax_referer( 'wpmind_ajax', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( [ 'message' => __( '权限不足', 'wpmind' ) ] );
+		}
+
+		$raw_code = isset( $_POST['code'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['code'] ) ) : '';
+		$res      = \WPMind\Provider\WenpaiCloud::redeem_card( $raw_code );
+
+		if ( is_wp_error( $res ) ) {
+			wp_send_json_error(
+				[
+					'code'    => $res->get_error_code(),
+					'message' => $res->get_error_message(),
+				]
+			);
+		}
+
+		wp_send_json_success( $res );
 	}
 
 	/**

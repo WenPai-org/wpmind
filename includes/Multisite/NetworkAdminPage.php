@@ -195,7 +195,7 @@ final class NetworkAdminPage {
 		}
 		echo '<input type="hidden" name="_policy_checkboxes_present" value="1" />';
 
-		echo '<h2>' . esc_html__( '1. 网络策略与全网月度配额硬门禁', 'wpmind' ) . '</h2>';
+		echo '<h2>' . esc_html__( '1. 网络策略与全网月度额度限制', 'wpmind' ) . '</h2>';
 		echo '<table class="form-table" role="presentation"><tbody>';
 		self::render_checkbox_row( 'policy[allow_subsite_keys]', __( '允许子站自备密钥（未锁定服务商）', 'wpmind' ), ! empty( $policy['allow_subsite_keys'] ) );
 		self::render_checkbox_row( 'policy[send_subsite_header]', __( '向文派云附带 X-Mind-Subsite-ID 子站归因请求头', 'wpmind' ), ! empty( $policy['send_subsite_header'] ) );
