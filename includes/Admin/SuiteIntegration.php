@@ -288,7 +288,7 @@ final class SuiteIntegration {
 				return $resolved;
 			}
 		}
-		$fallback = 'admin' . '.php?page=wpbee';
+		$fallback = add_query_arg( 'page', 'wpbee', 'admin.php' );
 		return function_exists( 'admin_url' ) ? (string) admin_url( $fallback ) : $fallback;
 	}
 
@@ -761,7 +761,8 @@ final class SuiteIntegration {
 	 * Requires explicit administrator trigger (`manage_options`). Never stores raw WPCY tokens
 	 * in WPMind's standalone option and never returns raw tokens to the browser.
 	 *
-	 * @param list<string> $scopes Requested scopes (default `['read', 'charge', 'redeem']`).
+	 * @param array $scopes Requested scopes (default `['read', 'charge', 'redeem']`).
+	 * @phpstan-param list<string> $scopes
 	 * @return array{
 	 *     provisioned: bool,
 	 *     service_slug: string,
@@ -805,10 +806,11 @@ final class SuiteIntegration {
 			$clean_scopes = [ 'read', 'charge', 'redeem' ];
 		}
 
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai Passport hook.
-		$issued = function_exists( 'apply_filters' )
-			? apply_filters( 'wenpai_request_service_token', null, 'wpmind', $clean_scopes )
-			: null;
+		$issued = null;
+		if ( function_exists( 'apply_filters' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai Passport hook.
+			$issued = apply_filters( 'wenpai_request_service_token', null, 'wpmind', $clean_scopes );
+		}
 
 		if ( is_wp_error( $issued ) ) {
 			return $issued;

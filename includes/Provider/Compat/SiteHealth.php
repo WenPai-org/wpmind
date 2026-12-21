@@ -157,15 +157,15 @@ final class SiteHealth {
 		$info['wpmind-ai-client'] = array(
 			'label'  => __( 'WPMind AI Client', 'wpmind' ),
 			'fields' => array(
-				'sdk_source'     => array(
+				'sdk_source'       => array(
 					'label' => __( 'SDK source', 'wpmind' ),
 					'value' => (string) $env['sdk_source'],
 				),
-				'sdk_version'    => array(
+				'sdk_version'      => array(
 					'label' => __( 'SDK version', 'wpmind' ),
 					'value' => $env['sdk_version'] ? (string) $env['sdk_version'] : __( 'n/a', 'wpmind' ),
 				),
-				'has_connectors' => array(
+				'has_connectors'   => array(
 					'label' => __( 'Connectors API', 'wpmind' ),
 					'value' => $env['has_connectors'] ? __( 'yes', 'wpmind' ) : __( 'no', 'wpmind' ),
 				),

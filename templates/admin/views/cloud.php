@@ -44,8 +44,8 @@ use WPMind\Provider\WenpaiCloud;
 	}
 	$can_one_click_provision = ! $hide_wallet_ui && $wpcy_bound && ! $wpcy_provisioned && ! $cloud_bound;
 	$can_redeem_card         = ! $hide_wallet_ui && $redeem_supported && ( $cloud_bound || $wpcy_bound );
-	$is_const       = defined( 'WPMIND_CLOUD_BASE_URL' ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_BASE_URL' ) );
-	$is_token_const = defined( 'WPMIND_CLOUD_TOKEN' ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_TOKEN' ) );
+	$is_const                = defined( 'WPMIND_CLOUD_BASE_URL' ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_BASE_URL' ) );
+	$is_token_const          = defined( 'WPMIND_CLOUD_TOKEN' ) && '' !== trim( (string) constant( 'WPMIND_CLOUD_TOKEN' ) );
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only status notice banner.
 	$cloud_notice = isset( $_GET['cloud_notice'] ) ? sanitize_key( wp_unslash( $_GET['cloud_notice'] ) ) : '';
@@ -529,55 +529,55 @@ use WPMind\Provider\WenpaiCloud;
 	// ---- 3. 折叠参考卡 1：任务量与点数参考（渐进式披露，默认收起；白标或纯 BYOK 隐藏） ----
 	if ( ! $hide_wallet_ui ) :
 		$tiers = [
-		[
-			'icon'  => 'zap',
-			'state' => 'ok',
-			'title' => __( '轻量快速档', 'wpmind' ),
-			'desc'  => __( 'qwen-flash / deepseek-chat · 1,000 点约 2,000 条别名或 500 篇摘要', 'wpmind' ),
-			'pill'  => __( '0.5–2 点 / 次', 'wpmind' ),
-			'tone'  => 'ok',
-		],
-		[
-			'icon'  => 'sparkle',
-			'state' => 'accent',
-			'title' => __( '主力写作档', 'wpmind' ),
-			'desc'  => __( 'qwen-plus / gpt-4o-mini · 1,000 点约 100 篇长文润色或 80 次笔笙编辑器生成', 'wpmind' ),
-			'pill'  => __( '8–15 点 / 次', 'wpmind' ),
-			'tone'  => 'mute',
-		],
-		[
-			'icon'  => 'target',
-			'state' => '',
-			'title' => __( '深度推理档', 'wpmind' ),
-			'desc'  => __( 'claude-sonnet / gpt-4o / deepseek-r1 · 1,000 点约 150 次合规复核', 'wpmind' ),
-			'pill'  => __( '6–20 点 / 次', 'wpmind' ),
-			'tone'  => 'mute',
-		],
-		[
-			'icon'  => 'image',
-			'state' => '',
-			'title' => __( '视觉与生图', 'wpmind' ),
-			'desc'  => __( 'qwen-vl / gpt-image · 1,000 点约 150 张 Alt 识别或 40 张高清配图', 'wpmind' ),
-			'pill'  => __( '按张计费', 'wpmind' ),
-			'tone'  => 'mute',
-		],
-	];
-
-	$tiers_rows_html = '';
-	foreach ( $tiers as $tier ) {
-		$tiers_rows_html .= Wenpai_Admin_UI::row_html(
 			[
-				'icon_html' => AdminIcons::svg( $tier['icon'] ),
-				'state'     => $tier['state'],
-				'title'     => $tier['title'],
-				'desc'      => $tier['desc'],
-				'pill'      => [
-					'text'  => $tier['pill'],
-					'state' => $tier['tone'],
-				],
-			]
-		);
-	}
+				'icon'  => 'zap',
+				'state' => 'ok',
+				'title' => __( '轻量快速档', 'wpmind' ),
+				'desc'  => __( 'qwen-flash / deepseek-chat · 1,000 点约 2,000 条别名或 500 篇摘要', 'wpmind' ),
+				'pill'  => __( '0.5–2 点 / 次', 'wpmind' ),
+				'tone'  => 'ok',
+			],
+			[
+				'icon'  => 'sparkle',
+				'state' => 'accent',
+				'title' => __( '主力写作档', 'wpmind' ),
+				'desc'  => __( 'qwen-plus / gpt-4o-mini · 1,000 点约 100 篇长文润色或 80 次笔笙编辑器生成', 'wpmind' ),
+				'pill'  => __( '8–15 点 / 次', 'wpmind' ),
+				'tone'  => 'mute',
+			],
+			[
+				'icon'  => 'target',
+				'state' => '',
+				'title' => __( '深度推理档', 'wpmind' ),
+				'desc'  => __( 'claude-sonnet / gpt-4o / deepseek-r1 · 1,000 点约 150 次合规复核', 'wpmind' ),
+				'pill'  => __( '6–20 点 / 次', 'wpmind' ),
+				'tone'  => 'mute',
+			],
+			[
+				'icon'  => 'image',
+				'state' => '',
+				'title' => __( '视觉与生图', 'wpmind' ),
+				'desc'  => __( 'qwen-vl / gpt-image · 1,000 点约 150 张 Alt 识别或 40 张高清配图', 'wpmind' ),
+				'pill'  => __( '按张计费', 'wpmind' ),
+				'tone'  => 'mute',
+			],
+		];
+
+		$tiers_rows_html = '';
+		foreach ( $tiers as $tier ) {
+			$tiers_rows_html .= Wenpai_Admin_UI::row_html(
+				[
+					'icon_html' => AdminIcons::svg( $tier['icon'] ),
+					'state'     => $tier['state'],
+					'title'     => $tier['title'],
+					'desc'      => $tier['desc'],
+					'pill'      => [
+						'text'  => $tier['pill'],
+						'state' => $tier['tone'],
+					],
+				]
+			);
+		}
 
 		Wenpai_Admin_UI::disclosure(
 			[
@@ -592,45 +592,45 @@ use WPMind\Provider\WenpaiCloud;
 
 	// ---- 4. 折叠参考卡 2：生态共用与多站托管（默认收起；白标模式隐藏） ----
 	if ( ! $whitelabel_hidden ) :
-	$eco_rows_html = Wenpai_Admin_UI::row_html(
-		[
-			'icon_html'    => AdminIcons::svg( 'modules' ),
-			'state'        => $eco_count > 0 ? 'ok' : '',
-			'title'        => __( '全站文派生态插件共用点数', 'wpmind' ),
-			'desc'         => __( '文派别名、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。', 'wpmind' ),
-			'control_html' => '<div class="wenpai-row wenpai-row--tight">'
-				. Wenpai_Admin_UI::pill_html(
-					[
-						'text'  => sprintf(
-							/* translators: %d: integrated ecosystem plugin count */
-							__( '%d 个已联动', 'wpmind' ),
-							$eco_count
-						),
-						'state' => $eco_count > 0 ? 'ok' : 'mute',
-					]
-				)
-				. Wenpai_Admin_UI::button_html(
-					[
-						'label'   => __( '查看模块', 'wpmind' ),
-						'href'    => $modules_url,
-						'variant' => 'ghost',
-						'size'    => 'sm',
-					]
-				)
-				. '</div>',
-		]
-	) . Wenpai_Admin_UI::row_html(
-		[
-			'icon_html' => AdminIcons::svg( 'layers' ),
-			'state'     => $cloud_managed ? 'ok' : '',
-			'title'     => __( '建站工作室多站额度与白标托管', 'wpmind' ),
-			'desc'      => __( '在文派通行证统一采购点数池并按客户站分配月度上限，客户后台不暴露主密钥。', 'wpmind' ),
-			'pill'      => [
-				'text'  => $cloud_managed ? __( '套件已托管', 'wpmind' ) : __( '支持白标交付', 'wpmind' ),
-				'state' => $cloud_managed ? 'ok' : 'mute',
-			],
-		]
-	);
+		$eco_rows_html = Wenpai_Admin_UI::row_html(
+			[
+				'icon_html'    => AdminIcons::svg( 'modules' ),
+				'state'        => $eco_count > 0 ? 'ok' : '',
+				'title'        => __( '全站文派生态插件共用点数', 'wpmind' ),
+				'desc'         => __( '文派别名、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。', 'wpmind' ),
+				'control_html' => '<div class="wenpai-row wenpai-row--tight">'
+					. Wenpai_Admin_UI::pill_html(
+						[
+							'text'  => sprintf(
+								/* translators: %d: integrated ecosystem plugin count */
+								__( '%d 个已联动', 'wpmind' ),
+								$eco_count
+							),
+							'state' => $eco_count > 0 ? 'ok' : 'mute',
+						]
+					)
+					. Wenpai_Admin_UI::button_html(
+						[
+							'label'   => __( '查看模块', 'wpmind' ),
+							'href'    => $modules_url,
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						]
+					)
+					. '</div>',
+			]
+		) . Wenpai_Admin_UI::row_html(
+			[
+				'icon_html' => AdminIcons::svg( 'layers' ),
+				'state'     => $cloud_managed ? 'ok' : '',
+				'title'     => __( '建站工作室多站额度与白标托管', 'wpmind' ),
+				'desc'      => __( '在文派通行证统一采购点数池并按客户站分配月度上限，客户后台不暴露主密钥。', 'wpmind' ),
+				'pill'      => [
+					'text'  => $cloud_managed ? __( '套件已托管', 'wpmind' ) : __( '支持白标交付', 'wpmind' ),
+					'state' => $cloud_managed ? 'ok' : 'mute',
+				],
+			]
+		);
 
 		Wenpai_Admin_UI::disclosure(
 			[

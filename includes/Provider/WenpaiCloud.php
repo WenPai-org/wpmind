@@ -400,13 +400,14 @@ final class WenpaiCloud {
 	/**
 	 * 格式化 wallet_status v2 分桶构成摘要（遵循 FEFO 顺序：定向体验 -> 通用赠送 -> 通用实付）。
 	 *
-	 * @param array{
+	 * @param array $breakdown 已规范化的分桶数组.
+	 * @phpstan-param array{
 	 *     cash: int,
 	 *     gift: int,
 	 *     scoped_promo: int,
 	 *     next_expiring_amount?: int,
 	 *     next_expiring_at?: ?string
-	 * } $breakdown 已规范化的分桶数组.
+	 * } $breakdown
 	 * @return string
 	 */
 	public static function format_wallet_breakdown( array $breakdown ): string {
@@ -1006,7 +1007,7 @@ final class WenpaiCloud {
 	 * }
 	 */
 	public static function get_status(): array {
-		$identity = class_exists( '\\WPMind\\Admin\\SuiteIntegration' )
+		$identity     = class_exists( '\\WPMind\\Admin\\SuiteIntegration' )
 			? \WPMind\Admin\SuiteIntegration::site_identity()
 			: [
 				'available'     => false,

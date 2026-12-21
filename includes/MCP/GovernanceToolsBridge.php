@@ -199,11 +199,11 @@ final class GovernanceToolsBridge {
 
 		return [
 			'wpmind/get-providers'         => [
-				'label'               => __( 'WPMind 获取服务商与网络锁定状态', 'wpmind' ),
-				'description'         => __( '只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态（不含任何密钥明文）。', 'wpmind' ),
-				'category'            => self::CATEGORY,
-				'annotations'         => $readonly_annotations,
-				'input_schema'        => [
+				'label'                 => __( 'WPMind 获取服务商与网络锁定状态', 'wpmind' ),
+				'description'           => __( '只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态（不含任何密钥明文）。', 'wpmind' ),
+				'category'              => self::CATEGORY,
+				'annotations'           => $readonly_annotations,
+				'input_schema'          => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
 					'properties'           => [

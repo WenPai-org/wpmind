@@ -870,7 +870,7 @@ function activate(): void {
 	}
 
 	if ( false === get_option( 'wpmind_request_timeout' ) ) {
-		add_option( 'wpmind_request_timeout', 60, '', false ); // autoload = false
+		add_option( 'wpmind_request_timeout', 60, '', false ); // autoload = false.
 	}
 
 	// 版本化数据迁移（自动更新不会走到这里，所以 plugins_loaded 上也挂了一份）.

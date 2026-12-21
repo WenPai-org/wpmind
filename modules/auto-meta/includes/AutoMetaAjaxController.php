@@ -75,8 +75,8 @@ final class AutoMetaAjaxController {
 		if ( post_type_exists( 'product' ) ) {
 			$allowed_types['product'] = 'product';
 		}
-		$post_types    = [];
-		$raw_types     = $raw['post_types'] ?? [];
+		$post_types = [];
+		$raw_types  = $raw['post_types'] ?? [];
 		if ( is_array( $raw_types ) ) {
 			foreach ( $raw_types as $type ) {
 				$type = sanitize_key( $type );
