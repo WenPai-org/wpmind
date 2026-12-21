@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: 文派心思（WPMind）
+ * Plugin Name: 文派心思
  * Plugin URI: https://wpcy.com/mind
- * Description: 多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
+ * Description: 文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
  * Version: 0.12.0
  * Author: 文派开源
  * Author URI: https://wpcy.com
