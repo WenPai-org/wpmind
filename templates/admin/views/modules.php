@@ -306,7 +306,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 	Wenpai_Admin_UI::card_foot(
 		[
 			'start' => true,
-			'meta'  => __( '生态插件共用当前站点的服务商路由、预算与心思点数账本。', 'wpmind' ),
+			'meta'  => __( '生态插件共用当前站点的服务商路由、预算与统一积分账本。', 'wpmind' ),
 		]
 	);
 	Wenpai_Admin_UI::card_close();

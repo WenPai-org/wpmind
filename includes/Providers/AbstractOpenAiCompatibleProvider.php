@@ -60,14 +60,14 @@ abstract class AbstractOpenAiCompatibleProvider extends AbstractApiProvider {
 		$capabilities = $modelMetadata->getSupportedCapabilities();
 		foreach ( $capabilities as $capability ) {
 			if ( $capability->isTextGeneration() ) {
-				$modelClass = static::textGenerationModelClass();
-				return new $modelClass( $modelMetadata, $providerMetadata );
+				$model_class = static::textGenerationModelClass();
+				return new $model_class( $modelMetadata, $providerMetadata );
 			}
 
 			if ( $capability->isEmbeddingGeneration() ) {
-				$embeddingClass = static::embeddingGenerationModelClass();
-				if ( null !== $embeddingClass ) {
-					return new $embeddingClass( $modelMetadata, $providerMetadata );
+				$embedding_class = static::embeddingGenerationModelClass();
+				if ( null !== $embedding_class ) {
+					return new $embedding_class( $modelMetadata, $providerMetadata );
 				}
 			}
 		}
@@ -130,14 +130,14 @@ abstract class AbstractOpenAiCompatibleProvider extends AbstractApiProvider {
 	 */
 	protected static function createProviderAvailability(): ProviderAvailabilityInterface {
 		// 从模型目录获取第一个模型用于可用性检查
-		$directory    = static::modelMetadataDirectory();
-		$models       = $directory->listModelMetadata();
-		$firstModelId = $models[0]->getId();
+		$directory      = static::modelMetadataDirectory();
+		$models         = $directory->listModelMetadata();
+		$first_model_id = $models[0]->getId();
 
 		// 使用自定义的 AuthenticatedProviderAvailability
 		// 它实现了 WithRequestAuthenticationInterface，可以接收 API Key 认证
 		return new AuthenticatedProviderAvailability(
-			static::model( $firstModelId )
+			static::model( $first_model_id )
 		);
 	}
 

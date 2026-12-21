@@ -251,6 +251,7 @@ final class AutoMetaModule implements ModuleInterface {
 						'description' => __( 'Proposed product short description, SEO description, and suggested product tags payload.', 'wpmind' ),
 					],
 					'permission_callback'   => static function (): bool {
+						// phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce product editor capability.
 						return current_user_can( 'edit_products' );
 					},
 					'execute_callback'      => [ $this, 'execute_product_copy_preview_ability' ],

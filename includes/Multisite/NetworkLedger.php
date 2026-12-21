@@ -466,7 +466,7 @@ final class NetworkLedger {
 				'exceeded' => true,
 				'scope'    => 'network',
 				'mode'     => (string) ( $policy['enforcement_mode'] ?? 'disable' ),
-				'reason'   => __( '已超出多站点全网月度总配额上限', 'wpmind' ),
+				'reason'   => __( '已超出多站点全网月度总额度上限', 'wpmind' ),
 				'network'  => $network_info,
 				'subsite'  => $subsite_info,
 			];
@@ -479,7 +479,7 @@ final class NetworkLedger {
 				'scope'    => 'subsite',
 				'mode'     => (string) $sub_budget['enforcement_mode'],
 				/* translators: %d: subsite blog ID */
-				'reason'   => sprintf( __( '当前子站 (blog_id=%d) 已超出月度配额上限', 'wpmind' ), $blog_id ),
+				'reason'   => sprintf( __( '当前子站 (blog_id=%d) 已超出月度额度上限', 'wpmind' ), $blog_id ),
 				'network'  => $network_info,
 				'subsite'  => $subsite_info,
 			];

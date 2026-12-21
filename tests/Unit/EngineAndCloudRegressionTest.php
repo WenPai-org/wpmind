@@ -356,7 +356,7 @@ final class EngineAndCloudRegressionTest extends TestCase {
 	 */
 	public function test_wenpai_cloud_status_headers_and_client_integration(): void {
 		self::assertSame( 'https://mind-api.wenpai.net/v1', WenpaiCloud::base_url() );
-		self::assertSame( '心思点数', WenpaiCloud::unit_label() );
+		self::assertSame( '积分', WenpaiCloud::unit_label() );
 		self::assertFalse( WenpaiCloud::is_enabled() );
 		self::assertFalse( WenpaiCloud::is_available() );
 
@@ -432,9 +432,9 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertSame( 'site-uuid-abc', $status['site_uuid'] );
 		self::assertSame( 3980, $status['credits_balance'] );
 		self::assertSame( 10000, $status['credits_limit_month'] );
-		self::assertSame( '心思点数', $status['unit_label'] );
+		self::assertSame( '积分', $status['unit_label'] );
 		self::assertSame( 'https://example.org/wp-admin/admin.php?page=wpcy-suite', $status['bind_url'] );
-		self::assertSame( 'https://wenpai.net/mind-credits', $status['topup_url'] );
+		self::assertSame( 'https://wenpai.net/checkout/credits?source=wpmind&site_uuid=site-uuid-abc', $status['topup_url'] );
 
 		// ProviderClient 调用 wenpai_cloud：回写响应头余额 + payer=wenpai_cloud。
 		$GLOBALS['wpmind_test_http_handler'] = static function () {
@@ -470,7 +470,7 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertNotNull( $def );
 		self::assertTrue( (bool) ( $def['is_cloud'] ?? false ) );
 		self::assertSame( '文派心思官方算力', $def['name'] );
-		self::assertSame( '心思点数', $def['display_name'] );
+		self::assertSame( '积分', $def['display_name'] );
 		self::assertContains( WenpaiCloud::PROVIDER_ID, ProviderRegistrar::getSupportedProviderIds() );
 	}
 
@@ -696,10 +696,14 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertNotSame( '', $status_standalone['token_fingerprint'] );
 		self::assertStringNotContainsString( self::FAKE_CLOUD_TOKEN, $status_standalone['token_fingerprint'] );
 
-		// 8c. AdminPage::sanitize_cloud_token 留空保留原有令牌，非空覆盖。
-		$admin_page = \WPMind\Admin\AdminPage::instance();
-		self::assertSame( self::FAKE_CLOUD_TOKEN, $admin_page->sanitize_cloud_token( '' ) );
-		self::assertSame( 'wmc_new_token_999', $admin_page->sanitize_cloud_token( '  wmc_new_token_999  ' ) );
+		// 8c. AdminPage::sanitize_cloud_token 认证加密存库：留空保留原有加密令牌，非空加密新令牌。
+		$admin_page   = \WPMind\Admin\AdminPage::instance();
+		$kept_cipher  = $admin_page->sanitize_cloud_token( '' );
+		self::assertTrue( \WPMind\Provider\Secrets::is_encrypted( $kept_cipher ) );
+		self::assertSame( self::FAKE_CLOUD_TOKEN, \WPMind\Provider\Secrets::decrypt( $kept_cipher ) );
+		$fresh_cipher = $admin_page->sanitize_cloud_token( '  wmc_new_token_999  ' );
+		self::assertTrue( \WPMind\Provider\Secrets::is_encrypted( $fresh_cipher ) );
+		self::assertSame( 'wmc_new_token_999', \WPMind\Provider\Secrets::decrypt( $fresh_cipher ) );
 
 		// 8d. 授权码换票 POST {base_url}/auth/exchange 并解析返回令牌与余额。
 		$captured_url = '';
@@ -726,10 +730,10 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertSame( 500, $exchanged['credits_balance'] );
 		self::assertSame( 5000, $exchanged['credits_limit_month'] );
 
-		// 8e. 充值地址一律跳 wenpai.net 并携带 from=mind 与 site_uuid，且 entitlements['mind'] 生效。
+		// 8e. 充值地址一律跳 wenpai.net 中央收银台并携带 source=wpmind 与 site_uuid，且 entitlements['mind'] 生效。
 		$topup = WenpaiCloud::topup_url( 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' );
-		self::assertStringStartsWith( 'https://wenpai.net/mind-credits', $topup );
-		self::assertStringContainsString( 'from=mind', $topup );
+		self::assertStringStartsWith( 'https://wenpai.net/checkout/credits', $topup );
+		self::assertStringContainsString( 'source=wpmind', $topup );
 		self::assertStringContainsString( 'site_uuid=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', $topup );
 
 		$GLOBALS['wpmind_test_filters']['wenpai_site_entitlements'] = static fn() => [

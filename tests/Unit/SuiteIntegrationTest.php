@@ -144,7 +144,7 @@ final class SuiteIntegrationTest extends TestCase {
 
 		$this->assertSame( 'ok', $status['ai']['state'] );
 		$this->assertSame( '运行中', $status['ai']['pill'] );
-		$this->assertStringContainsString( '心思点数', $status['ai']['summary'] );
+		$this->assertStringContainsString( '积分', $status['ai']['summary'] );
 		$this->assertStringContainsString( '2,400', $status['ai']['summary'] );
 	}
 
@@ -180,7 +180,7 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertIsArray( $mind_item );
 		$this->assertSame( '心思 AI 接口服务', $mind_item['name'] );
 		$this->assertStringContainsString( '1,200', $mind_item['usage'] );
-		$this->assertStringContainsString( '心思点数', $mind_item['usage'] );
+		$this->assertStringContainsString( '积分', $mind_item['usage'] );
 		$this->assertSame( 40, $mind_item['percent'] );
 		$this->assertNotEmpty( $mind_item['action_url'] );
 	}

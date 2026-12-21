@@ -25,9 +25,12 @@ namespace WPMind\Provider\Catalog;
  */
 final class RemoteCatalog {
 
-	private const TRANSIENT = 'wpmind_catalog_remote';
-	private const TTL       = 86400;
-	private const URL       = 'https://updates.wenpai.net/wpmind/models.json';
+	private const TRANSIENT             = 'wpmind_catalog_remote';
+	private const CRON_HOOK             = 'wpmind_refresh_remote_catalog';
+	public const FAIL_BACKOFF_TRANSIENT = 'wpmind_catalog_remote_backoff';
+	public const FAIL_BACKOFF_TTL       = 1800;
+	const TTL                           = 86400;
+	private const URL                   = 'https://updates.wenpai.net/wpmind/models.json';
 
 	/**
 	 * Whether maybe_refresh() has already attempted a refresh during this request.
@@ -51,7 +54,45 @@ final class RemoteCatalog {
 	 * @return void
 	 */
 	public static function boot(): void {
-		add_action( 'admin_init', [ self::class, 'maybe_refresh' ] );
+		add_action( self::CRON_HOOK, [ self::class, 'run_scheduled_refresh' ] );
+		add_action( 'admin_init', [ self::class, 'schedule_refresh_if_stale' ] );
+	}
+
+	/**
+	 * Schedule an asynchronous WP-Cron refresh when cache is stale (zero sync HTTP in admin_init).
+	 *
+	 * @return void
+	 */
+	public static function schedule_refresh_if_stale(): void {
+		if ( self::$checked_this_request ) {
+			return;
+		}
+		self::$checked_this_request = true;
+
+		if ( get_transient( self::FAIL_BACKOFF_TRANSIENT ) ) {
+			return;
+		}
+		$raw        = get_transient( self::TRANSIENT );
+		$fetched_at = is_array( $raw ) ? (int) ( $raw['fetched_at'] ?? 0 ) : 0;
+		if ( $fetched_at > 0 && ( time() - $fetched_at ) < self::TTL ) {
+			return;
+		}
+		if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_single_event' ) ) {
+			if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+				wp_schedule_single_event( time() + 15, self::CRON_HOOK );
+			}
+		}
+	}
+
+	/**
+	 * Cron callback: execute remote catalog fetch off the interactive admin request path.
+	 *
+	 * @return void
+	 */
+	public static function run_scheduled_refresh(): void {
+		if ( ( new self() )->refresh() ) {
+			ModelCatalog::reset_instance();
+		}
 	}
 
 	/**
@@ -63,19 +104,11 @@ final class RemoteCatalog {
 	 * @return void
 	 */
 	public static function maybe_refresh(): void {
-		if ( self::$checked_this_request ) {
+		if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
+			self::run_scheduled_refresh();
 			return;
 		}
-		self::$checked_this_request = true;
-
-		$raw        = get_transient( self::TRANSIENT );
-		$fetched_at = is_array( $raw ) ? (int) ( $raw['fetched_at'] ?? 0 ) : 0;
-		if ( $fetched_at > 0 && ( time() - $fetched_at ) < self::TTL ) {
-			return;
-		}
-		if ( ( new self() )->refresh() ) {
-			ModelCatalog::reset_instance();
-		}
+		self::schedule_refresh_if_stale();
 	}
 
 	/**
@@ -97,7 +130,7 @@ final class RemoteCatalog {
 			return false;
 		}
 
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			$url,
 			[
 				'timeout'               => 5,
@@ -105,16 +138,19 @@ final class RemoteCatalog {
 			]
 		);
 		if ( is_wp_error( $response ) ) {
+			set_transient( self::FAIL_BACKOFF_TRANSIENT, 1, self::FAIL_BACKOFF_TTL );
 			return false;
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
+			set_transient( self::FAIL_BACKOFF_TRANSIENT, 1, self::FAIL_BACKOFF_TTL );
 			return false;
 		}
 
 		$decoded = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $decoded ) || ! isset( $decoded['providers'] ) || ! is_array( $decoded['providers'] ) ) {
+			set_transient( self::FAIL_BACKOFF_TRANSIENT, 1, self::FAIL_BACKOFF_TTL );
 			return false;
 		}
 

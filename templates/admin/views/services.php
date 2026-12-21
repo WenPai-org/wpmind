@@ -492,16 +492,16 @@ use WPMind\Admin\SuiteIntegration;
 					'state' => 'mute',
 				]
 			);
-			if ( $has_wp_connectors ) {
-				$text_head_actions = Wenpai_Admin_UI::button_html(
-					[
-						'label'   => __( '管理 WordPress 连接器', 'wpmind' ),
-						'href'    => admin_url( 'options-connectors.php' ),
-						'variant' => 'ghost',
-						'size'    => 'sm',
-					]
-				) . ' ' . $text_head_actions;
-			}
+	if ( $has_wp_connectors ) {
+		$text_head_actions = Wenpai_Admin_UI::button_html(
+			[
+				'label'   => __( '管理 WordPress 连接器', 'wpmind' ),
+				'href'    => admin_url( 'options-connectors.php' ),
+				'variant' => 'ghost',
+				'size'    => 'sm',
+			]
+		) . ' ' . $text_head_actions;
+	}
 
 			Wenpai_Admin_UI::card_open(
 				[
