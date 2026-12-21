@@ -126,7 +126,6 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title'             => __( '网关设置', 'wpmind' ),
-				'sub'               => __( 'OpenAI 兼容接口：Bearer 鉴权、限流与 SSE 流式。', 'wpmind' ),
 				'tile'              => false,
 				'head_actions_html' => $gateway_enabled
 					? Wenpai_Admin_UI::pill_html(
@@ -138,7 +137,7 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 					: '',
 			]
 		);
-		$wpmind_switch( 'gw-enabled', $gateway_enabled, __( 'API 网关', 'wpmind' ), __( '关闭后 REST 网关接口停止响应。', 'wpmind' ) );
+		$wpmind_switch( 'gw-enabled', $gateway_enabled, __( 'API 网关', 'wpmind' ), __( '关闭后外部应用将无法调用站点网关接口。', 'wpmind' ) );
 		$wpmind_num( 'gw-rpm', $default_rpm, 1, 10000, __( '默认 RPM 限制', 'wpmind' ) );
 		$wpmind_num( 'gw-tpm', $default_tpm, 1000, 10000000, __( '默认 TPM 限制', 'wpmind' ) );
 		$wpmind_num( 'gw-sse', $sse_global_limit, 1, 200, __( 'SSE 全局并发', 'wpmind' ) );

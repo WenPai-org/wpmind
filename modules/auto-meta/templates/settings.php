@@ -43,11 +43,22 @@ use WPMind\Admin\AdminPage;
 				'off'     => __( '未开启', 'wpmind' ),
 			]
 		);
+		$tip_html    = '' !== $desc
+			? ' ' . Wenpai_Admin_UI::tip_html(
+				[
+					'text'  => $desc,
+					'label' => sprintf(
+						/* translators: %s: field label */
+						__( '查看「%s」说明', 'wpmind' ),
+						$label
+					),
+				]
+			)
+			: '';
 		echo '<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">'
-		. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>'
+		. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' . $tip_html . '</div>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by tip_html().
 		. '<div class="field-ctl">'
 		. $switch_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		. ( '' !== $desc ? '<p class="wenpai-field__desc">' . esc_html( $desc ) . '</p>' : '' )
 		. '</div></div>';
 	};
 
@@ -103,7 +114,6 @@ use WPMind\Admin\AdminPage;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title' => __( '元数据自动生成', 'wpmind' ),
-				'sub'   => __( '发布文章时自动补充摘要、标签与 FAQ 结构化数据。', 'wpmind' ),
 				'tile'  => false,
 			]
 		);

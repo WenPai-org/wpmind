@@ -37,11 +37,22 @@ use WPMind\Admin\AdminPage;
 				'off'     => __( '未开启', 'wpmind' ),
 			]
 		);
+		$tip_html    = '' !== $desc
+			? ' ' . Wenpai_Admin_UI::tip_html(
+				[
+					'text'  => $desc,
+					'label' => sprintf(
+						/* translators: %s: field label */
+						__( '查看「%s」说明', 'wpmind' ),
+						$label
+					),
+				]
+			)
+			: '';
 		echo '<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">'
-		. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>'
+		. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' . $tip_html . '</div>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by tip_html().
 		. '<div class="field-ctl">'
 		. $switch_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		. ( '' !== $desc ? '<p class="wenpai-field__desc">' . esc_html( $desc ) . '</p>' : '' )
 		. '</div></div>';
 	};
 
@@ -102,7 +113,6 @@ use WPMind\Admin\AdminPage;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title' => __( '自动生成', 'wpmind' ),
-				'sub'   => __( '上传图片时自动生成 Alt 文本与标题。', 'wpmind' ),
 				'tile'  => false,
 			]
 		);
@@ -219,7 +229,6 @@ use WPMind\Admin\AdminPage;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title' => __( '内容安全', 'wpmind' ),
-				'sub'   => __( '上传图片后异步检测并标记风险内容。', 'wpmind' ),
 				'tile'  => false,
 			]
 		);
