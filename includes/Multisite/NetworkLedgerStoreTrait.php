@@ -18,19 +18,28 @@ trait NetworkLedgerStoreTrait {
 	/**
 	 * Run idempotent network schema creation / upgrade when version differs.
 	 *
-	 * @return bool True when schema upgrade executed.
+	 * Cached via the network site_option version marker so subsequent requests
+	 * avoid SHOW TABLES or DDL queries once both ledger tables exist.
+	 *
+	 * @param bool $force Force table creation during explicit network activation.
+	 * @return bool True when schema upgrade executed and verified.
 	 */
-	public static function maybe_upgrade(): bool {
-		if ( ! NetworkPool::is_multisite_enabled() ) {
+	public static function maybe_upgrade( bool $force = false ): bool {
+		if ( ! $force && ! NetworkPool::is_multisite_enabled() ) {
 			return false;
 		}
 
-		$installed = self::read_site_option( self::VERSION_SITE_OPTION, '' );
-		if ( self::SCHEMA_VERSION === (string) $installed ) {
+		$installed = (string) self::read_site_option( self::VERSION_SITE_OPTION, '' );
+		if ( ! $force && self::SCHEMA_VERSION === $installed ) {
 			return false;
 		}
 
 		self::create_tables();
+
+		if ( self::has_sql_driver() && ! self::tables_exist() ) {
+			return false;
+		}
+
 		self::write_site_option( self::VERSION_SITE_OPTION, self::SCHEMA_VERSION );
 
 		return true;
@@ -38,6 +47,9 @@ trait NetworkLedgerStoreTrait {
 
 	/**
 	 * Create or upgrade the two network tables on $wpdb->base_prefix.
+	 *
+	 * Runs dbDelta() when available and falls back to direct CREATE TABLE IF NOT EXISTS
+	 * if dbDelta() is unavailable or left either network ledger table missing.
 	 *
 	 * @return void
 	 */
@@ -59,15 +71,44 @@ trait NetworkLedgerStoreTrait {
 		if ( function_exists( 'dbDelta' ) ) {
 			$delta_fn = 'dbDelta';
 			$delta_fn( $sql );
-			return;
+			if ( ! self::has_sql_driver() || self::tables_exist() ) {
+				return;
+			}
 		}
 
 		if ( self::has_sql_driver() ) {
 			foreach ( array_filter( array_map( 'trim', explode( ';', $sql ) ) ) as $statement ) {
+				$safe_stmt = (string) preg_replace( '/^CREATE\s+TABLE\s+(?!IF\s+NOT\s+EXISTS\b)/i', 'CREATE TABLE IF NOT EXISTS ', $statement );
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Schema DDL generated from trusted base_prefix.
-				$wpdb->query( $statement );
+				$wpdb->query( $safe_stmt );
 			}
 		}
+	}
+
+	/**
+	 * Verify both network ledger tables exist on $wpdb->base_prefix.
+	 *
+	 * @return bool
+	 */
+	public static function tables_exist(): bool {
+		global $wpdb;
+
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) ) {
+			return true;
+		}
+
+		foreach ( [ self::usage_table(), self::budgets_table() ] as $table ) {
+			$like  = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( $table ) : $table;
+			$query = method_exists( $wpdb, 'prepare' )
+				? $wpdb->prepare( 'SHOW TABLES LIKE %s', $like )
+				: "SHOW TABLES LIKE '{$table}'";
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above when $wpdb->prepare is available.
+			if ( $wpdb->get_var( $query ) !== $table ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -120,6 +161,8 @@ trait NetworkLedgerStoreTrait {
 	 * @return list<array<string, mixed>>
 	 */
 	private static function fetch_month_rows( string $month, ?int $blog_id ): array {
+		self::maybe_upgrade();
+
 		if ( self::has_sql_driver() ) {
 			global $wpdb;
 			$table = self::usage_table();

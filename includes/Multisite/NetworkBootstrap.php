@@ -43,6 +43,10 @@ final class NetworkBootstrap {
 		add_action( 'network_admin_edit_' . NetworkAdminPage::EDIT_ACTION, [ NetworkAdminPage::class, 'handle_save' ] );
 		add_action( 'admin_init', [ self::class, 'maybe_upgrade_ledger' ], 5 );
 
+		if ( function_exists( 'register_activation_hook' ) && defined( 'WPMIND_PLUGIN_FILE' ) ) {
+			register_activation_hook( (string) constant( 'WPMIND_PLUGIN_FILE' ), [ self::class, 'on_plugin_activate' ] );
+		}
+
 		// Mark network-locked provider IDs (IDs only, never secret keys) so subsite UI hides key inputs.
 		add_filter( 'wpmind_locked_providers', [ self::class, 'filter_locked_provider_ids' ] );
 
@@ -78,6 +82,19 @@ final class NetworkBootstrap {
 	 */
 	public static function maybe_upgrade_ledger(): void {
 		NetworkLedger::maybe_upgrade();
+	}
+
+	/**
+	 * Activation hook handler ensuring network ledger tables exist on network activation.
+	 *
+	 * @param mixed $network_wide Whether the plugin is being activated network-wide.
+	 * @return void
+	 */
+	public static function on_plugin_activate( $network_wide = false ): void {
+		$is_network_wide = (bool) $network_wide;
+		if ( $is_network_wide || NetworkPool::is_multisite_enabled() ) {
+			NetworkLedger::maybe_upgrade( $is_network_wide );
+		}
 	}
 
 	/**

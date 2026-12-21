@@ -172,9 +172,18 @@ if ( ! class_exists( 'WPMind_Test_Multisite_WPDB' ) ) {
 			return 'DEFAULT CHARACTER SET utf8mb4';
 		}
 
+		public function get_var( string $query ) {
+			$this->executed_sql[] = $query;
+			if ( preg_match( "/SHOW TABLES LIKE '([^']+)'/i", $query, $m ) ) {
+				$table = str_replace( [ '\\\\_', '\\_', '\\\\%', '\\%' ], [ '_', '_', '%', '%' ], $m[1] );
+				return ! empty( $this->tables[ $table ] ) ? $table : null;
+			}
+			return parent::get_var( $query );
+		}
+
 		public function query( string $sql ) {
 			$this->executed_sql[] = $sql;
-			if ( preg_match( '/CREATE TABLE\s+([a-zA-Z0-9_]+)/i', $sql, $m ) ) {
+			if ( preg_match( '/CREATE TABLE(?:\s+IF NOT EXISTS)?\s+`?([a-zA-Z0-9_]+)`?/i', $sql, $m ) ) {
 				$this->tables[ $m[1] ] = true;
 				return 1;
 			}
