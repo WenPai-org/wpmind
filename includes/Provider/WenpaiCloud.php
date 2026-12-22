@@ -31,7 +31,7 @@ final class WenpaiCloud {
 	public const DEFAULT_BASE_URL = 'https://mind-api.wenpai.net/v1';
 
 	/**
-	 * 统一积分收银台默认地址（1 元 = 1,000 积分）。
+	 * 统一积分收银台默认地址（每千积分 1 元）。
 	 */
 	public const TOPUP_URL = 'https://wenpai.net/checkout/credits?source=wpmind';
 
@@ -305,7 +305,7 @@ final class WenpaiCloud {
 	}
 
 	/**
-	 * 获取计费单位文案（全生态统一计价单位：1 元 = 1,000 积分）。
+	 * 获取计费单位文案（全生态统一计价单位：每千积分 1 元）。
 	 *
 	 * @return string
 	 */
