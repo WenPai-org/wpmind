@@ -3,6 +3,7 @@ includes:
     - tests/baseline/phpstan-baseline.neon
 
 parameters:
+    tmpDir: /tmp/wpmind-phpstan
     level: 5
     paths:
         - includes
