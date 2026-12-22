@@ -12,6 +12,7 @@ parameters:
         - uninstall.php
     scanDirectories:
         - lib/wenpai-admin-ui/php
+        - lib/wenpai-admin-ui/core
     excludePaths:
         analyseAndScan:
             - vendor (?)

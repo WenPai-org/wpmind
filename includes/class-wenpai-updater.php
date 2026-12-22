@@ -1,22 +1,19 @@
 <?php
 /**
- * WenPai 插件更新器
+ * WenPai Cloud Bridge self-updater adapter for WPMind.
  *
- * 为文派系插件提供自建更新服务支持。
- * 通过文派云桥 (WenPai Bridge) 检查插件更新，
- * 利用 WordPress 5.8+ 的 Update URI 机制。
+ * Delegates Update URI checks, plugin details modal formatting, SHA-256 / Ed25519
+ * integrity verification, and negative caching to
+ * `\WenPai\PluginCore\Updater\UpdaterClient`, while preserving the global
+ * `\WPMind_Updater` contract, `wpmind_updater_override` / `wenpai_updater_override`
+ * takeover hooks, and `wp_kses_post()` sanitization on modal sections.
  *
- * 当 wp-china-yes 插件激活并启用集中更新时，
- * 此更新器会通过 wenpai_updater_override filter 自动让位。
- *
- * @package  WenPai
- * @version  1.0.0
- * @requires WordPress 5.8+
- * @requires PHP 7.4+
- * @link     https://feicode.com/WenPai-org
+ * @package  WPMind
+ * @requires WordPress 6.4+
+ * @requires PHP 8.1+
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
+if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
 	exit;
 }
 
@@ -25,339 +22,283 @@ if ( class_exists( 'WPMind_Updater' ) ) {
 }
 
 /**
- * WPMind 自更新器.
- *
- * 每个文派插件捆绑一份本文件，类名必须各插件唯一，
- * 不得共用同一个全局类名，否则多插件同装时会致命冲突.
+ * Thin global adapter wrapping `\WenPai\PluginCore\Updater\UpdaterClient`.
  */
 class WPMind_Updater {
 
 	/**
-	 * 更新器版本号。
+	 * Updater adapter version.
 	 *
 	 * @var string
 	 */
 	const VERSION = '1.2.0';
 
 	/**
-	 * 云桥 API 地址。
+	 * Cloud Bridge base API URL.
 	 *
 	 * @var string
 	 */
 	const API_URL = 'https://updates.wenpai.net/api/v1';
 
 	/**
-	 * 插件主文件 basename（如 wpslug/wpslug.php）。
+	 * Default plugin homepage URL.
 	 *
 	 * @var string
 	 */
-	private $plugin_file;
+	const PLUGIN_HOME_URL = 'https://wpcy.com/mind';
 
 	/**
-	 * 插件 slug（如 wpslug）。
+	 * Plugin basename (`wpmind/wpmind.php`).
 	 *
 	 * @var string
 	 */
-	private $slug;
+	private string $plugin_file;
 
 	/**
-	 * 当前插件版本。
+	 * Plugin directory slug (`wpmind`).
 	 *
 	 * @var string
 	 */
-	private $version;
+	private string $slug;
 
 	/**
-	 * 初始化更新器。
+	 * Current installed plugin version.
 	 *
-	 * @param string $plugin_file 插件主文件路径（plugin_basename 格式）.
-	 * @param string $version     当前插件版本号.
+	 * @var string
 	 */
-	public function __construct( string $plugin_file, string $version ) {
-		$this->plugin_file = $plugin_file;
-		$this->slug        = dirname( $plugin_file );
+	private string $version;
+
+	/**
+	 * Underlying Plugin Core UpdaterClient instance.
+	 *
+	 * @var \WenPai\PluginCore\Updater\UpdaterClient|null
+	 */
+	private ?\WenPai\PluginCore\Updater\UpdaterClient $client = null;
+
+	/**
+	 * Whether WordPress update hooks were registered.
+	 *
+	 * @var bool
+	 */
+	private bool $registered = false;
+
+	/**
+	 * Initialize updater and attach WordPress hooks unless overridden.
+	 *
+	 * @param string               $plugin_file Plugin basename.
+	 * @param string               $version     Current installed plugin version.
+	 * @param array<string, mixed> $options     Optional UpdaterClient overrides.
+	 */
+	public function __construct( string $plugin_file, string $version, array $options = [] ) {
+		$this->plugin_file = ltrim( $plugin_file, '/\\' );
+		$dir               = dirname( $this->plugin_file );
+		$this->slug        = ( '' !== $dir && '.' !== $dir ) ? $dir : 'wpmind';
 		$this->version     = $version;
 
-		// 检查是否被 wp-china-yes 集中更新接管.
-		// 钩子名是文派插件间的共用契约，wp-china-yes 据此接管更新，
-		// 加插件前缀会断掉对接，故豁免前缀规则.
-		$is_overridden = apply_filters(
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-			'wenpai_updater_override',
-			false,
-			$this->slug
-		);
+		self::ensure_core_loaded();
 
-		if ( ! $is_overridden ) {
-			$this->register_hooks();
+		if ( class_exists( '\WenPai\PluginCore\Updater\UpdaterClient' ) ) {
+			$defaults = [
+				'slug'            => $this->slug,
+				'home_url'        => self::PLUGIN_HOME_URL,
+				'api_url'         => self::API_URL,
+				'override_filter' => 'wpmind_updater_override',
+				'brand_callback'  => [ __CLASS__, 'resolve_whitelabel_brand' ],
+			];
+			if ( defined( 'WPMIND_PLUGIN_DIR' ) ) {
+				$defaults['plugins_root'] = dirname( rtrim( (string) WPMIND_PLUGIN_DIR, '/\\' ) );
+			}
+
+			$this->client     = new \WenPai\PluginCore\Updater\UpdaterClient(
+				$this->plugin_file,
+				$this->version,
+				array_merge( $defaults, $options )
+			);
+			$this->registered = $this->client->register();
+			if ( $this->registered && function_exists( 'add_filter' ) ) {
+				add_filter( 'plugins_api', [ $this, 'sanitize_plugin_info_result' ], 21, 3 );
+			}
+			return;
+		}
+
+		$is_overridden = false;
+		if ( function_exists( 'apply_filters' ) ) {
+			$is_overridden = (bool) apply_filters( 'wpmind_updater_override', false, $this->slug, $this->plugin_file );
+			if ( ! $is_overridden ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite takeover hook.
+				$is_overridden = (bool) apply_filters( 'wenpai_updater_override', false, $this->slug, $this->plugin_file );
+			}
+		}
+
+		if ( ! $is_overridden && function_exists( 'add_filter' ) ) {
+			add_filter( 'update_plugins_updates.wenpai.net', [ $this, 'check_update' ], 10, 4 );
+			add_filter( 'plugins_api', [ $this, 'plugin_info' ], 20, 3 );
+			$this->registered = true;
 		}
 	}
 
 	/**
-	 * 注册 WordPress hooks。
+	 * Ensure bundled WenPai Plugin Core is registered and booted when available.
+	 *
+	 * @return void
 	 */
-	private function register_hooks(): void {
-		// Update URI: https://updates.wenpai.net 触发此 filter.
-		add_filter(
-			'update_plugins_updates.wenpai.net',
-			[ $this, 'check_update' ],
-			10,
-			4
-		);
-
-		// 插件详情弹窗.
-		add_filter( 'plugins_api', [ $this, 'plugin_info' ], 20, 3 );
+	public static function ensure_core_loaded(): void {
+		if ( class_exists( '\WenPai\PluginCore\Updater\UpdaterClient' ) ) {
+			return;
+		}
+		$core_loader = dirname( __DIR__ ) . '/lib/wenpai-admin-ui/core/load.php';
+		if ( is_readable( $core_loader ) ) {
+			require_once $core_loader;
+		}
+		if ( ! class_exists( '\WenPai\PluginCore\Updater\UpdaterClient' ) && function_exists( 'wenpai_plugin_core_boot' ) ) {
+			wenpai_plugin_core_boot();
+		}
 	}
 
 	/**
-	 * 检查插件更新。
+	 * Resolve active white-label brand name from SuiteIntegration when loaded.
 	 *
-	 * WordPress 在检查更新时，对声明了 Update URI 的插件
-	 * 触发 update_plugins_{hostname} filter。
-	 *
-	 * @param array|false $update      当前更新数据.
-	 * @param array       $plugin_data 插件头信息.
-	 * @param string      $plugin_file 插件文件路径.
-	 * @param string[]    $locales     语言列表.
-	 * @return object|false 更新数据或 false。
+	 * @return string
 	 */
-	public function check_update( $update, array $plugin_data, string $plugin_file, array $locales ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $locales 由 WordPress 的 update_plugins_{hostname} filter 签名要求，必须保留.
-		if ( $plugin_file !== $this->plugin_file ) {
+	public static function resolve_whitelabel_brand(): string {
+		if ( class_exists( '\WPMind\Admin\SuiteIntegration', false ) ) {
+			$display = \WPMind\Admin\SuiteIntegration::display();
+			if ( ! empty( $display['whitelabel'] ) && '' !== trim( $display['brand'] ) ) {
+				return trim( $display['brand'] );
+			}
+			return '';
+		}
+		if ( function_exists( 'apply_filters' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite display hook.
+			$filtered = apply_filters( 'wenpai_plugin_display', [], 'wpmind' );
+			if ( is_array( $filtered ) && ! empty( $filtered['brand'] ) && is_string( $filtered['brand'] ) ) {
+				$brand = trim( $filtered['brand'] );
+				if ( '' !== $brand && '文派心思' !== $brand && 'WPMind' !== $brand ) {
+					return $brand;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Expose underlying Plugin Core UpdaterClient instance.
+	 *
+	 * @return \WenPai\PluginCore\Updater\UpdaterClient|null
+	 */
+	public function client(): ?\WenPai\PluginCore\Updater\UpdaterClient {
+		return $this->client;
+	}
+
+	/**
+	 * Whether update hooks were registered (false when yielded to override filter).
+	 *
+	 * @return bool
+	 */
+	public function is_registered(): bool {
+		return $this->registered;
+	}
+
+	/**
+	 * Check for plugin updates via Update URI (`update_plugins_updates.wenpai.net`).
+	 *
+	 * @param array<string, mixed>|object|false $update      Existing update payload.
+	 * @param array<string, mixed>              $plugin_data Local plugin header data.
+	 * @param string                            $plugin_file Plugin basename.
+	 * @param string[]                          $locales     Installed locales.
+	 * @return array<string, mixed>|object|false
+	 */
+	public function check_update( $update, array $plugin_data, string $plugin_file, array $locales ) {
+		if ( $plugin_file !== $this->plugin_file || null === $this->client ) {
 			return $update;
 		}
-
-		$response = $this->api_request(
-			'update-check',
-			[
-				'plugins' => [
-					$this->plugin_file => [
-						'Version' => $this->version,
-					],
-				],
-			]
-		);
-
-		if ( is_wp_error( $response ) || empty( $response['plugins'][ $this->plugin_file ] ) ) {
-			return $update;
+		if ( ! isset( $plugin_data['Version'] ) || '' === trim( (string) $plugin_data['Version'] ) ) {
+			$plugin_data['Version'] = $this->version;
 		}
-
-		$data = $response['plugins'][ $this->plugin_file ];
-
-		return (object) [
-			'id'           => $data['id'] ?? '',
-			'slug'         => $data['slug'] ?? $this->slug,
-			'plugin'       => $this->plugin_file,
-			'version'      => $data['version'] ?? '',
-			'new_version'  => $data['version'] ?? '',
-			'url'          => $data['url'] ?? '',
-			'package'      => $data['package'] ?? '',
-			'icons'        => $data['icons'] ?? [],
-			'banners'      => $data['banners'] ?? [],
-			'requires'     => $data['requires'] ?? '',
-			'tested'       => $data['tested'] ?? '',
-			'requires_php' => $data['requires_php'] ?? '',
-		];
+		return $this->client->check_update( $update, $plugin_data, $plugin_file, $locales );
 	}
 
 	/**
-	 * 插件详情弹窗数据。
+	 * Plugin details modal metadata (`plugins_api`) with `wp_kses_post()` sanitization.
 	 *
-	 * 当用户在 WP 后台点击"查看详情"时触发。
-	 *
-	 * @param false|object|array $result 当前结果.
-	 * @param string             $action API 动作.
-	 * @param object             $args   请求参数.
-	 * @return false|object 插件信息或 false。
+	 * @param false|object|array<string, mixed> $result Existing result.
+	 * @param string                            $action API action.
+	 * @param object                            $args   Request arguments.
+	 * @return false|object|array<string, mixed>
 	 */
 	public function plugin_info( $result, string $action, object $args ) {
-		if ( 'plugin_information' !== $action ) {
+		if ( 'plugin_information' !== $action || ! isset( $args->slug ) || (string) $args->slug !== $this->slug || null === $this->client ) {
 			return $result;
 		}
+		$info = $this->client->plugin_info( $result, $action, $args );
+		return $this->postprocess_plugin_info( $info );
+	}
 
-		if ( ! isset( $args->slug ) || $args->slug !== $this->slug ) {
+	/**
+	 * Filter callback (`plugins_api`, priority 21): preserve remote description & sanitize HTML sections.
+	 *
+	 * @param false|object|array<string, mixed> $result Result returned by UpdaterClient.
+	 * @param string                            $action API action.
+	 * @param object                            $args   Request arguments.
+	 * @return false|object|array<string, mixed>
+	 */
+	public function sanitize_plugin_info_result( $result, string $action, object $args ) {
+		if ( 'plugin_information' !== $action || ! isset( $args->slug ) || (string) $args->slug !== $this->slug ) {
 			return $result;
 		}
+		return $this->postprocess_plugin_info( $result );
+	}
 
-		$response = $this->api_request( "plugins/{$this->slug}/info" );
-
-		if ( ! is_wp_error( $response ) && ! isset( $response['error'] ) && ! empty( $response['name'] ) ) {
-			$info                = new stdClass();
-			$info->name          = $response['name'];
-			$info->slug          = $response['slug'] ?? $this->slug;
-			$info->version       = $response['version'] ?? '';
-			$info->author        = $response['author'] ?? '';
-			$info->homepage      = $response['homepage'] ?? '';
-			$info->download_link = $response['download_link'] ?? '';
-			$info->requires      = $response['requires'] ?? '';
-			$info->tested        = $response['tested'] ?? '';
-			$info->requires_php  = $response['requires_php'] ?? '';
-			$info->last_updated  = $response['last_updated'] ?? '';
-			$info->icons         = $response['icons'] ?? [];
-			$info->banners       = $response['banners'] ?? [];
-			$info->sections      = array_map( [ $this, 'markdown_to_html' ], $response['sections'] ?? [] );
-			$info->external      = true;
-
+	/**
+	 * Preserve non-empty remote description when fetched and sanitize all sections with `wp_kses_post()`.
+	 *
+	 * @param mixed $info Candidate `plugins_api` payload.
+	 * @return mixed
+	 */
+	private function postprocess_plugin_info( $info ) {
+		if ( ! is_object( $info ) || ! isset( $info->sections ) || ! is_array( $info->sections ) ) {
 			return $info;
 		}
 
-		// API 不可用或插件未注册时，用本地插件头信息兜底.
-		$plugin_path = WP_PLUGIN_DIR . '/' . $this->plugin_file;
-		if ( ! file_exists( $plugin_path ) ) {
-			return $result;
+		if ( function_exists( 'get_site_transient' ) ) {
+			$remote = get_site_transient( 'wenpai_upd_inf_' . md5( $this->plugin_file ) );
+			if ( is_array( $remote ) && isset( $remote['sections']['description'] ) && is_string( $remote['sections']['description'] ) && '' !== trim( $remote['sections']['description'] ) ) {
+				$raw_desc = $remote['sections']['description'];
+				if ( class_exists( '\WenPai\PluginCore\Updater\UpdaterInfoFormatter' ) ) {
+					$info->sections['description'] = \WenPai\PluginCore\Updater\UpdaterInfoFormatter::markdown_to_html( $raw_desc );
+				} else {
+					$info->sections['description'] = $raw_desc;
+				}
+			}
 		}
 
-		if ( ! function_exists( 'get_plugin_data' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		return self::sanitize_info_sections( $info );
+	}
+
+	/**
+	 * Apply `wp_kses_post()` to every HTML section string on a `plugins_api` payload.
+	 *
+	 * @param mixed $info Candidate `plugins_api` payload.
+	 * @return mixed
+	 */
+	public static function sanitize_info_sections( $info ) {
+		if ( ! is_object( $info ) || ! isset( $info->sections ) || ! is_array( $info->sections ) ) {
+			return $info;
 		}
-
-		$plugin_data = get_plugin_data( $plugin_path );
-
-		$info               = new stdClass();
-		$info->name         = $plugin_data['Name'] ?? $this->slug;
-		$info->slug         = $this->slug;
-		$info->version      = $this->version;
-		$info->author       = $plugin_data['AuthorName'] ?? '';
-		$info->homepage     = $plugin_data['PluginURI'] ?? '';
-		$info->requires     = $plugin_data['RequiresWP'] ?? '';
-		$info->requires_php = $plugin_data['RequiresPHP'] ?? '';
-		$info->sections     = [
-			'description' => $plugin_data['Description'] ?? '',
-		];
-		$info->external     = true;
-
+		$sanitized = [];
+		foreach ( $info->sections as $key => $html ) {
+			if ( ! is_string( $html ) ) {
+				$sanitized[ $key ] = $html;
+				continue;
+			}
+			if ( function_exists( 'wp_kses_post' ) ) {
+				$sanitized[ $key ] = wp_kses_post( $html );
+			} else {
+				$clean             = (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', '', $html );
+				$sanitized[ $key ] = strip_tags( $clean, '<p><br><ul><ol><li><strong><em><code><pre><a><h1><h2><h3><h4><h5><h6><blockquote>' );
+			}
+		}
+		$info->sections = $sanitized;
 		return $info;
-	}
-
-	/**
-	 * 向云桥 API 发送请求。
-	 *
-	 * @param string     $endpoint API 端点（不含 /api/v1/ 前缀）.
-	 * @param array|null $body     POST 请求体（null 则用 GET）.
-	 * @return array|WP_Error 解码后的响应或错误。
-	 */
-	private function api_request( string $endpoint, ?array $body = null ) {
-		$url = self::API_URL . '/' . ltrim( $endpoint, '/' );
-
-		$args = [
-			'timeout' => 10,
-			'headers' => [
-				'Accept' => 'application/json',
-			],
-		];
-
-		if ( null !== $body ) {
-			$args['headers']['Content-Type'] = 'application/json';
-			$args['body']                    = wp_json_encode( $body );
-			$response                        = wp_remote_post( $url, $args );
-		} else {
-			$response = wp_remote_get( $url, $args );
-		}
-
-		if ( is_wp_error( $response ) ) {
-			return $response;
-		}
-
-		$code = wp_remote_retrieve_response_code( $response );
-		if ( 200 !== $code ) {
-			return new WP_Error(
-				'wenpai_bridge_error',
-				sprintf( 'WenPai Bridge API returned %d', $code )
-			);
-		}
-
-		$data = json_decode( wp_remote_retrieve_body( $response ), true );
-		if ( ! is_array( $data ) ) {
-			return new WP_Error(
-				'wenpai_bridge_parse_error',
-				'Invalid JSON response from WenPai Bridge'
-			);
-		}
-
-		return $data;
-	}
-
-	/**
-	 * 将 Markdown 文本转换为 HTML。
-	 *
-	 * 仅处理 API 返回的 changelog 中常见的 Markdown 子集：
-	 * 标题、列表、加粗、斜体、行内代码、链接。
-	 *
-	 * @param string $text Markdown 文本.
-	 * @return string HTML。
-	 */
-	private function markdown_to_html( string $text ): string {
-		if ( empty( $text ) || str_starts_with( trim( $text ), '<' ) ) {
-			return $text;
-		}
-
-		// 去掉 CI 自动生成的冗余标题行（WordPress 弹窗已显示插件名和版本）.
-		$text = preg_replace( '/^##\s+\S+\s+v[\d.]+\s*\n+/m', '', $text );
-		$text = preg_replace( '/^###?\s+What\'s Changed\s*\n+/mi', '', $text );
-
-		$lines = explode( "\n", $text );
-		$html  = '';
-		$in_ul = false;
-
-		foreach ( $lines as $line ) {
-			$trimmed = trim( $line );
-
-			if ( '' === $trimmed ) {
-				if ( $in_ul ) {
-					$html .= "</ul>\n";
-					$in_ul = false;
-				}
-				continue;
-			}
-
-			// 标题 h2-h4.
-			if ( preg_match( '/^(#{2,4})\s+(.+)$/', $trimmed, $m ) ) {
-				if ( $in_ul ) {
-					$html .= "</ul>\n";
-					$in_ul = false;
-				}
-				$level = strlen( $m[1] );
-				$html .= sprintf( "<h%d>%s</h%d>\n", $level, esc_html( $m[2] ), $level );
-				continue;
-			}
-
-			// 无序列表.
-			if ( preg_match( '/^[-*]\s+(.+)$/', $trimmed, $m ) ) {
-				if ( ! $in_ul ) {
-					$html .= "<ul>\n";
-					$in_ul = true;
-				}
-				$html .= '<li>' . $this->inline_markdown( $m[1] ) . "</li>\n";
-				continue;
-			}
-
-			// 普通段落.
-			if ( $in_ul ) {
-				$html .= "</ul>\n";
-				$in_ul = false;
-			}
-			$html .= '<p>' . $this->inline_markdown( $trimmed ) . "</p>\n";
-		}
-
-		if ( $in_ul ) {
-			$html .= "</ul>\n";
-		}
-
-		return $html;
-	}
-
-	/**
-	 * 处理行内 Markdown：加粗、斜体、行内代码、链接。
-	 *
-	 * @param string $text 待处理的 Markdown 文本.
-	 * @return string 转换后的 HTML.
-	 */
-	private function inline_markdown( string $text ): string {
-		$text = esc_html( $text );
-		$text = preg_replace( '/\*\*(.+?)\*\*/', '<strong>$1</strong>', $text );
-		$text = preg_replace( '/\*(.+?)\*/', '<em>$1</em>', $text );
-		$text = preg_replace( '/`(.+?)`/', '<code>$1</code>', $text );
-		$text = preg_replace( '/\[([^\]]+)\]\(([^)]+)\)/', '<a href="$2">$1</a>', $text );
-
-		return $text;
 	}
 }

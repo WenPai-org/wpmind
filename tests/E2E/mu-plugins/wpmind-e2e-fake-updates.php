@@ -70,7 +70,7 @@ add_filter(
 							'slug'         => $slug,
 							'version'      => WPMIND_E2E_FAKE_VERSION,
 							'url'          => 'https://wpcy.com/mind',
-							'package'      => '',
+							'package'      => 'https://updates.wenpai.net/packages/' . $slug . '-' . WPMIND_E2E_FAKE_VERSION . '.zip',
 							'requires'     => '6.4',
 							'tested'       => '7.1',
 							'requires_php' => '8.1',
