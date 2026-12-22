@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: 文派心思（WPMind）
+ * Plugin Name: 文派心思
  * Plugin URI: https://wpcy.com/mind
- * Description: 多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
+ * Description: 文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
  * Version: 0.12.0
  * Author: 文派开源
  * Author URI: https://wpcy.com
@@ -57,6 +57,19 @@ if ( ! defined( 'WPMIND_DB_VERSION' ) ) {
  * @since 1.0.0
  */
 final class WPMind {
+
+	/**
+	 * 全仓调度的 WP-Cron 钩子清单（停用与卸载统一清理）.
+	 *
+	 * @var list<string>
+	 */
+	public const CRON_HOOKS = [
+		'wpmind_refresh_remote_catalog',
+		'wpmind_health_check',
+		'wpmind_generate_auto_meta',
+		'wpmind_generate_alt_text',
+		'wpmind_check_nsfw_attachment',
+	];
 
 	/**
 	 * 单例实例
@@ -843,6 +856,66 @@ final class WPMind {
 	public function is_endpoint_available( string $endpoint_key ): bool {
 		return ( new Provider\EndpointRepository() )->get( $endpoint_key )->is_usable();
 	}
+
+	/**
+	 * 清理当前站点的全部 WPMind Cron 定时任务（含带参单次事件）.
+	 */
+	public static function clear_scheduled_hooks(): void {
+		$hooks = [
+			'wpmind_refresh_remote_catalog',
+			'wpmind_health_check',
+			'wpmind_generate_auto_meta',
+			'wpmind_generate_alt_text',
+			'wpmind_check_nsfw_attachment',
+		];
+		foreach ( $hooks as $hook ) {
+			if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+				wp_clear_scheduled_hook( $hook );
+			}
+			if ( function_exists( 'wp_unschedule_hook' ) ) {
+				wp_unschedule_hook( $hook );
+			}
+		}
+	}
+
+	/**
+	 * 插件停用清理：移除重写规则并清理全部 5 个 Cron 钩子（覆盖单站与多站点网络级停用）.
+	 *
+	 * @param bool $network_wide 是否为多站点网络级停用.
+	 */
+	public static function deactivate( bool $network_wide = false ): void {
+		\WPMind\Core\RewriteFlush::on_deactivate();
+		self::clear_scheduled_hooks();
+
+		if (
+			$network_wide
+			&& function_exists( 'is_multisite' )
+			&& is_multisite()
+			&& function_exists( 'get_sites' )
+			&& function_exists( 'switch_to_blog' )
+			&& function_exists( 'restore_current_blog' )
+		) {
+			$batch  = 100;
+			$offset = 0;
+			do {
+				$sites = get_sites(
+					[
+						'fields' => 'ids',
+						'number' => $batch,
+						'offset' => $offset,
+					]
+				);
+				foreach ( $sites as $site_id ) {
+					switch_to_blog( (int) $site_id );
+					\WPMind\Core\RewriteFlush::on_deactivate();
+					self::clear_scheduled_hooks();
+					restore_current_blog();
+				}
+				$got     = count( $sites );
+				$offset += $batch;
+			} while ( $got === $batch );
+		}
+	}
 }
 
 /**
@@ -937,14 +1010,15 @@ add_filter( 'cron_schedules', array( '\WPMind\Provider\Health\HealthChecker', 'c
 /**
  * 插件停用钩子
  *
+ * @param bool $network_wide 是否为多站点网络级停用.
  * @since 1.1.0
  */
-function deactivate(): void {
+function deactivate( bool $network_wide = false ): void {
 	// Drop the stored rules; core rebuilds them without WPMind routes on the next request.
 	// Flushing here would write the still-registered routes back.
-	\WPMind\Core\RewriteFlush::on_deactivate();
+	WPMind::deactivate( $network_wide );
 }
-register_deactivation_hook( WPMIND_PLUGIN_FILE, __NAMESPACE__ . '\\deactivate' );
+register_deactivation_hook( WPMIND_PLUGIN_FILE, [ WPMind::class, 'deactivate' ] );
 
 // 初始化插件
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\wpmind' );
