@@ -63,6 +63,25 @@ final class NetworkBootstrap {
 		add_filter( 'wp_ai_client_prevent_prompt', [ self::class, 'filter_prevent_prompt' ], 10, 2 );
 		add_filter( 'wp_ai_client_prevent_embedding', [ self::class, 'filter_prevent_embedding' ], 10, 2 );
 
+		// MULTISITE-STD-2026-20 M1: wp_delete_site cleanup and server-side lock tamper protection.
+		MultisiteStore::register_cleanup_hook();
+		foreach ( [
+			'wpmind_default_provider',
+			'wpmind_request_timeout',
+			'wpmind_cloud_mode',
+			'wpmind_exact_cache_enabled',
+			'wpmind_exact_cache_default_ttl',
+		] as $m1_scalar_option ) {
+			add_filter(
+				'pre_update_option_' . $m1_scalar_option,
+				[ MultisiteStore::class, 'enforce_subsite_option_save' ],
+				10,
+				3
+			);
+		}
+		add_filter( 'pre_update_option_wpmind_routing_settings', [ MultisiteStore::class, 'enforce_subsite_routing_save' ], 10, 2 );
+		add_filter( 'pre_update_option_wpmind_budget_settings', [ MultisiteStore::class, 'enforce_subsite_budget_save' ], 10, 2 );
+
 		self::$initialized = true;
 	}
 
@@ -73,6 +92,7 @@ final class NetworkBootstrap {
 	 */
 	public static function reset(): void {
 		self::$initialized = false;
+		MultisiteStore::reset_for_tests();
 	}
 
 	/**

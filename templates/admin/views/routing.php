@@ -11,6 +11,8 @@ use WPMind\Admin\AdminIcons;
 use WPMind\Admin\AdminPage;
 use WPMind\Failover\FailoverManager;
 use WPMind\Modules\CostControl\UsageTracker;
+use WPMind\Multisite\MultisiteStore;
+use WPMind\Multisite\MultisiteUI;
 use WPMind\Provider\EndpointRepository;
 
 ( static function (): void {
@@ -115,6 +117,19 @@ use WPMind\Provider\EndpointRepository;
 
 <div class="wpmind-routing-panel">
 	<div class="wenpai-stack">
+		<?php
+		MultisiteUI::render_scope_banner(
+			false,
+			[
+				'wpmind_routing_strategy',
+				'wpmind_request_timeout',
+				'wpmind_default_provider',
+			]
+		);
+		$lock_strategy = MultisiteStore::is_key_locked( 'wpmind_routing_strategy' );
+		$lock_timeout  = MultisiteStore::is_key_locked( 'wpmind_request_timeout' );
+		$lock_provider = MultisiteStore::is_key_locked( 'wpmind_default_provider' );
+		?>
 		<?php // ---- 卡 1：路由参数 ---- ?>
 		<form method="post" action="options.php" id="wpmind-routing-params-form">
 			<?php
@@ -127,15 +142,16 @@ use WPMind\Provider\EndpointRepository;
 			);
 			?>
 			<div class="wenpai-field wenpai-field--row field">
-				<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '路由策略', 'wpmind' ); ?></span></div>
+				<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '路由策略', 'wpmind' ); ?></span><?php echo MultisiteUI::provenance_badge_html( 'wpmind_routing_strategy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 				<div class="field-ctl">
 					<?php
 					Wenpai_Admin_UI::seg_radio(
 						[
-							'name'  => 'routing_strategy',
-							'value' => $current_strategy,
-							'items' => $strategy_items,
-							'label' => __( '路由策略', 'wpmind' ),
+							'name'     => 'routing_strategy',
+							'value'    => $current_strategy,
+							'items'    => $strategy_items,
+							'label'    => __( '路由策略', 'wpmind' ),
+							'disabled' => $lock_strategy,
 						]
 					);
 					?>
@@ -144,17 +160,17 @@ use WPMind\Provider\EndpointRepository;
 			</div>
 
 			<div class="wenpai-field wenpai-field--row field">
-				<div class="field-label"><label class="wenpai-field__label" for="wpmind_request_timeout"><?php esc_html_e( '请求超时', 'wpmind' ); ?></label></div>
+				<div class="field-label"><label class="wenpai-field__label" for="wpmind_request_timeout"><?php esc_html_e( '请求超时', 'wpmind' ); ?></label><?php echo MultisiteUI::provenance_badge_html( 'wpmind_request_timeout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 				<div class="field-ctl">
-					<input type="number" class="wpmind-num" id="wpmind_request_timeout" name="wpmind_request_timeout" value="<?php echo esc_attr( (string) $request_timeout ); ?>" min="10" max="300" step="1">
+					<input type="number" class="wpmind-num" id="wpmind_request_timeout" name="wpmind_request_timeout" value="<?php echo esc_attr( (string) $request_timeout ); ?>" min="10" max="300" step="1"<?php disabled( $lock_timeout ); ?>>
 					<p class="wenpai-field__desc"><?php esc_html_e( '单次上游请求超时秒数（建议 60–120），超时自动故障转移。', 'wpmind' ); ?></p>
 				</div>
 			</div>
 
 			<div class="wenpai-field wenpai-field--row field">
-				<div class="field-label"><label class="wenpai-field__label" for="wpmind_default_provider"><?php esc_html_e( '默认服务', 'wpmind' ); ?></label></div>
+				<div class="field-label"><label class="wenpai-field__label" for="wpmind_default_provider"><?php esc_html_e( '默认服务', 'wpmind' ); ?></label><?php echo MultisiteUI::provenance_badge_html( 'wpmind_default_provider' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 				<div class="field-ctl">
-					<select id="wpmind_default_provider" name="wpmind_default_provider">
+					<select id="wpmind_default_provider" name="wpmind_default_provider"<?php disabled( $lock_provider ); ?>>
 						<option value=""><?php esc_html_e( '自动按路由选择', 'wpmind' ); ?></option>
 						<?php
 						foreach ( $endpoints as $ep_key => $ep_info ) :

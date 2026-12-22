@@ -54,8 +54,8 @@ final class NetworkAdminPage {
 
 		add_submenu_page(
 			'settings.php',
-			__( 'WPMind 多站点共享密钥池与额度账本', 'wpmind' ),
-			__( 'WPMind 网络池', 'wpmind' ),
+			__( '文派心思 · 文派多站点共享密钥池与额度账本', 'wpmind' ),
+			__( '文派心思多站点', 'wpmind' ),
 			'manage_network_options',
 			self::MENU_SLUG,
 			[ self::class, 'render_page' ]
@@ -120,6 +120,23 @@ final class NetworkAdminPage {
 			}
 		}
 
+		if ( isset( $post['ms_defaults'] ) && is_array( $post['ms_defaults'] ) ) {
+			MultisiteStore::save_network_values( $post['ms_defaults'] );
+		}
+
+		if ( ! empty( $post['_wpmind_m1_locks_present'] ) || array_key_exists( '_wenpai_locked_keys', $post ) ) {
+			$raw_locks = isset( $post['_wenpai_locked_keys'] ) && is_array( $post['_wenpai_locked_keys'] )
+				? array_values( array_map( 'strval', $post['_wenpai_locked_keys'] ) )
+				: [];
+			MultisiteStore::set_locked_keys( $raw_locks );
+		}
+
+		if ( array_key_exists( '_wenpai_hide_subsite_menu', $post ) ) {
+			$raw_hide = sanitize_text_field( (string) $post['_wenpai_hide_subsite_menu'] );
+			$hidden   = in_array( strtolower( trim( $raw_hide ) ), [ '1', 'true', 'yes', 'on' ], true );
+			MultisiteStore::set_subsite_menu_hidden( $hidden );
+		}
+
 		return [
 			'saved'            => true,
 			'updated_subsites' => $updated_subsites,
@@ -181,8 +198,9 @@ final class NetworkAdminPage {
 			? network_admin_url( 'edit.php?action=' . self::EDIT_ACTION )
 			: 'edit.php?action=' . self::EDIT_ACTION;
 
-		echo '<div class="wrap">';
-		echo '<h1>' . esc_html__( 'WPMind 多站点共享密钥池与子站额度账本', 'wpmind' ) . '</h1>';
+		echo '<div class="wrap wenpai-app">';
+		echo '<h1>' . esc_html__( '文派心思 · 文派多站点共享密钥池与子站额度账本', 'wpmind' ) . '</h1>';
+		MultisiteUI::render_scope_banner( true );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice flag.
 		if ( isset( $_GET['updated'] ) && 'true' === $_GET['updated'] ) {
@@ -217,7 +235,11 @@ final class NetworkAdminPage {
 		}
 		echo '</select></td></tr></tbody></table>';
 
-		echo '<h2>' . esc_html__( '2. 网络共享密钥池（加密存储 · 子站零明文泄漏）', 'wpmind' ) . '</h2>';
+		MultisiteUI::render_network_defaults_section( $definitions );
+		echo '<h2>' . esc_html__( '3. 子站菜单可见性（文派多站点）', 'wpmind' ) . '</h2>';
+		MultisiteUI::render_hide_subsite_menu_row();
+
+		echo '<h2>' . esc_html__( '4. 网络共享密钥池（加密存储 · 子站零明文泄漏）', 'wpmind' ) . '</h2>';
 		echo '<table class="widefat striped"><thead><tr>';
 		echo '<th>' . esc_html__( '服务商', 'wpmind' ) . '</th>';
 		echo '<th>' . esc_html__( '启用共享', 'wpmind' ) . '</th>';
@@ -249,7 +271,7 @@ final class NetworkAdminPage {
 		}
 		echo '</tbody></table>';
 
-		echo '<h2>' . esc_html( sprintf( /* translators: %s: YYYY-MM month */ __( '3. 本月跨子站消耗概览 (%s)', 'wpmind' ), (string) $net_usage['month'] ) ) . '</h2>';
+		echo '<h2>' . esc_html( sprintf( /* translators: %s: YYYY-MM month */ __( '5. 本月跨子站消耗概览 (%s)', 'wpmind' ), (string) $net_usage['month'] ) ) . '</h2>';
 		$totals = $net_usage['totals'];
 		echo '<p>' . esc_html(
 			sprintf(

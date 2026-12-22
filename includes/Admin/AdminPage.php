@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WPMind\Admin;
 
+use WPMind\Multisite\MultisiteStore;
 use WPMind\Provider\EndpointRepository;
 use WPMind\Provider\KeyRotation;
 use WPMind\Provider\Secrets;
@@ -158,6 +159,10 @@ final class AdminPage {
 	 * 添加管理菜单（kit 顶级中枢菜单；kit 未加载时退回 options 页）
 	 */
 	public function add_admin_menu(): void {
+		if ( MultisiteStore::should_hide_subsite_menu() ) {
+			return;
+		}
+
 		$display = SuiteIntegration::display();
 		$label   = $display['menu_label'];
 		$title   = $display['brand'];
