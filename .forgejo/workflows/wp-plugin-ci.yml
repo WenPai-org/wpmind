@@ -22,7 +22,7 @@ jobs:
         run: |
           # 如果仓库有自定义 phpcs 配置则使用，否则用默认 WordPress 标准
           if [ -f phpcs.xml ] || [ -f phpcs.xml.dist ] || [ -f .phpcs.xml ] || [ -f .phpcs.xml.dist ]; then
-            phpcs .
+            phpcs --report=summary .
           else
             phpcs --standard=WordPress-Extra \
               --extensions=php \
