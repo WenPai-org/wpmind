@@ -2,7 +2,7 @@ const { expect } = require('@playwright/test');
 
 /** 打开 WPMind 后台「模块」视图（4.0 壳：?page=wpmind&tab=modules）。 */
 async function openModulesTab(page) {
-	await page.goto('/wp-admin/admin.php?page=wpmind&tab=modules');
+	await page.goto('/wp-admin/admin.php?page=wpmind&tab=modules', { waitUntil: 'domcontentloaded' });
 	await expect(page.locator('.wenpai-app .wpmind-module-item').first()).toBeVisible();
 }
 
