@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "slug": "wpmind",
+  "name_zh": "文派心思",
+  "name_en": "WPMind",
+  "tagline_zh": "多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wenpai",
+  "multisite_profile": "M1",
+  "lifecycle": "active",
+  "version": "0.12.0",
+  "requires_wp": "6.5",
+  "tested_wp": "7.2",
+  "requires_php": "8.1",
+  "urls": {
+    "home": "https://wpcy.com/mind",
+    "docs": "https://wpcy.com/document",
+    "support": "https://meta.cyberforums.com/new-topic?category_id=2&tags=wpmind"
+  },
+  "affiliated_plugins": [
+    "wp-china-yes",
+    "wpbridge",
+    "wpbee",
+    "wpslug",
+    "bisheng"
+  ],
+  "include_paths": [
+    "wpmind.php",
+    "uninstall.php",
+    "readme.txt",
+    "LICENSE",
+    "assets",
+    "includes",
+    "languages",
+    "lib",
+    "modules",
+    "templates"
+  ]
+}

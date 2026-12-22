@@ -86,12 +86,16 @@ trait DiagnosticsTrait {
 	 * @return string
 	 */
 	public static function wpbee_settings_url(): string {
-		if ( class_exists( 'Wenpai_Admin_Menu', false ) ) {
-			if ( function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
-				$url = (string) \Wenpai_Admin_Menu::plugin_url( 'wpbee' );
-				if ( '' !== $url ) {
-					return $url;
-				}
+		if ( ! class_exists( 'Wenpai_Admin_Menu', false ) && defined( 'WPMIND_PLUGIN_DIR' ) ) {
+			$menu_kit = WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/class-wenpai-admin-menu.php';
+			if ( is_readable( $menu_kit ) ) {
+				require_once $menu_kit;
+			}
+		}
+		if ( class_exists( 'Wenpai_Admin_Menu', false ) && function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
+			$url = (string) \Wenpai_Admin_Menu::plugin_url( 'wpbee' );
+			if ( '' !== $url ) {
+				return $url;
 			}
 			$direct = (string) \Wenpai_Admin_Menu::url( 'wpbee' );
 			if ( '' !== $direct ) {
@@ -104,8 +108,10 @@ trait DiagnosticsTrait {
 				return $resolved;
 			}
 		}
-		$fallback = 'admin.php?page=wpbee';
-		return function_exists( 'admin_url' ) ? (string) admin_url( $fallback ) : $fallback;
+		if ( function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
+			return (string) add_query_arg( [ 'page' => 'wpbee' ], admin_url() );
+		}
+		return '?page=wpbee';
 	}
 
 	/**

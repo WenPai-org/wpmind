@@ -271,4 +271,57 @@ trait UsageAndImageHooksTrait {
 
 		return null;
 	}
+
+	/**
+	 * 清理当前站点的全部 WPMind Cron 定时任务（含带参单次事件）.
+	 */
+	public static function clear_scheduled_hooks(): void {
+		foreach ( self::CRON_HOOKS as $hook ) {
+			if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+				wp_clear_scheduled_hook( $hook );
+			}
+			if ( function_exists( 'wp_unschedule_hook' ) ) {
+				wp_unschedule_hook( $hook );
+			}
+		}
+	}
+
+	/**
+	 * 插件停用清理：移除重写规则并清理全部 5 个 Cron 钩子（覆盖单站与多站点网络级停用）.
+	 *
+	 * @param bool $network_wide 是否为多站点网络级停用.
+	 */
+	public static function deactivate( bool $network_wide = false ): void {
+		\WPMind\Core\RewriteFlush::on_deactivate();
+		self::clear_scheduled_hooks();
+
+		if (
+			$network_wide
+			&& function_exists( 'is_multisite' )
+			&& is_multisite()
+			&& function_exists( 'get_sites' )
+			&& function_exists( 'switch_to_blog' )
+			&& function_exists( 'restore_current_blog' )
+		) {
+			$batch  = 100;
+			$offset = 0;
+			do {
+				$sites = get_sites(
+					[
+						'fields' => 'ids',
+						'number' => $batch,
+						'offset' => $offset,
+					]
+				);
+				foreach ( $sites as $site_id ) {
+					switch_to_blog( (int) $site_id );
+					\WPMind\Core\RewriteFlush::on_deactivate();
+					self::clear_scheduled_hooks();
+					restore_current_blog();
+				}
+				$got     = count( $sites );
+				$offset += $batch;
+			} while ( $got === $batch );
+		}
+	}
 }

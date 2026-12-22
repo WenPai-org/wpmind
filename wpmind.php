@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: 文派心思（WPMind）
+ * Plugin Name: 文派心思
  * Plugin URI: https://wpcy.com/mind
- * Description: 多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
+ * Description: 文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。
  * Version: 0.12.0
  * Author: 文派开源
  * Author URI: https://wpcy.com
@@ -84,6 +84,20 @@ spl_autoload_register(
  * @since 1.0.0
  */
 final class WPMind {
+
+	/**
+	 * 全仓调度的 WP-Cron 钩子清单（停用与卸载统一清理）.
+	 *
+	 * @var list<string>
+	 */
+	public const CRON_HOOKS = [
+		'wpmind_refresh_remote_catalog',
+		'wpmind_health_check',
+		'wpmind_generate_auto_meta',
+		'wpmind_generate_alt_text',
+		'wpmind_check_nsfw_attachment',
+	];
+
 
 	use Bootstrap\EndpointAndRoutingTrait;
 	use Bootstrap\UsageAndImageHooksTrait;
@@ -414,14 +428,15 @@ add_filter( 'cron_schedules', array( '\WPMind\Provider\Health\HealthChecker', 'c
 /**
  * 插件停用钩子
  *
+ * @param bool $network_wide 是否为多站点网络级停用.
  * @since 1.1.0
  */
-function deactivate(): void {
+function deactivate( bool $network_wide = false ): void {
 	// Drop the stored rules; core rebuilds them without WPMind routes on the next request.
 	// Flushing here would write the still-registered routes back.
-	\WPMind\Core\RewriteFlush::on_deactivate();
+	WPMind::deactivate( $network_wide );
 }
-register_deactivation_hook( WPMIND_PLUGIN_FILE, __NAMESPACE__ . '\\deactivate' );
+register_deactivation_hook( WPMIND_PLUGIN_FILE, [ WPMind::class, 'deactivate' ] );
 
 // 初始化插件
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\wpmind' );

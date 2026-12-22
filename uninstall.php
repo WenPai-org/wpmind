@@ -19,6 +19,23 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * 清理单个站点的所有 WPMind 数据
  */
 function wpmind_cleanup_site_data(): void {
+	// 清理当前站点全部已调度的 WPMind Cron 定时任务（含带参单次事件）.
+	$wpmind_cron_hooks = [
+		'wpmind_refresh_remote_catalog',
+		'wpmind_health_check',
+		'wpmind_generate_auto_meta',
+		'wpmind_generate_alt_text',
+		'wpmind_check_nsfw_attachment',
+	];
+	foreach ( $wpmind_cron_hooks as $wpmind_cron_hook ) {
+		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+			wp_clear_scheduled_hook( $wpmind_cron_hook );
+		}
+		if ( function_exists( 'wp_unschedule_hook' ) ) {
+			wp_unschedule_hook( $wpmind_cron_hook );
+		}
+	}
+
 	// 删除所有插件选项
 	$options = [
 		// 核心设置
