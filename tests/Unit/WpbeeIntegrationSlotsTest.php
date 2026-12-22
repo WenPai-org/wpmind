@@ -235,6 +235,10 @@ final class WpbeeIntegrationSlotsTest extends TestCase {
 	public function test_templates_pass_syntax_and_copy_and_style_rules(): void {
 		$files = [
 			WPMIND_PLUGIN_DIR . 'includes/Admin/SuiteIntegration.php',
+			WPMIND_PLUGIN_DIR . 'includes/Admin/SuiteIntegration/DiagnosticsTrait.php',
+			WPMIND_PLUGIN_DIR . 'includes/Admin/SuiteIntegration/QuotaPanelTrait.php',
+			WPMIND_PLUGIN_DIR . 'includes/Admin/SuiteIntegration/CloudProvisionTrait.php',
+			WPMIND_PLUGIN_DIR . 'includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php',
 			WPMIND_PLUGIN_DIR . 'templates/admin/views/modules.php',
 			WPMIND_PLUGIN_DIR . 'templates/admin/views/tools.php',
 			WPMIND_PLUGIN_DIR . 'modules/api-gateway/templates/settings.php',
