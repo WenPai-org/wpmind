@@ -996,7 +996,19 @@ require_once WPMIND_PLUGIN_DIR . 'includes/class-wenpai-updater.php';
 if ( file_exists( WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php' ) ) {
 	require_once WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php';
 }
-new \WPMind_Updater( WPMIND_PLUGIN_BASENAME, WPMIND_VERSION );
+if ( file_exists( WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/core/load.php' ) ) {
+	require_once WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/core/load.php';
+}
+
+/**
+ * Register WPMind Cloud Bridge self-updater after PluginCore SemVer boot (priority 0).
+ *
+ * @since 0.16.0
+ */
+function register_updater(): void {
+	new \WPMind_Updater( WPMIND_PLUGIN_BASENAME, WPMIND_VERSION );
+}
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\register_updater', 5 );
 
 // 加载 Provider 注册模块
 require_once WPMIND_PLUGIN_DIR . 'includes/Providers/register.php';
