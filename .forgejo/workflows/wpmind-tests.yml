@@ -175,6 +175,12 @@ jobs:
           CORE_FROM_GIT=0
           for attempt in 1 2 3; do
             rm -rf "${CORE_DIR}"
+            mkdir -p "${CORE_DIR}"
+            if curl --http1.1 -fsSL --retry 2 --connect-timeout 15 --max-time 120 "https://downloads.wenpai.net/release/wordpress-${WP_CORE_TAG}.tar.gz" \
+              | tar -xz --strip-components=1 -C "${CORE_DIR}"; then
+              break
+            fi
+            rm -rf "${CORE_DIR}"
             if GIT_CONFIG_GLOBAL=/dev/null git -C "${ASSET_DIR}" clone --quiet --depth=1 --branch "${WP_CORE_TAG}" \
               https://feicode.com/WordPress/WordPress.git "${CORE_DIR}"; then
               CORE_FROM_GIT=1
@@ -188,7 +194,7 @@ jobs:
             fi
             rm -rf "${CORE_DIR}"
             mkdir -p "${CORE_DIR}"
-            if curl -fsSL --retry 2 "https://downloads.wordpress.org/release/wordpress-${WP_CORE_TAG}.tar.gz" \
+            if curl --http1.1 -fsSL --retry 2 --connect-timeout 15 --max-time 180 "https://downloads.wordpress.org/release/wordpress-${WP_CORE_TAG}.tar.gz" \
               | tar -xz --strip-components=1 -C "${CORE_DIR}"; then
               break
             fi
