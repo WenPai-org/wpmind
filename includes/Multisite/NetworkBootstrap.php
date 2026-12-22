@@ -64,7 +64,12 @@ final class NetworkBootstrap {
 		add_filter( 'wp_ai_client_prevent_embedding', [ self::class, 'filter_prevent_embedding' ], 10, 2 );
 
 		// MULTISITE-STD-2026-20 M1: wp_delete_site cleanup and server-side lock tamper protection.
-		MultisiteStore::register_cleanup_hook();
+		// Defer PluginCore boot until after plugins_loaded@1 SemVer arbitration in live WordPress.
+		if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'plugins_loaded' ) ) {
+			add_action( 'plugins_loaded', [ MultisiteStore::class, 'register_cleanup_hook' ], 12 );
+		} else {
+			MultisiteStore::register_cleanup_hook();
+		}
 		foreach ( [
 			'wpmind_default_provider',
 			'wpmind_request_timeout',
