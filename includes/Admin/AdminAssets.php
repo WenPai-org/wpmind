@@ -48,7 +48,19 @@ final class AdminAssets {
 	public function enqueue_admin_assets( string $hook_suffix ): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin page check.
 		$current_page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : '';
-		$owns_page    = 'wpmind' === $current_page
+		if ( function_exists( 'is_network_admin' ) && is_network_admin() && 'wpmind-network' === $current_page ) {
+			if ( class_exists( 'Wenpai_Admin_Loader', false ) ) {
+				\Wenpai_Admin_Loader::enqueue(
+					[
+						'full' => true,
+						'body' => 'wpmind-admin',
+					]
+				);
+			}
+			return;
+		}
+
+		$owns_page = 'wpmind' === $current_page
 			&& class_exists( 'Wenpai_Admin_Menu', false )
 			&& \Wenpai_Admin_Menu::owns_page( 'wpmind' );
 

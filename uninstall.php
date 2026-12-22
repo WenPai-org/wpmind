@@ -26,6 +26,7 @@ function wpmind_cleanup_site_data(): void {
 		'wpmind_generate_auto_meta',
 		'wpmind_generate_alt_text',
 		'wpmind_check_nsfw_attachment',
+		'wenpai_core_beacon_wpmind',
 	];
 	foreach ( $wpmind_cron_hooks as $wpmind_cron_hook ) {
 		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
@@ -91,9 +92,15 @@ function wpmind_cleanup_site_data(): void {
 		'wpmind_exact_cache_index',
 		'wpmind_exact_cache_stats',
 		'wpmind_exact_cache_daily_stats',
-		// 激活标记
+		// 激活标记与多站点/隐私/演示夹具选项.
 		'wpmind_flush_rewrite_rules',
 		'wpmind_db_version',
+		'wpmind_ms_store',
+		'wpmind_telemetry_opt_in',
+		'wpmind_eco_services',
+		'_wpmind_demo_backup',
+		'_wpmind_demo_state',
+		'_wpmind_demo_meta',
 	];
 
 	// Only delete connector mirrors whose value equals the WPMind key.
@@ -254,13 +261,15 @@ if ( is_multisite() ) {
 		$wpmind_offset += $wpmind_batch;
 	} while ( $wpmind_got === $wpmind_batch );
 
-	// 清理多站点网络级共享密钥池、网络策略与跨子站额度账本数据表.
+	// 清理多站点网络级共享密钥池、网络策略、M1 存储与跨子站额度账本数据表.
 	foreach ( [
 		'wpmind_network_providers',
 		'wpmind_network_policy',
 		'wpmind_network_ledger_schema_version',
 		'wpmind_network_usage_fallback',
 		'wpmind_subsite_budgets_fallback',
+		'wpmind_ms_store',
+		'wenpai_core_hide_subsite_menu_wpmind',
 	] as $wpmind_site_option ) {
 		if ( function_exists( 'delete_site_option' ) ) {
 			delete_site_option( $wpmind_site_option );

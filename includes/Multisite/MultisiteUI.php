@@ -1,0 +1,333 @@
+<?php
+/**
+ * Multisite M1 UI helpers (scope banner, field provenance badge, lock toggle, hide-menu row).
+ *
+ * Delegates rendering to wenpai-admin-ui v0.16.2 multisite primitives with safe HTML fallbacks.
+ *
+ * @package WPMind\Multisite
+ * @since   0.16.0
+ */
+
+declare(strict_types=1);
+
+namespace WPMind\Multisite;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders MULTISITE-STD-2026-20 scope banners, provenance pills, and inline lock controls.
+ */
+final class MultisiteUI {
+
+	/**
+	 * Human-readable catalog of M1 lockable fields.
+	 *
+	 * @return array<string, array{label: string, group: string}>
+	 */
+	public static function lock_catalog(): array {
+		return [
+			'wpmind_default_provider'         => [
+				'label' => __( '默认模型服务商', 'wpmind' ),
+				'group' => __( '模型与路由', 'wpmind' ),
+			],
+			'wpmind_request_timeout'          => [
+				'label' => __( 'AI 请求超时上限（秒）', 'wpmind' ),
+				'group' => __( '模型与路由', 'wpmind' ),
+			],
+			'wpmind_routing_strategy'         => [
+				'label' => __( '智能路由策略', 'wpmind' ),
+				'group' => __( '模型与路由', 'wpmind' ),
+			],
+			'wpmind_cloud_mode'               => [
+				'label' => __( '心思 AI 混用策略', 'wpmind' ),
+				'group' => __( '模型与路由', 'wpmind' ),
+			],
+			'wpmind_exact_cache_enabled'      => [
+				'label' => __( '精确缓存开关', 'wpmind' ),
+				'group' => __( '缓存', 'wpmind' ),
+			],
+			'wpmind_exact_cache_default_ttl'  => [
+				'label' => __( '精确缓存默认有效期（秒）', 'wpmind' ),
+				'group' => __( '缓存', 'wpmind' ),
+			],
+			'wpmind_budget_enforcement_mode'  => [
+				'label' => __( '子站预算超限策略', 'wpmind' ),
+				'group' => __( '预算与额度', 'wpmind' ),
+			],
+			'wpmind_budget_monthly_limit_cny' => [
+				'label' => __( '子站月度预算上限（CNY）', 'wpmind' ),
+				'group' => __( '预算与额度', 'wpmind' ),
+			],
+			'wpmind_budget_monthly_limit_usd' => [
+				'label' => __( '子站月度预算上限（USD）', 'wpmind' ),
+				'group' => __( '预算与额度', 'wpmind' ),
+			],
+		];
+	}
+
+	/**
+	 * Build Network Admin settings page URL.
+	 *
+	 * @param array<string, string> $args Optional extra query args.
+	 * @return string
+	 */
+	public static function network_settings_url( array $args = [] ): string {
+		$query = array_merge( [ 'page' => NetworkAdminPage::MENU_SLUG ], $args );
+		if ( function_exists( 'network_admin_url' ) && function_exists( 'add_query_arg' ) ) {
+			return (string) add_query_arg( $query, network_admin_url( 'settings.php' ) );
+		}
+		return 'settings.php?' . http_build_query( $query );
+	}
+
+	/**
+	 * Resolve field provenance source for subsite display.
+	 *
+	 * @param string $key Option key.
+	 * @return string 'constant'|'network_locked'|'site_override'|'network_default'
+	 */
+	public static function field_provenance( string $key ): string {
+		$consts = MultisiteStore::constant_map();
+		if ( isset( $consts[ $key ] ) && defined( $consts[ $key ] ) ) {
+			return 'constant';
+		}
+		if ( MultisiteStore::is_key_locked( $key ) ) {
+			return 'network_locked';
+		}
+
+		$store    = MultisiteStore::store();
+		$site_raw = null !== $store ? $store->read_raw( false ) : [];
+		if ( array_key_exists( $key, $site_raw ) ) {
+			return 'site_override';
+		}
+
+		$sentinel = '__wpmind_opt_missing__';
+		$site_val = function_exists( 'get_option' ) ? get_option( $key, $sentinel ) : $sentinel;
+		if ( $sentinel !== $site_val ) {
+			return 'site_override';
+		}
+
+		return 'network_default';
+	}
+
+	/**
+	 * Summarize locked, inherited, and overridden counts for a set of keys.
+	 *
+	 * @param string[] $keys Option keys to inspect.
+	 * @return array{locked: int, inherited: int, overridden: int}
+	 */
+	public static function provenance_summary( array $keys = [] ): array {
+		$target = [] !== $keys ? $keys : MultisiteStore::LOCKABLE_KEYS;
+		$counts = [
+			'locked'     => 0,
+			'inherited'  => 0,
+			'overridden' => 0,
+		];
+		foreach ( $target as $key ) {
+			$src = self::field_provenance( $key );
+			if ( 'network_locked' === $src || 'constant' === $src ) {
+				++$counts['locked'];
+			} elseif ( 'site_override' === $src ) {
+				++$counts['overridden'];
+			} else {
+				++$counts['inherited'];
+			}
+		}
+		return $counts;
+	}
+
+	/**
+	 * Render compact multisite scope banner (Network Admin or Subsite Admin).
+	 *
+	 * @param bool     $is_network Whether rendering in Network Admin.
+	 * @param string[] $keys       Optional keys to count for subsite summary.
+	 * @return void
+	 */
+	public static function render_scope_banner( bool $is_network = false, array $keys = [] ): void {
+		if ( ! $is_network && ! NetworkPool::is_multisite_enabled() ) {
+			return;
+		}
+		$args = [
+			'scope' => $is_network ? 'network' : 'site',
+		];
+		if ( $is_network ) {
+			$args['title'] = __( '文派多站点全网默认策略', 'wpmind' );
+			$args['desc']  = __( '此处保存作为全网默认策略；勾选「锁定全网」的字段将禁止子站修改。', 'wpmind' );
+		} else {
+			$summary                 = self::provenance_summary( $keys );
+			$args['title']           = __( '当前子站配置（文派多站点）', 'wpmind' );
+			$args['locked_count']    = $summary['locked'];
+			$args['inherited_count'] = $summary['inherited'];
+			$args['network_url']     = self::network_settings_url();
+			$args['network_label']   = __( '前往网络设置', 'wpmind' );
+		}
+
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::multisite_scope_banner( $args );
+			return;
+		}
+
+		echo '<div class="notice notice-info" data-wenpai-ms-scope="' . esc_attr( (string) $args['scope'] ) . '"><p>' . esc_html( (string) $args['title'] ) . '</p></div>';
+	}
+
+	/**
+	 * Return field provenance badge HTML for subsite fields.
+	 *
+	 * @param string $key Option key.
+	 * @return string
+	 */
+	public static function provenance_badge_html( string $key ): string {
+		if ( ! NetworkPool::is_multisite_enabled() ) {
+			return '';
+		}
+		if ( function_exists( 'is_network_admin' ) && is_network_admin() ) {
+			return '';
+		}
+		$source = self::field_provenance( $key );
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			return (string) \Wenpai_Admin_UI::field_provenance_badge_html( $source );
+		}
+		$labels = [
+			'constant'        => __( '常量锁定', 'wpmind' ),
+			'network_locked'  => __( '网络已锁定', 'wpmind' ),
+			'site_override'   => __( '子站自定义', 'wpmind' ),
+			'network_default' => __( '继承网络默认', 'wpmind' ),
+		];
+		$label  = $labels[ $source ] ?? $labels['network_default'];
+		return '<span class="wenpai-ms-provenance" data-wenpai-provenance="' . esc_attr( $source ) . '">' . esc_html( $label ) . '</span>';
+	}
+
+	/**
+	 * Return inline network-lock checkbox HTML for Network Admin rows.
+	 *
+	 * @param string $key Field key to lock network-wide.
+	 * @return string
+	 */
+	public static function lock_toggle_html( string $key ): string {
+		$locked = MultisiteStore::is_key_locked( $key );
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			return (string) \Wenpai_Admin_UI::network_lock_toggle_html( $key, $locked, '_wenpai_locked_keys[]' );
+		}
+		return '<label><input type="checkbox" name="_wenpai_locked_keys[]" value="' . esc_attr( $key ) . '"' . ( $locked ? ' checked="checked"' : '' ) . ' /> ' . esc_html__( '锁定全网', 'wpmind' ) . '</label>';
+	}
+
+	/**
+	 * Render standard Network Admin toggle row for hiding subsite plugin menu.
+	 *
+	 * @return void
+	 */
+	public static function render_hide_subsite_menu_row(): void {
+		$hidden = MultisiteStore::is_subsite_menu_hidden();
+		$args   = [
+			'name'    => '_wenpai_hide_subsite_menu',
+			'id'      => 'wpmind-hide-subsite-menu',
+			'checked' => $hidden,
+			'title'   => __( '对子站管理员隐藏文派心思后台菜单', 'wpmind' ),
+			'desc'    => __( '开启后子站管理员无法看到本插件菜单，文派多站点超级管理员仍可正常访问。', 'wpmind' ),
+		];
+
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::network_hide_subsite_menu_row( $args );
+			return;
+		}
+
+		echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row">' . esc_html( $args['title'] ) . '</th><td>';
+		echo '<input type="hidden" name="_wenpai_hide_subsite_menu" value="0" />';
+		echo '<label><input type="checkbox" id="wpmind-hide-subsite-menu" name="_wenpai_hide_subsite_menu" value="1"' . ( $hidden ? ' checked="checked"' : '' ) . ' /> ' . esc_html( $args['desc'] ) . '</label>';
+		echo '</td></tr></tbody></table>';
+	}
+
+	/**
+	 * Render the M1 network defaults and inline field lock section inside Network Admin.
+	 *
+	 * @param array<string, array<string, mixed>> $definitions Provider definitions map.
+	 * @return void
+	 */
+	public static function render_network_defaults_section( array $definitions ): void {
+		$store   = MultisiteStore::store();
+		$net_raw = null !== $store ? array_merge( MultisiteStore::defaults(), $store->read_raw( true ) ) : MultisiteStore::defaults();
+
+		echo '<h2>' . esc_html__( '2. 文派多站点全网默认参数与字段锁定（M1）', 'wpmind' ) . '</h2>';
+		echo '<input type="hidden" name="_wpmind_m1_locks_present" value="1" />';
+		echo '<table class="form-table" role="presentation"><tbody>';
+
+		$def_provider = (string) ( $net_raw['wpmind_default_provider'] ?? '' );
+		echo '<tr><th scope="row">' . esc_html__( '默认模型服务商', 'wpmind' ) . '</th><td>';
+		echo '<select name="ms_defaults[wpmind_default_provider]">';
+		echo '<option value="">' . esc_html__( '自动选择', 'wpmind' ) . '</option>';
+		foreach ( $definitions as $pid => $def ) {
+			$pid_s = (string) $pid;
+			$label = (string) ( $def['name'] ?? $pid_s );
+			$sel   = ( $def_provider === $pid_s ) ? ' selected="selected"' : '';
+			echo '<option value="' . esc_attr( $pid_s ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</select> ' . self::lock_toggle_html( 'wpmind_default_provider' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</td></tr>';
+
+		$strategy = (string) ( $net_raw['wpmind_routing_strategy'] ?? 'cost' );
+		echo '<tr><th scope="row">' . esc_html__( '智能路由策略', 'wpmind' ) . '</th><td><select name="ms_defaults[wpmind_routing_strategy]">';
+		foreach ( [
+			'cost'         => __( '成本优先 (cost)', 'wpmind' ),
+			'latency'      => __( '低延迟优先 (latency)', 'wpmind' ),
+			'composite'    => __( '综合评分 (composite)', 'wpmind' ),
+			'availability' => __( '高可用优先 (availability)', 'wpmind' ),
+			'manual'       => __( '手动排序 (manual)', 'wpmind' ),
+		] as $val => $label ) {
+			$sel = ( $strategy === $val ) ? ' selected="selected"' : '';
+			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</select> ' . self::lock_toggle_html( 'wpmind_routing_strategy' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		$timeout = (int) ( $net_raw['wpmind_request_timeout'] ?? 60 );
+		echo '<tr><th scope="row">' . esc_html__( 'AI 请求超时上限（秒）', 'wpmind' ) . '</th><td>';
+		echo '<input type="number" min="5" max="300" name="ms_defaults[wpmind_request_timeout]" value="' . esc_attr( (string) $timeout ) . '" class="small-text" /> ';
+		echo self::lock_toggle_html( 'wpmind_request_timeout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</td></tr>';
+
+		$cloud_mode = (string) ( $net_raw['wpmind_cloud_mode'] ?? 'primary' );
+		echo '<tr><th scope="row">' . esc_html__( '心思 AI 混用策略', 'wpmind' ) . '</th><td><select name="ms_defaults[wpmind_cloud_mode]">';
+		foreach ( [
+			'primary'    => __( '官方算力优先 (primary)', 'wpmind' ),
+			'fallback'   => __( '自备 Key 优先，官方兜底 (fallback)', 'wpmind' ),
+			'capability' => __( '按模型能力分流 (capability)', 'wpmind' ),
+		] as $val => $label ) {
+			$sel = ( $cloud_mode === $val ) ? ' selected="selected"' : '';
+			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</select> ' . self::lock_toggle_html( 'wpmind_cloud_mode' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		$cache_on = '1' === (string) ( $net_raw['wpmind_exact_cache_enabled'] ?? '1' );
+		echo '<tr><th scope="row">' . esc_html__( '精确缓存开关', 'wpmind' ) . '</th><td>';
+		echo '<input type="hidden" name="ms_defaults[wpmind_exact_cache_enabled]" value="0" />';
+		echo '<label><input type="checkbox" name="ms_defaults[wpmind_exact_cache_enabled]" value="1"' . ( $cache_on ? ' checked="checked"' : '' ) . ' /> ' . esc_html__( '默认启用精确缓存', 'wpmind' ) . '</label> ';
+		echo self::lock_toggle_html( 'wpmind_exact_cache_enabled' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</td></tr>';
+
+		$b_mode = (string) ( $net_raw['wpmind_budget_enforcement_mode'] ?? 'alert' );
+		echo '<tr><th scope="row">' . esc_html__( '子站预算超限策略', 'wpmind' ) . '</th><td><select name="ms_defaults[wpmind_budget_enforcement_mode]">';
+		foreach ( [
+			'alert'     => __( '仅告警放行 (alert)', 'wpmind' ),
+			'downgrade' => __( '自动降级经济模型 (downgrade)', 'wpmind' ),
+			'disable'   => __( '超限阻断 (disable)', 'wpmind' ),
+		] as $val => $label ) {
+			$sel = ( $b_mode === $val ) ? ' selected="selected"' : '';
+			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</select> ' . self::lock_toggle_html( 'wpmind_budget_enforcement_mode' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		$limit_cny = (float) ( $net_raw['wpmind_budget_monthly_limit_cny'] ?? 0.0 );
+		echo '<tr><th scope="row">' . esc_html__( '子站月度预算上限（CNY）', 'wpmind' ) . '</th><td>';
+		echo '<input type="number" step="0.01" min="0" name="ms_defaults[wpmind_budget_monthly_limit_cny]" value="' . esc_attr( (string) $limit_cny ) . '" class="regular-text" /> ';
+		echo self::lock_toggle_html( 'wpmind_budget_monthly_limit_cny' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</td></tr>';
+
+		$limit_usd = (float) ( $net_raw['wpmind_budget_monthly_limit_usd'] ?? 0.0 );
+		echo '<tr><th scope="row">' . esc_html__( '子站月度预算上限（USD）', 'wpmind' ) . '</th><td>';
+		echo '<input type="number" step="0.01" min="0" name="ms_defaults[wpmind_budget_monthly_limit_usd]" value="' . esc_attr( (string) $limit_usd ) . '" class="regular-text" /> ';
+		echo self::lock_toggle_html( 'wpmind_budget_monthly_limit_usd' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</td></tr>';
+
+		echo '</tbody></table>';
+	}
+}

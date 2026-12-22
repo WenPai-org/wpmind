@@ -42,9 +42,15 @@ final class SuiteIntegration {
 			return;
 		}
 
-		add_filter( 'wpcy_service_status', [ __CLASS__, 'filter_service_status' ], 10, 2 );
+		Telemetry::init();
+		$registered = Telemetry::register_suite();
+
+		add_filter( 'wpcy_service_status', [ __CLASS__, 'filter_service_status' ], 15, 2 );
 		add_filter( 'wpcy_quota_items', [ __CLASS__, 'filter_quota_items' ], 10, 2 );
-		add_filter( 'wenpai_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+		if ( ! $registered ) {
+			add_filter( 'wenpai_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+			add_filter( 'wenpai_admin_ui_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+		}
 
 		if ( function_exists( 'add_action' ) ) {
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai Passport action.
@@ -119,6 +125,10 @@ final class SuiteIntegration {
 	 */
 	public static function reset_for_tests(): void {
 		self::$initialized = false;
+		Telemetry::reset_for_tests();
+		if ( class_exists( '\WenPai\PluginCore\Ecosystem\SuiteRegistrar' ) ) {
+			\WenPai\PluginCore\Ecosystem\SuiteRegistrar::reset_for_tests();
+		}
 	}
 
 	/**

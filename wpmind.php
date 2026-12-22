@@ -477,5 +477,10 @@ function register_updater(): void {
 }
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\register_updater', 5 );
 
+// WP-CLI Demo-Data Fixture Pack (DEMO-STD-2026-21): `wp wpmind demo <seed|reset|status>`.
+if ( defined( 'WP_CLI' ) && constant( 'WP_CLI' ) && is_callable( [ '\WP_CLI', 'add_command' ] ) ) {
+	call_user_func( [ '\WP_CLI', 'add_command' ], 'wpmind demo', Demo\DemoCliCommand::class );
+}
+
 // 加载 Provider 注册模块
 require_once WPMIND_PLUGIN_DIR . 'includes/Providers/register.php';

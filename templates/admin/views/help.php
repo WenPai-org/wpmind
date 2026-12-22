@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit();
 use WPMind\Admin\AdminIcons;
 use WPMind\Admin\AdminPage;
 use WPMind\Admin\SuiteIntegration;
+use WPMind\Admin\Telemetry;
 use WPMind\Core\ModuleLoader;
 use WPMind\Failover\FailoverManager;
 
@@ -159,11 +160,12 @@ use WPMind\Failover\FailoverManager;
 
 	Wenpai_Admin_UI::help_page(
 		[
-			'slug'        => 'wpmind',
-			'whitelabel'  => $whitelabel,
-			'quick_links' => $quick_links,
-			'groups'      => $groups,
-			'diagnostics' => [
+			'slug'             => 'wpmind',
+			'whitelabel'       => $whitelabel,
+			'quick_links'      => $quick_links,
+			'groups'           => $groups,
+			'telemetry_opt_in' => Telemetry::help_page_config( $wpmind_display ),
+			'diagnostics'      => [
 				'title'     => __( '环境与支持信息', 'wpmind' ),
 				'meta'      => sprintf( '%1$s %2$s · PHP %3$s', $product_label, WPMIND_VERSION, PHP_VERSION ),
 				'items'     => [

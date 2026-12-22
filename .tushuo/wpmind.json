@@ -1,0 +1,164 @@
+{
+  "name": "wpmind",
+  "title": "文派心思（WPMind）快速上手与配置教程",
+  "plugin": "wpmind",
+  "preset": "tutorial",
+  "wpAdminPath": "admin.php?page=wpmind",
+  "readyWait": 800,
+  "setup": [
+    {
+      "waitFor": ".wenpai-app",
+      "timeout": 10000
+    }
+  ],
+  "shots": [
+    {
+      "name": "overview",
+      "title": "查看 AI 服务健康度、今日用量与本月费用概览",
+      "caption": "进入文派心思概览页，可一览今日请求与 Token 消耗、服务健康度、月度费用及缓存命中率。",
+      "do": [
+        {
+          "waitFor": ".wpmind-ov__stats",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wpmind-ov__stats .wpmind-ov__stat:nth-child(1)",
+          "label": "查看今日 AI 请求次数与 Token 消耗统计"
+        },
+        {
+          "n": 2,
+          "sel": ".wpmind-ov__stats .wpmind-ov__stat:nth-child(2)",
+          "label": "检查在线模型服务健康度与熔断状态"
+        },
+        {
+          "n": 3,
+          "sel": ".wpmind-ov__stats .wpmind-ov__stat:nth-child(3)",
+          "label": "监控本月累计费用与预算使用进度"
+        }
+      ]
+    },
+    {
+      "name": "providers",
+      "title": "配置模型服务商与密钥托管策略",
+      "caption": "切换至 AI 服务模型服务商页签，按需开启国内外模型端点并测试连通性，密钥字段自动脱敏保护。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=services\"], a[href*=\"tab=cloud\"]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": "a[href*=\"tab=services\"]"
+        },
+        {
+          "waitFor": "#wpmind-settings-form",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wpmind-endpoint-card:first-of-type .wenpai-switch",
+          "label": "开启或停用指定模型服务商端点"
+        },
+        {
+          "n": 2,
+          "sel": ".wpmind-endpoint-card:first-of-type .wpmind-test-connection",
+          "label": "点击测试连接验证模型服务可用性"
+        },
+        {
+          "n": 3,
+          "sel": "#wpmind-settings-form button[type=\"submit\"]",
+          "label": "保存模型端点配置"
+        }
+      ],
+      "masks": [
+        {
+          "sel": "input[type=\"password\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name*=\"[api_key]\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name*=\"custom_base_url\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "#wpmind_cloud_token",
+          "style": "blur"
+        },
+        {
+          "sel": ".wpmind-key__fp",
+          "style": "blur"
+        }
+      ]
+    },
+    {
+      "name": "modules-and-quota",
+      "title": "按需开关内置能力模块与预算控费",
+      "caption": "在模块页签中可按需启用精确缓存、成本控制、GEO 优化与 API 网关等模块，并进入分析页配置月度预算上限。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=modules\"]"
+        },
+        {
+          "waitFor": ".wpmind-module-item",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wpmind-module-item:first-of-type .wpmind-module-switch",
+          "label": "按需开关内置模块，核心模块常驻运行"
+        },
+        {
+          "n": 2,
+          "sel": "a[href*=\"tab=analytics\"]",
+          "label": "进入分析与预算管理页查看趋势并配置月度限额"
+        }
+      ]
+    },
+    {
+      "name": "help-and-privacy",
+      "title": "隐私优先的匿名统计开关与官方文档入口",
+      "caption": "在帮助与支持页签中，匿名使用情况统计默认关闭，由站长按需自愿开启；所有文档链接统一指向文派文档中心。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=help\"]"
+        },
+        {
+          "waitFor": "[data-wenpai-telemetry-card=\"1\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-telemetry-card=\"1\"]",
+          "label": "按需开启或保持关闭匿名统计（默认关闭、零个人数据）"
+        },
+        {
+          "n": 2,
+          "sel": ".wenpai-footer a[href*=\"wpcy.com\"], footer a[href*=\"wpcy.com\"]",
+          "label": "打开文派官方文档与常见问题"
+        }
+      ]
+    }
+  ]
+}

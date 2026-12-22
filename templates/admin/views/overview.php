@@ -11,9 +11,11 @@ use WPMind\Admin\AdminIcons;
 use WPMind\Admin\AdminPage;
 use WPMind\Admin\SuiteIntegration;
 use WPMind\Core\ModuleLoader;
+use WPMind\Demo\DemoFixtures;
 use WPMind\Failover\FailoverManager;
 use WPMind\Modules\CostControl\BudgetManager;
 use WPMind\Modules\CostControl\UsageTracker;
+use WPMind\Multisite\MultisiteUI;
 use WPMind\Provider\EndpointRepository;
 use WPMind\Routing\IntelligentRouter;
 
@@ -228,6 +230,11 @@ use WPMind\Routing\IntelligentRouter;
 
 	<div class="wenpai-stack">
 		<?php
+		MultisiteUI::render_scope_banner( false );
+		$demo_notice = DemoFixtures::active_notice();
+		if ( null !== $demo_notice ) {
+			wpmind_notice( $demo_notice );
+		}
 		if ( null !== $next ) {
 			Wenpai_Admin_UI::next( $next );
 		}
