@@ -109,6 +109,13 @@ class WPMind_Updater {
 				$defaults['plugins_root'] = dirname( rtrim( (string) WPMIND_PLUGIN_DIR, '/\\' ) );
 			}
 
+			if ( ! isset( $options['transport'] ) && function_exists( 'apply_filters' ) ) {
+				$filtered_transport = apply_filters( 'wpmind_updater_http_transport', null, $this->slug );
+				if ( is_callable( $filtered_transport ) ) {
+					$defaults['transport'] = $filtered_transport;
+				}
+			}
+
 			$this->client     = new \WenPai\PluginCore\Updater\UpdaterClient(
 				$this->plugin_file,
 				$this->version,
@@ -262,6 +269,9 @@ class WPMind_Updater {
 
 		if ( function_exists( 'get_site_transient' ) ) {
 			$remote = get_site_transient( 'wenpai_upd_inf_' . md5( $this->plugin_file ) );
+			if ( is_array( $remote ) && '' === self::resolve_whitelabel_brand() && isset( $remote['name'] ) && is_string( $remote['name'] ) && '' !== trim( $remote['name'] ) ) {
+				$info->name = trim( $remote['name'] );
+			}
 			if ( is_array( $remote ) && isset( $remote['sections']['description'] ) && is_string( $remote['sections']['description'] ) && '' !== trim( $remote['sections']['description'] ) ) {
 				$raw_desc = $remote['sections']['description'];
 				if ( class_exists( '\WenPai\PluginCore\Updater\UpdaterInfoFormatter' ) ) {

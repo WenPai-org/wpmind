@@ -50,6 +50,9 @@ function wpmind_e2e_reset_fresh_install() {
 		delete_option( $name );
 	}
 	delete_site_transient( 'update_plugins' );
+	$basename = defined( 'WPMIND_PLUGIN_BASENAME' ) ? WPMIND_PLUGIN_BASENAME : 'wpmind/wpmind.php';
+	delete_site_transient( 'wenpai_upd_neg_' . md5( $basename ) );
+	delete_site_transient( 'wenpai_upd_inf_' . md5( $basename ) );
 	update_option( 'wpmind_installed_version', defined( 'WPMIND_VERSION' ) ? WPMIND_VERSION : '', false );
 	return array( 'reset' => true );
 }
@@ -111,6 +114,9 @@ function wpmind_e2e_rest_info() {
  */
 function wpmind_e2e_rest_update_check() {
 	delete_site_transient( 'update_plugins' );
+	$basename = defined( 'WPMIND_PLUGIN_BASENAME' ) ? WPMIND_PLUGIN_BASENAME : 'wpmind/wpmind.php';
+	delete_site_transient( 'wenpai_upd_neg_' . md5( $basename ) );
+	delete_site_transient( 'wenpai_upd_inf_' . md5( $basename ) );
 	wp_update_plugins();
 	$transient = get_site_transient( 'update_plugins' );
 	$response  = array();

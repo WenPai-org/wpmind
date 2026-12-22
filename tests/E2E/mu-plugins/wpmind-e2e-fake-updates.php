@@ -28,6 +28,30 @@ add_filter(
 );
 
 add_filter(
+	'wenpai_core_pre_resolve_host',
+	static function ( $pre, $host ) {
+		if ( '1' === get_option( 'wpmind_e2e_fake_update' ) && 'updates.wenpai.net' === $host ) {
+			return [ '93.184.216.34' ];
+		}
+		return $pre;
+	},
+	10,
+	2
+);
+
+add_filter(
+	'wpmind_updater_http_transport',
+	static function ( $transport ) {
+		if ( function_exists( 'curl_init' ) && defined( 'CURLOPT_RESOLVE' ) ) {
+			return $transport;
+		}
+		return static function ( string $url, array $args ) {
+			return wp_remote_request( $url, $args );
+		};
+	}
+);
+
+add_filter(
 	'pre_http_request',
 	static function ( $pre, $args, $url ) {
 		if ( '1' !== get_option( 'wpmind_e2e_fake_update' ) ) {
