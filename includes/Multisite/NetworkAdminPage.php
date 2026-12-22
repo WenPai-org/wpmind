@@ -74,7 +74,7 @@ final class NetworkAdminPage {
 		if ( ! current_user_can( 'manage_network_options' ) ) {
 			return new WP_Error(
 				'wpmind_network_forbidden',
-				__( '权限不足：需要多站点超级管理员权限（manage_network_options）。', 'wpmind' ),
+				__( '权限不足：仅多站点超级管理员可执行此操作。', 'wpmind' ),
 				[ 'status' => 403 ]
 			);
 		}
@@ -214,7 +214,7 @@ final class NetworkAdminPage {
 		echo '<input type="hidden" name="_policy_checkboxes_present" value="1" />';
 
 		echo '<h2>' . esc_html__( '1. 网络策略与全网月度额度限制', 'wpmind' ) . '</h2>';
-		echo '<table class="form-table" role="presentation"><tbody>';
+		echo '<div class="card"><div class="card-bd">';
 		self::render_checkbox_row( 'policy[allow_subsite_keys]', __( '允许子站自备密钥（未锁定服务商）', 'wpmind' ), ! empty( $policy['allow_subsite_keys'] ) );
 		self::render_checkbox_row( 'policy[send_subsite_header]', __( '向文派云附带 X-Mind-Subsite-ID 子站归因请求头', 'wpmind' ), ! empty( $policy['send_subsite_header'] ) );
 		self::render_checkbox_row( 'policy[prevent_core_prompt_on_exceeded]', __( '超额阻断时同步拦截 WP 7.0+ Core AI Client 调用', 'wpmind' ), ! empty( $policy['prevent_core_prompt_on_exceeded'] ) );
@@ -224,7 +224,7 @@ final class NetworkAdminPage {
 		self::render_number_row( 'policy[default_subsite_monthly_limit_cny]', __( '子站默认月度上限 (CNY, 0=不限)', 'wpmind' ), (float) $policy['default_subsite_monthly_limit_cny'] );
 
 		$mode = (string) ( $policy['enforcement_mode'] ?? 'disable' );
-		echo '<tr><th scope="row">' . esc_html__( '超额执行策略', 'wpmind' ) . '</th><td><select name="policy[enforcement_mode]">';
+		echo '<div class="field"><div class="field-label">' . esc_html__( '超额执行策略', 'wpmind' ) . '</div><div class="field-ctl"><select name="policy[enforcement_mode]">';
 		foreach ( [
 			'disable'   => __( '硬阻断 (disable)', 'wpmind' ),
 			'downgrade' => __( '自动降级经济模型 (downgrade)', 'wpmind' ),
@@ -233,7 +233,7 @@ final class NetworkAdminPage {
 			$sel = ( $mode === $val ) ? ' selected="selected"' : '';
 			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</select></td></tr></tbody></table>';
+		echo '</select></div></div></div></div>';
 
 		MultisiteUI::render_network_defaults_section( $definitions );
 		echo '<h2>' . esc_html__( '3. 子站菜单可见性（文派多站点）', 'wpmind' ) . '</h2>';
@@ -315,9 +315,9 @@ final class NetworkAdminPage {
 	 * @return void
 	 */
 	private static function render_checkbox_row( string $name, string $label, bool $checked ): void {
-		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		echo '<div class="field"><div class="field-label">' . esc_html( $label ) . '</div><div class="field-ctl">';
 		echo '<input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . ( $checked ? ' checked="checked"' : '' ) . ' />';
-		echo '</td></tr>';
+		echo '</div></div>';
 	}
 
 	/**
@@ -329,8 +329,8 @@ final class NetworkAdminPage {
 	 * @return void
 	 */
 	private static function render_number_row( string $name, string $label, float $value ): void {
-		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		echo '<div class="field"><div class="field-label">' . esc_html( $label ) . '</div><div class="field-ctl">';
 		echo '<input type="number" step="0.01" min="0" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" class="regular-text" />';
-		echo '</td></tr>';
+		echo '</div></div>';
 	}
 }

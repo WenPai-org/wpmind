@@ -233,12 +233,22 @@ class BudgetAlert {
 		}
 
 		foreach ( $notices as $notice ) {
-			$tone = ( $notice['type'] ?? '' ) === 'error' ? 'bad' : 'warn';
-			printf(
-				'<div class="wenpai-banner wenpai-banner--%s"><p>%s</p></div>',
-				esc_attr( $tone ),
-				esc_html( (string) ( $notice['message'] ?? '' ) )
-			);
+			$tone    = ( $notice['type'] ?? '' ) === 'error' ? 'bad' : 'warn';
+			$message = (string) ( $notice['message'] ?? '' );
+			if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+				\Wenpai_Admin_UI::notice(
+					[
+						'level' => $tone,
+						'text'  => $message,
+					]
+				);
+			} else {
+				printf(
+					'<div class="notice %s"><p>%s</p></div>',
+					esc_attr( $tone ),
+					esc_html( $message )
+				);
+			}
 		}
 	}
 
