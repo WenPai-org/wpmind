@@ -69,13 +69,12 @@ class WenpaiCloudProvider extends AbstractOpenAiCompatibleProvider {
 			return null;
 		}
 
-		$svg = $plugin_dir . 'assets/images/providers/wenpai_cloud.svg';
-		if ( file_exists( $svg ) ) {
+		$svg = ProviderLogoPath::resolve( $plugin_dir . 'assets/images/providers/wenpai_cloud.svg' );
+		if ( null !== $svg ) {
 			return $svg;
 		}
 
-		$logo = $plugin_dir . 'assets/images/wpmind-logo.webp';
-		return file_exists( $logo ) ? $logo : null;
+		return ProviderLogoPath::resolve( $plugin_dir . 'assets/images/wpmind-logo.webp' );
 	}
 
 	/**
