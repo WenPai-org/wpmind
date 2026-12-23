@@ -87,9 +87,12 @@ trait DiagnosticsTrait {
 	 */
 	public static function wpbee_settings_url(): string {
 		if ( ! class_exists( 'Wenpai_Admin_Menu', false ) && defined( 'WPMIND_PLUGIN_DIR' ) ) {
-			$menu_kit = WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/class-wenpai-admin-menu.php';
-			if ( is_readable( $menu_kit ) ) {
-				require_once $menu_kit;
+			$kit_loader = WPMIND_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php';
+			if ( ! function_exists( 'wenpai_admin_ui_boot' ) && is_readable( $kit_loader ) ) {
+				require_once $kit_loader;
+			}
+			if ( function_exists( 'wenpai_admin_ui_boot' ) ) {
+				wenpai_admin_ui_boot();
 			}
 		}
 		if ( class_exists( 'Wenpai_Admin_Menu', false ) && function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
