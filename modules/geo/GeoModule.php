@@ -202,8 +202,31 @@ class GeoModule implements ModuleInterface {
 	 * @param string $hook_suffix Current page hook suffix.
 	 */
 	public function enqueue_admin_assets( string $hook_suffix ): void {
-		if ( ! $this->is_wpmind_admin_page( $hook_suffix ) ) {
+		if ( $this->is_wpmind_admin_page( $hook_suffix ) ) {
 			return;
+		}
+
+		if ( ! in_array( $hook_suffix, [ 'post.php', 'post-new.php' ], true ) ) {
+			return;
+		}
+
+		if ( ! isset( $this->components['ai_indexing'] )
+			&& ! isset( $this->components['ai_summary'] )
+			&& ! isset( $this->components['entity_linker'] ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( is_object( $screen ) && $screen->is_block_editor() ) {
+			return;
+		}
+
+		if ( class_exists( 'Wenpai_Admin_Loader', false ) ) {
+			\Wenpai_Admin_Loader::enqueue(
+				[
+					'full' => false,
+				]
+			);
 		}
 	}
 

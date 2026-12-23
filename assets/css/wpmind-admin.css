@@ -216,6 +216,21 @@
 	color: var(--wenpai-ink-3);
 }
 
+.wpmind-ov__stat-v--text,
+.wpmind-ov__stat-v.wenpai-stat__val--text {
+	font-size: var(--wenpai-text-body-lg, 16px);
+	line-height: 24px;
+	font-weight: var(--wenpai-weight-regular, 400);
+}
+
+.wpmind-ov__stat-v.is-empty {
+	color: var(--wenpai-ink-4);
+}
+
+.wpmind-ov__stat-v.is-zero {
+	color: var(--wenpai-ink-3);
+}
+
 .wpmind-ov__card > .card-head {
 	padding-bottom: var(--wenpai-space-4);
 	border-bottom: 1px solid var(--wenpai-line-soft);

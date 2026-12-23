@@ -112,7 +112,8 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 				],
 				[
 					'label' => __( '默认速率上限', 'wpmind' ),
-					'value' => $default_rpm . ' / 分',
+					'value' => (string) $default_rpm,
+					'unit'  => __( '次/分', 'wpmind' ),
 				],
 			],
 		]

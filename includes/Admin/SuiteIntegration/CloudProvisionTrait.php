@@ -134,6 +134,12 @@ trait CloudProvisionTrait {
 		}
 
 		$identity = self::site_identity();
+		if ( empty( $identity['available'] ) && class_exists( 'Wenpai_Admin_UI', false ) && ! \Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' ) ) {
+			return new \WP_Error(
+				'wpmind_wpcy_inactive',
+				__( '请先安装并启用文派叶子，再一键开通心思 AI。', 'wpmind' )
+			);
+		}
 		if ( empty( $identity['bound'] ) ) {
 			return new \WP_Error(
 				'wpmind_wpcy_unbound',

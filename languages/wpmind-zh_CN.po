@@ -765,7 +765,7 @@ msgstr "API 网关"
 
 #: modules/api-gateway/ApiGatewayModule.php:85
 msgid "OpenAI 兼容的 AI API 网关 — 将 WordPress 变为自托管 AI 代理"
-msgstr "OpenAI 兼容的 AI API 网关 — 将 WordPress 变为自托管 AI 代理"
+msgstr "OpenAI 兼容的 AI API 网关，将 WordPress 变为自托管 AI 代理"
 
 #: modules/api-gateway/includes/Admin/GatewayAjaxController.php:70
 msgid "网关设置已保存"
@@ -2245,11 +2245,11 @@ msgstr "随着 AI 爬虫大量抓取网站内容用于训练和索引，内容�
 
 #: modules/geo/templates/settings.php:624
 msgid "noai — 禁止 AI 搜索引擎索引内容"
-msgstr "noai — 禁止 AI 搜索引擎索引内容"
+msgstr "noai：禁止 AI 搜索引擎索引内容"
 
 #: modules/geo/templates/settings.php:625
 msgid "nollm — 禁止将内容用于 LLM 训练"
-msgstr "nollm — 禁止将内容用于 LLM 训练"
+msgstr "nollm：禁止将内容用于 LLM 训练"
 
 #: modules/geo/templates/settings.php:626
 msgid "内容声明标注 AI 参与程度（原创/辅助/生成）"
@@ -2680,7 +2680,7 @@ msgstr "默认图像服务"
 
 #: templates/tabs/images.php:130 templates/tabs/services.php:69
 msgid "— 选择默认服务 —"
-msgstr "— 选择默认服务 —"
+msgstr "选择默认服务"
 
 #: templates/tabs/images.php:140
 msgid "启用智能路由时将自动选择最优服务"
@@ -2768,7 +2768,7 @@ msgstr "暂无可用模块"
 
 #: templates/tabs/overview.php:106
 msgid "WordPress AI 智能路由引擎 — 多 Provider 智能路由、熔断降级、用量追踪，一站式管理您的 AI 服务。"
-msgstr "WordPress AI 智能路由引擎 — 多 Provider 智能路由、熔断降级、用量追踪，一站式管理您的 AI 服务。"
+msgstr "WordPress AI 智能路由引擎，多 Provider 智能路由、熔断降级、用量追踪，一站式管理您的 AI 服务。"
 
 #: templates/tabs/overview.php:116
 msgid "个 Provider"

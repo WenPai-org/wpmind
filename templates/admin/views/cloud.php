@@ -192,6 +192,7 @@ use WPMind\Provider\WenpaiCloud;
 		)
 		: $unit_label;
 
+	$site_empty = false;
 	if ( 'suite' === $binding_source ) {
 		$site_val = __( '已绑定', 'wpmind' );
 		$site_sub = '' !== $wpcy_account_label
@@ -201,11 +202,19 @@ use WPMind\Provider\WenpaiCloud;
 		$site_val = __( '已连接', 'wpmind' );
 		$site_sub = __( '独立授权', 'wpmind' );
 	} elseif ( $wpcy_bound ) {
-		$site_val = __( '待开通', 'wpmind' );
-		$site_sub = '' !== $wpcy_account_label ? $wpcy_account_label : __( '文派叶子已绑定', 'wpmind' );
+		$site_empty = true;
+		$site_val   = '—';
+		$site_sub   = '' !== $wpcy_account_label
+			? sprintf(
+				/* translators: %s: bound WenPai account label */
+				__( '待开通（%s）', 'wpmind' ),
+				$wpcy_account_label
+			)
+			: __( '待开通', 'wpmind' );
 	} else {
-		$site_val = __( '未绑定', 'wpmind' );
-		$site_sub = $cloud_managed ? __( '文派叶子', 'wpmind' ) : __( '文派通行证', 'wpmind' );
+		$site_empty = true;
+		$site_val   = '—';
+		$site_sub   = __( '未绑定', 'wpmind' );
 	}
 
 	$stat_cells = [
@@ -215,6 +224,7 @@ use WPMind\Provider\WenpaiCloud;
 			'label' => $balance_label,
 			'value' => $balance_val,
 			'unit'  => $balance_sub,
+			'empty' => null === $cloud['credits_balance'],
 		],
 		[
 			'id'    => 'used',
@@ -224,18 +234,21 @@ use WPMind\Provider\WenpaiCloud;
 			'unit'  => $used_sub,
 		],
 		[
-			'id'    => 'gateway',
-			'icon'  => 'globe',
-			'label' => __( '托管网关', 'wpmind' ),
-			'value' => __( '国内直连', 'wpmind' ),
-			'unit'  => 'mind-api.wenpai.net' === $gateway_host ? 'mind-api' : $gateway_host,
+			'id'         => 'gateway',
+			'icon'       => 'globe',
+			'label'      => __( '托管网关', 'wpmind' ),
+			'value'      => __( '国内直连', 'wpmind' ),
+			'value_type' => 'text',
+			'unit'       => 'mind-api.wenpai.net' === $gateway_host ? 'mind-api' : $gateway_host,
 		],
 		[
-			'id'    => 'site',
-			'icon'  => 'lock',
-			'label' => __( '站点通行证', 'wpmind' ),
-			'value' => $site_val,
-			'unit'  => $site_sub,
+			'id'         => 'site',
+			'icon'       => 'lock',
+			'label'      => __( '站点通行证', 'wpmind' ),
+			'value'      => $site_val,
+			'value_type' => $site_empty ? '' : 'text',
+			'empty'      => $site_empty,
+			'unit'       => $site_sub,
 		],
 	];
 
@@ -285,13 +298,29 @@ use WPMind\Provider\WenpaiCloud;
 	if ( ! $hide_wallet_ui ) :
 		Wenpai_Admin_UI::card_open();
 		?>
+		<?php
+		$classify_cloud_stat = static function ( array $cell ): array {
+			$raw = trim( (string) ( $cell['value'] ?? '' ) );
+			if ( ! empty( $cell['empty'] ) || '' === $raw || in_array( $raw, [ '—', '-', '--', '–' ], true ) ) {
+				return [ 'wpmind-ov__stat-v is-empty', '—' ];
+			}
+			if ( 'text' === ( $cell['value_type'] ?? '' ) || 1 === preg_match( '/\p{Han}/u', $raw ) ) {
+				return [ 'wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text', $raw ];
+			}
+			if ( 1 === preg_match( '/^[+-]?0+(?:\.0+)?(?:\s*%|\s*ms|\s*s|\s*px)?$/i', $raw ) ) {
+				return [ 'wpmind-ov__stat-v is-zero', $raw ];
+			}
+			return [ 'wpmind-ov__stat-v', $raw ];
+		};
+		?>
 		<div class="wpmind-ov__stats">
 			<?php foreach ( $stat_cells as $cell ) : ?>
+				<?php list( $cloud_val_class, $cloud_display_val ) = $classify_cloud_stat( $cell ); ?>
 				<div class="wpmind-ov__stat">
 					<span class="wpmind-ov__stat-ico"><?php echo AdminIcons::svg( $cell['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
 					<div class="wpmind-ov__stat-text">
 						<div class="wpmind-ov__stat-k"><?php echo esc_html( $cell['label'] ); ?></div>
-						<div class="wpmind-ov__stat-v"><span id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] ); ?>"><?php echo esc_html( $cell['value'] ); ?></span><small id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] . '-unit' ); ?>"><?php echo esc_html( $cell['unit'] ); ?></small></div>
+						<div class="<?php echo esc_attr( $cloud_val_class ); ?>"><span id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] ); ?>"><?php echo esc_html( $cloud_display_val ); ?></span><small id="<?php echo esc_attr( 'wpmind-cloud-stat-' . $cell['id'] . '-unit' ); ?>"><?php echo esc_html( $cell['unit'] ); ?></small></div>
 					</div>
 				</div>
 			<?php endforeach; ?>
@@ -328,6 +357,20 @@ use WPMind\Provider\WenpaiCloud;
 						],
 					]
 				),
+			]
+		);
+		Wenpai_Admin_UI::card_close();
+	elseif ( ! SuiteIntegration::is_pure_byok_mode() ) :
+		$wpcy_manage_url = class_exists( 'Wenpai_Admin_Menu', false ) ? \Wenpai_Admin_Menu::url( 'wp-china-yes' ) : '';
+		Wenpai_Admin_UI::card_open( [ 'tight' => true ] );
+		Wenpai_Admin_UI::unlock_gate(
+			[
+				'requires_plugin'     => 'wp-china-yes',
+				'feature_title'       => __( '文派通行证托管与全套白标协同', 'wpmind' ),
+				'feature_desc'        => __( '启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置；自备 Key 与独立令牌始终免费可用。', 'wpmind' ),
+				'active_status_label' => __( '已联动', 'wpmind' ),
+				'manage_url'          => $wpcy_manage_url,
+				'whitelabel'          => $whitelabel_hidden,
 			]
 		);
 		Wenpai_Admin_UI::card_close();

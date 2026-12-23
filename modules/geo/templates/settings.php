@@ -135,12 +135,16 @@ use WPMind\Admin\SuiteIntegration;
 					'label' => __( '已识别爬虫', 'wpmind' ),
 					'value' => (string) count( (array) ( $ai_summary_data['ai_crawlers'] ?? [] ) ),
 				],
-				[
-					'label' => 'Markdown Feed',
-					'value' => ( $standalone_feed || get_option( 'ai_experiments_markdown_feed_enabled', false ) )
-						? __( '已开启', 'wpmind' )
-						: __( '未开启', 'wpmind' ),
-				],
+				( $standalone_feed || get_option( 'ai_experiments_markdown_feed_enabled', false ) )
+					? [
+						'label' => 'Markdown Feed',
+						'value' => __( '已开启', 'wpmind' ),
+					]
+					: [
+						'label'      => 'Markdown Feed',
+						'empty'      => true,
+						'empty_text' => __( '未开启', 'wpmind' ),
+					],
 			],
 		]
 	);

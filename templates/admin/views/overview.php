@@ -296,7 +296,8 @@ use WPMind\Routing\IntelligentRouter;
 				: __( '未开启', 'wpmind' );
 		}
 
-		$stat_cells = [
+		$fourth_empty = ! ( $cloud_on && null !== $cloud['credits_balance'] ) && ! $cache_enabled;
+		$stat_cells   = [
 			[
 				'icon'  => 'trend-up',
 				'label' => __( '今日请求', 'wpmind' ),
@@ -320,18 +321,34 @@ use WPMind\Routing\IntelligentRouter;
 				'label' => $fourth_label,
 				'value' => $fourth_value,
 				'unit'  => $fourth_unit,
+				'empty' => $fourth_empty,
 			],
 		];
 
+		$classify_ov_stat = static function ( array $cell ): array {
+			$raw = trim( (string) ( $cell['value'] ?? '' ) );
+			if ( ! empty( $cell['empty'] ) || '' === $raw || in_array( $raw, [ '—', '-', '--', '–' ], true ) ) {
+				return [ 'wpmind-ov__stat-v is-empty', '—' ];
+			}
+			if ( 'text' === ( $cell['value_type'] ?? '' ) || 1 === preg_match( '/\p{Han}/u', $raw ) ) {
+				return [ 'wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text', $raw ];
+			}
+			if ( 1 === preg_match( '/^[+-]?0+(?:\.0+)?(?:\s*%|\s*ms|\s*s|\s*px)?$/i', $raw ) ) {
+				return [ 'wpmind-ov__stat-v is-zero', $raw ];
+			}
+			return [ 'wpmind-ov__stat-v', $raw ];
+		};
+
 		Wenpai_Admin_UI::card_open();
-		?>
+	?>
 		<div class="wpmind-ov__stats">
 			<?php foreach ( $stat_cells as $cell ) : ?>
+				<?php list( $stat_val_class, $stat_display_val ) = $classify_ov_stat( $cell ); ?>
 				<div class="wpmind-ov__stat">
 					<span class="wpmind-ov__stat-ico"><?php echo AdminIcons::svg( $cell['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
 					<div class="wpmind-ov__stat-text">
 						<div class="wpmind-ov__stat-k"><?php echo esc_html( $cell['label'] ); ?></div>
-						<div class="wpmind-ov__stat-v"><?php echo esc_html( $cell['value'] ); ?><small><?php echo esc_html( $cell['unit'] ); ?></small></div>
+						<div class="<?php echo esc_attr( $stat_val_class ); ?>"><?php echo esc_html( $stat_display_val ); ?><small><?php echo esc_html( $cell['unit'] ); ?></small></div>
 					</div>
 				</div>
 			<?php endforeach; ?>
