@@ -104,7 +104,7 @@ abstract class AbstractOpenAiCompatibleProvider extends AbstractApiProvider {
 	 */
 	protected static function logoPath(): ?string {
 		$path = WPMIND_PLUGIN_DIR . 'assets/images/providers/' . static::providerId() . '.svg';
-		return file_exists( $path ) ? $path : null;
+		return ProviderLogoPath::resolve( $path );
 	}
 
 	/**

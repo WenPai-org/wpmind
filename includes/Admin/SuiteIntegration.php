@@ -43,13 +43,26 @@ final class SuiteIntegration {
 		}
 
 		Telemetry::init();
-		$registered = Telemetry::register_suite();
 
 		add_filter( 'wpcy_service_status', [ __CLASS__, 'filter_service_status' ], 15, 2 );
 		add_filter( 'wpcy_quota_items', [ __CLASS__, 'filter_quota_items' ], 10, 2 );
-		if ( ! $registered ) {
-			add_filter( 'wenpai_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
-			add_filter( 'wenpai_admin_ui_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+		if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
+			add_action(
+				'init',
+				static function (): void {
+					if ( ! Telemetry::register_suite() ) {
+						add_filter( 'wenpai_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+						add_filter( 'wenpai_admin_ui_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+					}
+				},
+				5
+			);
+		} else {
+			$registered = Telemetry::register_suite();
+			if ( ! $registered ) {
+				add_filter( 'wenpai_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+				add_filter( 'wenpai_admin_ui_site_diagnostics', [ self::class, 'filter_site_diagnostics' ] );
+			}
 		}
 
 		if ( function_exists( 'add_action' ) ) {

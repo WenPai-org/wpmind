@@ -131,7 +131,7 @@ final class Telemetry {
 		\WenPai\PluginCore\Ecosystem\SuiteRegistrar::register(
 			[
 				'slug'              => 'wpmind',
-				'name'              => __( '文派心思', 'wpmind' ),
+				'name'              => ( function_exists( 'did_action' ) && did_action( 'init' ) ) ? __( '文派心思', 'wpmind' ) : '文派心思',
 				'plugin_name'       => 'WPMind',
 				'version'           => defined( 'WPMIND_VERSION' ) ? (string) constant( 'WPMIND_VERSION' ) : '',
 				'homepage_url'      => 'https://wpcy.com/mind',
