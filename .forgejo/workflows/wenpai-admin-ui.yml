@@ -1,0 +1,21 @@
+name: WenPai Plugin Standard CI
+
+on:
+  push:
+    branches: ['main', 'master']
+  pull_request:
+    branches: ['main', 'master']
+
+jobs:
+  standard-gate:
+    uses: WenPai-org/ci-workflows/.forgejo/workflows/plugin-standard.yml@main
+    with:
+      plugin_slug: wpmind
+      kit_version: 'auto'
+      min_kit_version: '0.16.2'
+      strict_colors: true
+      strict_spacing: true
+      run_phpcs: false
+      run_phpstan: false
+      runs_on: linux-arm64
+      test_command: "php tests/php-lint.php && php tests/unit-multisite-pool-and-governance-tools.php && out=$(mktemp /tmp/wpmind-ci-candidate.XXXXXX.zip) && trap 'rm -f \"$out\" \"$out.sha256\"' EXIT && python3 scripts/build-candidate.py -o \"$out\" && unzip -tq \"$out\""
