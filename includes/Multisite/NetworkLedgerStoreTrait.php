@@ -90,6 +90,22 @@ trait NetworkLedgerStoreTrait {
 	 *
 	 * @return bool
 	 */
+	/**
+	 * Detect whether the active WordPress database drop-in is SQLite.
+	 *
+	 * @return bool
+	 */
+	public static function is_sqlite_driver(): bool {
+		return defined( 'SQLITE_DB_DROPIN_VERSION' )
+			|| ( defined( 'DB_ENGINE' ) && 'sqlite' === strtolower( (string) constant( 'DB_ENGINE' ) ) )
+			|| ( defined( 'DATABASE_TYPE' ) && 'sqlite' === strtolower( (string) constant( 'DATABASE_TYPE' ) ) );
+	}
+
+	/**
+	 * Verify both network ledger tables exist on $wpdb->base_prefix.
+	 *
+	 * @return bool
+	 */
 	public static function tables_exist(): bool {
 		global $wpdb;
 
@@ -103,7 +119,15 @@ trait NetworkLedgerStoreTrait {
 				? $wpdb->prepare( 'SHOW TABLES LIKE %s', $like )
 				: "SHOW TABLES LIKE '{$table}'";
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above when $wpdb->prepare is available.
-			if ( $wpdb->get_var( $query ) !== $table ) {
+			$found = $wpdb->get_var( $query );
+			if ( $found !== $table && self::is_sqlite_driver() ) {
+				$sqlite_query = method_exists( $wpdb, 'prepare' )
+					? $wpdb->prepare( "SELECT name FROM sqlite_master WHERE type = 'table' AND name = %s", $table )
+					: "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '{$table}'";
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above when $wpdb->prepare is available.
+				$found = $wpdb->get_var( $sqlite_query );
+			}
+			if ( $found !== $table ) {
 				return false;
 			}
 		}
