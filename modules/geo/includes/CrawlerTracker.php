@@ -224,30 +224,142 @@ class CrawlerTracker {
 	/**
 	 * Get client IP address.
 	 *
+	 * Never blindly trusts proxy headers unless REMOTE_ADDR matches a configured
+	 * trusted proxy via the `wpmind_crawler_trusted_proxies` filter.
+	 *
 	 * @return string Client IP.
 	 */
 	private function get_client_ip(): string {
-		$ip_keys = array(
-			'HTTP_CF_CONNECTING_IP', // Cloudflare.
-			'HTTP_X_FORWARDED_FOR',
-			'HTTP_X_REAL_IP',
-			'REMOTE_ADDR',
+		$headers = array(
+			'REMOTE_ADDR'           => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+			'HTTP_CF_CONNECTING_IP' => isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) : '',
+			'HTTP_X_FORWARDED_FOR'  => isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) : '',
+			'HTTP_X_REAL_IP'        => isset( $_SERVER['HTTP_X_REAL_IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_REAL_IP'] ) ) : '',
 		);
 
-		foreach ( $ip_keys as $key ) {
-			if ( ! empty( $_SERVER[ $key ] ) ) {
-				$ip = sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) );
-				// Handle comma-separated IPs.
-				if ( false !== strpos( $ip, ',' ) ) {
-					$ip = trim( explode( ',', $ip )[0] );
+		return self::resolve_client_ip( $headers );
+	}
+
+	/**
+	 * Resolve client IP from sanitized request headers with trusted-proxy validation.
+	 *
+	 * @param array<string, string>  $headers         Sanitized server header map.
+	 * @param array<int, mixed>|null $trusted_proxies Optional explicit trusted proxy IPs or CIDRs.
+	 * @return string Validated IP address or 'unknown'.
+	 */
+	public static function resolve_client_ip( array $headers, ?array $trusted_proxies = null ): string {
+		$remote_addr  = trim( (string) ( $headers['REMOTE_ADDR'] ?? '' ) );
+		$valid_remote = ( '' !== $remote_addr && false !== filter_var( $remote_addr, FILTER_VALIDATE_IP ) )
+			? $remote_addr
+			: '';
+
+		if ( null === $trusted_proxies ) {
+			$filtered        = apply_filters( 'wpmind_crawler_trusted_proxies', array() );
+			$trusted_proxies = is_array( $filtered ) ? $filtered : array();
+		}
+
+		if ( '' !== $valid_remote && self::is_trusted_proxy( $valid_remote, $trusted_proxies ) ) {
+			$cf_ip = trim( (string) ( $headers['HTTP_CF_CONNECTING_IP'] ?? '' ) );
+			if ( '' !== $cf_ip && false !== filter_var( $cf_ip, FILTER_VALIDATE_IP ) ) {
+				return $cf_ip;
+			}
+
+			$xff_raw = trim( (string) ( $headers['HTTP_X_FORWARDED_FOR'] ?? '' ) );
+			if ( '' !== $xff_raw ) {
+				$valid_chain = array();
+				foreach ( explode( ',', $xff_raw ) as $part ) {
+					$candidate = trim( $part );
+					if ( '' !== $candidate && false !== filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+						$valid_chain[] = $candidate;
+					}
 				}
-				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-					return $ip;
+				// Walk right-to-left to pick the first client IP outside trusted proxies.
+				for ( $i = count( $valid_chain ) - 1; $i >= 0; --$i ) {
+					if ( ! self::is_trusted_proxy( $valid_chain[ $i ], $trusted_proxies ) ) {
+						return $valid_chain[ $i ];
+					}
 				}
+				if ( ! empty( $valid_chain ) ) {
+					return $valid_chain[0];
+				}
+			}
+
+			$real_ip = trim( (string) ( $headers['HTTP_X_REAL_IP'] ?? '' ) );
+			if ( '' !== $real_ip && false !== filter_var( $real_ip, FILTER_VALIDATE_IP ) ) {
+				return $real_ip;
 			}
 		}
 
-		return 'unknown';
+		return '' !== $valid_remote ? $valid_remote : 'unknown';
+	}
+
+	/**
+	 * Check whether an IP matches any exact IP or CIDR range in the trusted proxy list.
+	 *
+	 * @param string            $ip              Validated IP address.
+	 * @param array<int, mixed> $trusted_proxies Trusted proxy IPs or CIDRs.
+	 * @return bool
+	 */
+	private static function is_trusted_proxy( string $ip, array $trusted_proxies ): bool {
+		foreach ( $trusted_proxies as $entry ) {
+			if ( ! is_string( $entry ) ) {
+				continue;
+			}
+			$entry = trim( $entry );
+			if ( '' === $entry ) {
+				continue;
+			}
+			if ( false === strpos( $entry, '/' ) ) {
+				if ( $ip === $entry ) {
+					return true;
+				}
+				continue;
+			}
+			if ( self::ip_in_cidr( $ip, $entry ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Check whether an IPv4/IPv6 address belongs to a CIDR range.
+	 *
+	 * @param string $ip   Validated IP address.
+	 * @param string $cidr CIDR string (e.g. 10.0.0.0/8 or 2001:db8::/32).
+	 * @return bool
+	 */
+	private static function ip_in_cidr( string $ip, string $cidr ): bool {
+		$parts = explode( '/', $cidr, 2 );
+		if ( 2 !== count( $parts ) || ! is_numeric( $parts[1] ) ) {
+			return false;
+		}
+		$subnet = trim( $parts[0] );
+		if ( false === filter_var( $ip, FILTER_VALIDATE_IP ) || false === filter_var( $subnet, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+		$ip_bin     = inet_pton( $ip );
+		$subnet_bin = inet_pton( $subnet );
+		if ( false === $ip_bin || false === $subnet_bin || strlen( $ip_bin ) !== strlen( $subnet_bin ) ) {
+			return false;
+		}
+		$max_bits = strlen( $ip_bin ) * 8;
+		$prefix   = (int) $parts[1];
+		if ( $prefix < 0 || $prefix > $max_bits ) {
+			return false;
+		}
+		$full_bytes = intdiv( $prefix, 8 );
+		$rem_bits   = $prefix % 8;
+		if ( $full_bytes > 0 && substr( $ip_bin, 0, $full_bytes ) !== substr( $subnet_bin, 0, $full_bytes ) ) {
+			return false;
+		}
+		if ( $rem_bits > 0 ) {
+			$mask = ( 0xFF << ( 8 - $rem_bits ) ) & 0xFF;
+			if ( ( ord( $ip_bin[ $full_bytes ] ) & $mask ) !== ( ord( $subnet_bin[ $full_bytes ] ) & $mask ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

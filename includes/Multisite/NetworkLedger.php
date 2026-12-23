@@ -121,32 +121,55 @@ final class NetworkLedger {
 
 		if ( self::has_sql_driver() ) {
 			global $wpdb;
-			$table = self::usage_table();
+			$table      = self::usage_table();
+			$cost_usd_s = number_format( $cost_usd, 6, '.', '' );
+			$cost_cny_s = number_format( $cost_cny, 6, '.', '' );
+			// Portable ANSI SQL (MySQL 8.4+, MariaDB 11.4+, SQLite) without ON DUPLICATE KEY UPDATE / deprecated VALUES().
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Table name derived from trusted $wpdb->base_prefix.
-			$sql = $wpdb->prepare(
-				"INSERT INTO {$table}
-					(blog_id, caller_plugin, month, request_count, input_tokens, output_tokens, cost_usd, cost_cny, credits, updated_at)
-				VALUES (%d, %s, %s, %d, %d, %d, %s, %s, %d, %s)
-				ON DUPLICATE KEY UPDATE
-					request_count = request_count + VALUES(request_count),
-					input_tokens = input_tokens + VALUES(input_tokens),
-					output_tokens = output_tokens + VALUES(output_tokens),
-					cost_usd = cost_usd + VALUES(cost_usd),
-					cost_cny = cost_cny + VALUES(cost_cny),
-					credits = credits + VALUES(credits),
-					updated_at = VALUES(updated_at)",
-				$blog_id,
-				$caller_plugin,
-				$month,
+			$update_sql = $wpdb->prepare(
+				"UPDATE {$table}
+				SET request_count = request_count + %d,
+					input_tokens = input_tokens + %d,
+					output_tokens = output_tokens + %d,
+					cost_usd = cost_usd + %s,
+					cost_cny = cost_cny + %s,
+					credits = credits + %d,
+					updated_at = %s
+				WHERE blog_id = %d AND caller_plugin = %s AND month = %s",
 				$requests,
 				$input_tokens,
 				$output_tokens,
-				number_format( $cost_usd, 6, '.', '' ),
-				number_format( $cost_cny, 6, '.', '' ),
+				$cost_usd_s,
+				$cost_cny_s,
 				$credits,
-				$now
+				$now,
+				$blog_id,
+				$caller_plugin,
+				$month
 			);
-			$wpdb->query( $sql );
+			$updated    = $wpdb->query( $update_sql );
+			if ( false !== $updated && 0 === (int) $updated ) {
+				$insert_sql = $wpdb->prepare(
+					"INSERT INTO {$table}
+						(blog_id, caller_plugin, month, request_count, input_tokens, output_tokens, cost_usd, cost_cny, credits, updated_at)
+					VALUES (%d, %s, %s, %d, %d, %d, %s, %s, %d, %s)",
+					$blog_id,
+					$caller_plugin,
+					$month,
+					$requests,
+					$input_tokens,
+					$output_tokens,
+					$cost_usd_s,
+					$cost_cny_s,
+					$credits,
+					$now
+				);
+				$inserted   = $wpdb->query( $insert_sql );
+				if ( false === $inserted ) {
+					// Concurrent insert won the race; retry atomic increment via UPDATE.
+					$wpdb->query( $update_sql );
+				}
+			}
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
 			return;
 		}
@@ -281,30 +304,56 @@ final class NetworkLedger {
 
 		if ( self::has_sql_driver() ) {
 			global $wpdb;
-			$table = self::budgets_table();
+			$table   = self::budgets_table();
+			$usd_str = number_format( $record['monthly_limit_usd'], 4, '.', '' );
+			$cny_str = number_format( $record['monthly_limit_cny'], 4, '.', '' );
+			// Portable ANSI SQL (MySQL 8.4+, MariaDB 11.4+, SQLite) without ON DUPLICATE KEY UPDATE / deprecated VALUES().
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Table name derived from trusted $wpdb->base_prefix.
-			$sql = $wpdb->prepare(
-				"INSERT INTO {$table}
-					(blog_id, monthly_limit_usd, monthly_limit_cny, monthly_limit_tokens, monthly_limit_credits, enforcement_mode, status, updated_at)
-				VALUES (%d, %s, %s, %d, %d, %s, %s, %s)
-				ON DUPLICATE KEY UPDATE
-					monthly_limit_usd = VALUES(monthly_limit_usd),
-					monthly_limit_cny = VALUES(monthly_limit_cny),
-					monthly_limit_tokens = VALUES(monthly_limit_tokens),
-					monthly_limit_credits = VALUES(monthly_limit_credits),
-					enforcement_mode = VALUES(enforcement_mode),
-					status = VALUES(status),
-					updated_at = VALUES(updated_at)",
-				$record['blog_id'],
-				number_format( $record['monthly_limit_usd'], 4, '.', '' ),
-				number_format( $record['monthly_limit_cny'], 4, '.', '' ),
+			$existing   = $wpdb->get_row(
+				$wpdb->prepare( "SELECT blog_id FROM {$table} WHERE blog_id = %d LIMIT 1", $record['blog_id'] ),
+				'ARRAY_A'
+			);
+			$update_sql = $wpdb->prepare(
+				"UPDATE {$table}
+				SET monthly_limit_usd = %s,
+					monthly_limit_cny = %s,
+					monthly_limit_tokens = %d,
+					monthly_limit_credits = %d,
+					enforcement_mode = %s,
+					status = %s,
+					updated_at = %s
+				WHERE blog_id = %d",
+				$usd_str,
+				$cny_str,
 				$record['monthly_limit_tokens'],
 				$record['monthly_limit_credits'],
 				$record['enforcement_mode'],
 				$record['status'],
-				$record['updated_at']
+				$record['updated_at'],
+				$record['blog_id']
 			);
-			$ok  = false !== $wpdb->query( $sql );
+			if ( is_array( $existing ) ) {
+				$ok = false !== $wpdb->query( $update_sql );
+			} else {
+				$insert_sql = $wpdb->prepare(
+					"INSERT INTO {$table}
+						(blog_id, monthly_limit_usd, monthly_limit_cny, monthly_limit_tokens, monthly_limit_credits, enforcement_mode, status, updated_at)
+					VALUES (%d, %s, %s, %d, %d, %s, %s, %s)",
+					$record['blog_id'],
+					$usd_str,
+					$cny_str,
+					$record['monthly_limit_tokens'],
+					$record['monthly_limit_credits'],
+					$record['enforcement_mode'],
+					$record['status'],
+					$record['updated_at']
+				);
+				$ok         = false !== $wpdb->query( $insert_sql );
+				if ( ! $ok ) {
+					// Concurrent insert won the race; retry with UPDATE.
+					$ok = false !== $wpdb->query( $update_sql );
+				}
+			}
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
 			return $ok;
 		}

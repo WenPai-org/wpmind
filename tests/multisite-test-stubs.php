@@ -187,6 +187,46 @@ if ( ! class_exists( 'WPMind_Test_Multisite_WPDB' ) ) {
 				$this->tables[ $m[1] ] = true;
 				return 1;
 			}
+			if ( preg_match( '/UPDATE\s+([a-zA-Z0-9_]+)\s+SET\s+request_count\s*=\s*request_count\s*\+\s*(\d+),\s*input_tokens\s*=\s*input_tokens\s*\+\s*(\d+),\s*output_tokens\s*=\s*output_tokens\s*\+\s*(\d+),\s*cost_usd\s*=\s*cost_usd\s*\+\s*\'([^\']+)\',\s*cost_cny\s*=\s*cost_cny\s*\+\s*\'([^\']+)\',\s*credits\s*=\s*credits\s*\+\s*(\d+),\s*updated_at\s*=\s*\'([^\']+)\'\s+WHERE\s+blog_id\s*=\s*(\d+)\s+AND\s+caller_plugin\s*=\s*\'([^\']+)\'\s+AND\s+month\s*=\s*\'([^\']+)\'/is', $sql, $m ) ) {
+				$table = $m[1];
+				$key   = "{$table}|{$m[9]}|{$m[10]}|{$m[11]}";
+				if ( ! isset( $this->usage_rows[ $key ] ) ) {
+					return 0;
+				}
+				$prev                     = $this->usage_rows[ $key ];
+				$this->usage_rows[ $key ] = [
+					'table'         => $table,
+					'blog_id'       => (int) $m[9],
+					'caller_plugin' => $m[10],
+					'month'         => $m[11],
+					'request_count' => $prev['request_count'] + (int) $m[2],
+					'input_tokens'  => $prev['input_tokens'] + (int) $m[3],
+					'output_tokens' => $prev['output_tokens'] + (int) $m[4],
+					'cost_usd'      => $prev['cost_usd'] + (float) $m[5],
+					'cost_cny'      => $prev['cost_cny'] + (float) $m[6],
+					'credits'       => $prev['credits'] + (int) $m[7],
+					'updated_at'    => $m[8],
+				];
+				return 1;
+			}
+			if ( preg_match( '/UPDATE\s+([a-zA-Z0-9_]+)\s+SET\s+monthly_limit_usd\s*=\s*\'([^\']+)\',\s*monthly_limit_cny\s*=\s*\'([^\']+)\',\s*monthly_limit_tokens\s*=\s*(\d+),\s*monthly_limit_credits\s*=\s*(\d+),\s*enforcement_mode\s*=\s*\'([^\']*)\',\s*status\s*=\s*\'([^\']+)\',\s*updated_at\s*=\s*\'([^\']+)\'\s+WHERE\s+blog_id\s*=\s*(\d+)/is', $sql, $m ) ) {
+				$bid = (int) $m[9];
+				if ( ! isset( $this->budget_rows[ $bid ] ) ) {
+					return 0;
+				}
+				$this->budget_rows[ $bid ] = [
+					'table'                 => $m[1],
+					'blog_id'               => $bid,
+					'monthly_limit_usd'     => (float) $m[2],
+					'monthly_limit_cny'     => (float) $m[3],
+					'monthly_limit_tokens'  => (int) $m[4],
+					'monthly_limit_credits' => (int) $m[5],
+					'enforcement_mode'      => $m[6],
+					'status'                => $m[7],
+					'updated_at'            => $m[8],
+				];
+				return 1;
+			}
 			if ( preg_match( '/INSERT INTO\s+([a-zA-Z0-9_]+)\s*\([^)]+\)\s*VALUES\s*\((\d+),\s*\'([^\']+)\',\s*\'([^\']+)\',\s*(\d+),\s*(\d+),\s*(\d+),\s*\'([^\']+)\',\s*\'([^\']+)\',\s*(\d+),\s*\'([^\']+)\'\)/is', $sql, $m ) ) {
 				$table                    = $m[1];
 				$key                      = "{$table}|{$m[2]}|{$m[3]}|{$m[4]}";
@@ -238,7 +278,7 @@ if ( ! class_exists( 'WPMind_Test_Multisite_WPDB' ) ) {
 		public function get_row( string $sql, string $output = 'OBJECT' ) {
 			unset( $output );
 			$this->executed_sql[] = $sql;
-			if ( preg_match( '/SELECT \* FROM\s+([a-zA-Z0-9_]+)\s+WHERE blog_id = (\d+)/i', $sql, $m ) ) {
+			if ( preg_match( '/SELECT (?:\*|blog_id) FROM\s+([a-zA-Z0-9_]+)\s+WHERE blog_id = (\d+)/i', $sql, $m ) ) {
 				$row = $this->budget_rows[ (int) $m[2] ] ?? null;
 				return ( null !== $row && $row['table'] === $m[1] ) ? $row : null;
 			}
