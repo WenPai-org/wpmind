@@ -178,7 +178,7 @@ final class SuiteIntegrationTest extends TestCase {
 		}
 
 		$this->assertIsArray( $mind_item );
-		$this->assertSame( '心思 AI 接口服务', $mind_item['name'] );
+		$this->assertSame( '文派心思 AI 接口服务', $mind_item['name'] );
 		$this->assertStringContainsString( '1,200', $mind_item['usage'] );
 		$this->assertStringContainsString( '积分', $mind_item['usage'] );
 		$this->assertSame( 40, $mind_item['percent'] );
@@ -211,7 +211,7 @@ final class SuiteIntegrationTest extends TestCase {
 
 		$this->assertCount( 1, $items );
 		$this->assertSame( 'wpmind', $items[0]['id'] );
-		$this->assertSame( '心思 AI 接口服务', $items[0]['name'] );
+		$this->assertSame( '文派心思 AI 接口服务', $items[0]['name'] );
 		$this->assertSame( 90, $items[0]['percent'] );
 		$this->assertStringContainsString( '50', $items[0]['usage'] );
 	}

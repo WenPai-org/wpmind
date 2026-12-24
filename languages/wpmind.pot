@@ -399,7 +399,7 @@ msgid "进入控制台"
 msgstr ""
 
 #: includes/Admin/SuiteIntegration.php:544
-msgid "心思 AI 接口服务"
+msgid "文派心思 AI 接口服务"
 msgstr ""
 
 #. translators: 1: remaining credits, 2: unit label

@@ -178,7 +178,7 @@ trait QuotaPanelTrait {
 	 * @return array<string, mixed>
 	 */
 	public static function build_quota_item(): array {
-		$name          = __( '心思 AI 接口服务', 'wpmind' );
+		$name          = __( '文派心思 AI 接口服务', 'wpmind' );
 		$services_url  = AdminPage::url( [ 'tab' => 'cloud' ] );
 		$analytics_url = AdminPage::url( [ 'tab' => 'analytics' ] );
 
