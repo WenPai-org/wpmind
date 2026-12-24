@@ -2,13 +2,18 @@
 
 > 版本号说明：正式发布的版本从 0.11.3 开始（2026-02-18 由 `b89c177` 把内部版本号 3.11.3 重置为 0.11.3，发布前阶段）。
 > 文末「内部开发版本」一节的 1.x–3.x 是 2026 年 1–2 月的内部迭代号，没有对外发布，保留原文仅作历史记录；其中 3.9.x、3.10.0/3.10.1、3.10.3、3.11.2、3.11.3 当时没有写记录。
-> 0.12.0 目前还没有发布（没有 tag，最新的正式发布是 v0.11.5）；正式版本号和发布日期等用户确认后再填。
 > 发版说明由 `.forgejo/workflows/release.yml` 从提交记录生成，本文件供人工阅读。
 
 
-## [Unreleased]
+## [0.12.0] - 2026-12-25
 
-> 以下改动已合入 main，计入下一个版本；正式版本号等用户确认后再定。
+### 架构与界面
+
+- 后台全面升级至 `wenpai-admin-ui` v0.18.4 与 `wenpai-plugin-core` v0.4.2 双核体系，完成概览、AI 服务、智能路由、分析、任务、工具、帮助与全部 7 个内置模块的组件化重构。
+- 接入文派心思云端与 BYOK 混合路由、WPCY 通行证联动、钱包余额与用量统计、寻鹿 GEO 优化及 WordPress 7.2 Connectors / Abilities 与 WooCommerce 内容 AI 对接。
+- 支持文派多站点 M1 共享密钥池、兼容 SQLite 与 MySQL 8.4 的 `base_prefix` 跨站配额台账、`SuiteRegistrar` 生态注册与 `DemoFixtures` 演示数据工具。
+- 接入统一更新客户端 `UpdaterClient` 与 `EcoServiceGuard`，将 `PluginCore` 初始化延迟至 `plugins_loaded@1` 仲裁，并在停用与卸载时完整清理 5 项 Cron 计划任务。
+- 补齐提供商图标路径防穿越校验、`CrawlerTracker` 可信代理 IP 校验与发版 ZIP 打包过滤，统一「文派心思 AI 接口服务」配额展示名称。
 
 ### 改进
 
@@ -61,8 +66,6 @@
 - 端到端测试改为必过检查（#23）。
 - 在 tip 上重跑并固化完整 PHPCS/PHPStan 基线（错误/警告数随代码收敛下调；PHPStan level 5 基线仍为 132 条）。
 - CI `composer check` 固定使用 PHP 8.3（避免 host runner 偶发切到 8.5 时 phpstan 挂死）。
-
-## [0.12.0] - 未发布
 
 ### 单插件稳定化
 

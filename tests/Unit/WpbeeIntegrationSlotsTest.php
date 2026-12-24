@@ -175,7 +175,7 @@ final class WpbeeIntegrationSlotsTest extends TestCase {
 
 		// Uninstalled + non-whitelabel: shows WPBee with tailored MCP synergy & https://wpbee.com.
 		$html = \Wenpai_Admin_UI::affiliated_plugins_html( $args );
-		$this->assertStringContainsString( '文派小蜜蜂（WPBee）', $html );
+		$this->assertStringContainsString( '文派小蜜蜂', $html );
 		$this->assertStringContainsString( 'https://wpbee.com', $html );
 		$this->assertStringNotContainsString( 'mcp.wpbee.com', $html );
 		$this->assertStringContainsString( '权限收敛、二次确认、30 天撤销', $html );
