@@ -12,6 +12,7 @@ jobs:
     with:
       runs_on: ubuntu-latest
       plugin_slug: wpmind
+      build_command: 'python3 scripts/build-candidate.py --version "${VERSION}" --output-dir "${RELEASE_DIR}" --archive-name "${ZIP_NAME}"'
       include_paths: "assets includes languages lib modules templates wpmind.php uninstall.php readme.txt"
       publish_package: true
     secrets:

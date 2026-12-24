@@ -19,6 +19,13 @@ dist
 node_modules
 vendor
 test-results
+lib/wenpai-admin-ui/scripts
+lib/wenpai-admin-ui/prototypes
+lib/wenpai-admin-ui/docs
+lib/wenpai-admin-ui/tokens
+lib/wenpai-admin-ui/tools
+lib/wenpai-admin-ui/phpcs.xml.dist
+lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256
 composer.json
 composer.lock
 package.json
