@@ -36,5 +36,10 @@
     "lib",
     "modules",
     "templates"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#C95A76",
+    "archetype": "ai-node-flow-canvas"
+  }
 }
