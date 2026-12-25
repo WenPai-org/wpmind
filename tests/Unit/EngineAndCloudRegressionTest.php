@@ -434,7 +434,7 @@ final class EngineAndCloudRegressionTest extends TestCase {
 		self::assertSame( 10000, $status['credits_limit_month'] );
 		self::assertSame( '积分', $status['unit_label'] );
 		self::assertSame( 'https://example.org/wp-admin/admin.php?page=wpcy-suite', $status['bind_url'] );
-		self::assertSame( 'https://wenpai.net/checkout/credits?source=wpmind&site_uuid=site-uuid-abc', $status['topup_url'] );
+		self::assertSame( 'https://wenpai.net/my-account/?source=wpmind&site_uuid=site-uuid-abc', $status['topup_url'] );
 
 		// ProviderClient 调用 wenpai_cloud：回写响应头余额 + payer=wenpai_cloud。
 		$GLOBALS['wpmind_test_http_handler'] = static function () {
@@ -732,7 +732,7 @@ final class EngineAndCloudRegressionTest extends TestCase {
 
 		// 8e. 充值地址一律跳 wenpai.net 中央收银台并携带 source=wpmind 与 site_uuid，且 entitlements['mind'] 生效。
 		$topup = WenpaiCloud::topup_url( 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' );
-		self::assertStringStartsWith( 'https://wenpai.net/checkout/credits', $topup );
+		self::assertStringStartsWith( 'https://wenpai.net/my-account/', $topup );
 		self::assertStringContainsString( 'source=wpmind', $topup );
 		self::assertStringContainsString( 'site_uuid=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', $topup );
 

@@ -279,7 +279,7 @@ final class SuiteIntegrationTest extends TestCase {
 		$cb = static function ( array $items ): array {
 			$items[] = [
 				'slug'         => 'wpslug',
-				'name'         => '文派别名（WPSlug）',
+				'name'         => '文派素格（WPSlug）',
 				'desc'         => '语义拼音与翻译',
 				'feature'      => '语义拼音',
 				'icon'         => 'globe',
@@ -302,7 +302,7 @@ final class SuiteIntegrationTest extends TestCase {
 
 		$this->assertCount( 1, $list );
 		$this->assertSame( 'wpslug', $list[0]['slug'] );
-		$this->assertSame( '文派别名（WPSlug）', $list[0]['name'] );
+		$this->assertSame( '文派素格（WPSlug）', $list[0]['name'] );
 		$this->assertSame( 12, $list[0]['requests'] );
 		$this->assertSame( 3400, $list[0]['tokens'] );
 		$this->assertTrue( $list[0]['active'] );

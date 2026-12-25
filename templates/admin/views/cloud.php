@@ -401,22 +401,24 @@ use WPMind\Provider\WenpaiCloud;
 			]
 		);
 		?>
-		<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
+		<?php $wpmind_cloud_ready = $cloud_bound || '' !== $token_fp || $is_token_const; ?>
+		<div class="wenpai-field wenpai-field--toggle wenpai-field--row field<?php echo $wpmind_cloud_ready ? '' : ' is-disabled'; ?>">
 			<div class="field-label"><label class="wenpai-field__label" for="wpmind-cloud-enabled"><?php esc_html_e( '心思 AI', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<?php
 				$cloud_sw = Wenpai_Admin_Settings::switch_html(
 					[
-						'id'      => 'wpmind-cloud-enabled',
-						'name'    => 'wpmind_cloud_enabled',
-						'checked' => $cloud_on,
-						'on'      => __( '已开启', 'wpmind' ),
-						'off'     => __( '未开启', 'wpmind' ),
+						'id'       => 'wpmind-cloud-enabled',
+						'name'     => 'wpmind_cloud_enabled',
+						'checked'  => $cloud_on,
+						'disabled' => ! $wpmind_cloud_ready,
+						'on'       => __( '已开启', 'wpmind' ),
+						'off'      => __( '未开启', 'wpmind' ),
 					]
 				);
 				echo $cloud_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped.
 				?>
-				<p class="wenpai-field__desc"><?php esc_html_e( '开启后免自配 Key 直接调用；自备 Key 永久免费。', 'wpmind' ); ?></p>
+				<p class="wenpai-field__desc"><?php echo esc_html( $wpmind_cloud_ready ? __( '开启后免自配 Key 直接调用；自备 Key 永久免费。', 'wpmind' ) : __( '请先绑定站点或配置官方算力令牌后再开启；自备 Key 永久免费。', 'wpmind' ) ); ?></p>
 			</div>
 		</div>
 
@@ -660,7 +662,7 @@ use WPMind\Provider\WenpaiCloud;
 				'icon_html'    => AdminIcons::svg( 'modules' ),
 				'state'        => $eco_count > 0 ? 'ok' : '',
 				'title'        => __( '全站文派生态插件共用积分', 'wpmind' ),
-				'desc'         => __( '文派别名、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。', 'wpmind' ),
+				'desc'         => __( '文派素格、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。', 'wpmind' ),
 				'control_html' => '<div class="wenpai-row wenpai-row--tight">'
 					. Wenpai_Admin_UI::pill_html(
 						[

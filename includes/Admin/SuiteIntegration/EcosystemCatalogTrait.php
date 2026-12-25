@@ -171,7 +171,7 @@ trait EcosystemCatalogTrait {
 			];
 		}
 
-		// 3. 文派别名（WPSlug）.
+		// 3. 文派素格（WPSlug）.
 		if ( self::is_companion_active(
 			[ 'wpslug/wpslug.php' ],
 			[ 'WPSLUG_VERSION' ],
@@ -204,10 +204,10 @@ trait EcosystemCatalogTrait {
 			$slug_ok         = ! empty( $features ) || $slug_stats['requests'] > 0;
 			$items['wpslug'] = [
 				'slug'         => 'wpslug',
-				'name'         => __( '文派别名（WPSlug）', 'wpmind' ),
+				'name'         => __( '文派素格（WPSlug）', 'wpmind' ),
 				'desc'         => $slug_ok
 					? __( '文章、分类与媒体别名转换已接入文派心思，复用站点路由与预算。', 'wpmind' )
-					: __( '已安装文派别名，开启语义拼音或 AI 翻译后自动接入文派心思。', 'wpmind' ),
+					: __( '已安装文派素格，开启语义拼音或 AI 翻译后自动接入文派心思。', 'wpmind' ),
 				'feature'      => ! empty( $features ) ? implode( ' / ', $features ) : __( 'AI 别名转换', 'wpmind' ),
 				'icon'         => 'globe',
 				'version'      => defined( 'WPSLUG_VERSION' ) ? (string) constant( 'WPSLUG_VERSION' ) : '',

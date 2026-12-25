@@ -505,7 +505,7 @@ final class PassportAndWalletTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wpmind-action="provision-from-wpcy"', $html_wl );
 		$this->assertStringNotContainsString( 'data-wpmind-action="redeem-card"', $html_wl );
 		$this->assertStringNotContainsString( '核销充值卡', $html_wl );
-		$this->assertStringNotContainsString( 'wenpai.net/checkout/credits', $html_wl );
+		$this->assertStringNotContainsString( 'wenpai.net/my-account/', $html_wl );
 		$this->assertStringNotContainsString( '文派心思官方算力', $html_wl );
 		$this->assertStringNotContainsString( 'wpmind-cloud-wallet-breakdown', $html_wl );
 
@@ -947,7 +947,7 @@ final class PassportAndWalletTest extends TestCase {
 		];
 		$safe_status = WenpaiCloud::get_status();
 		$this->assertSame(
-			'https://wenpai.net/checkout/credits?source=wpmind&site_uuid=wp_site_topup_02',
+			'https://wenpai.net/my-account/?source=wpmind&site_uuid=wp_site_topup_02',
 			$safe_status['topup_url']
 		);
 

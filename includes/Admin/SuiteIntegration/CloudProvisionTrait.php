@@ -320,7 +320,7 @@ trait CloudProvisionTrait {
 			'unit_label'            => __( '积分', 'wpmind' ),
 			'base_url'              => 'https://mind-api.wenpai.net/v1',
 			'bind_url'              => 'https://wenpai.net/connect/mind',
-			'topup_url'             => 'https://wenpai.net/checkout/credits?source=wpmind',
+			'topup_url'             => 'https://wenpai.net/my-account/',
 		];
 
 		$cloud_class = '\\WPMind\\Provider\\WenpaiCloud';

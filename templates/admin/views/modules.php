@@ -230,7 +230,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 		echo '<p class="meta">' . esc_html(
 			$whitelabel
 				? __( '当前未检测到已启用的生态联动插件。', 'wpmind' )
-				: __( '当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派别名、文派备案、文派文档或文派智储后，会自动显示在此列表。', 'wpmind' )
+				: __( '当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派素格、文派备案、文派文档或文派智储后，会自动显示在此列表。', 'wpmind' )
 		) . '</p>';
 	} else {
 		foreach ( $ecosystem_plugins as $eco ) {
