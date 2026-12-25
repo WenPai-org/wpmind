@@ -114,10 +114,12 @@ final class SuiteIntegration {
 			)
 			: __( '待配置', 'wpmind' );
 
+		$display = self::display();
+
 		$entries['wpmind'] = [
 			'slug'        => 'wpmind',
-			'label'       => __( '文派心思', 'wpmind' ),
-			'plugin_name' => 'WPMind',
+			'label'       => $display['brand'],
+			'plugin_name' => ! empty( $display['whitelabel'] ) ? $display['brand'] : $display['plugin_name'],
 			'version'     => defined( 'WPMIND_VERSION' ) ? (string) constant( 'WPMIND_VERSION' ) : '',
 			'summary'     => sprintf(
 				/* translators: 1: enabled module count, 2: total module count, 3: AI service status */
@@ -147,19 +149,24 @@ final class SuiteIntegration {
 	/**
 	 * Resolve display brand and external links through `wenpai_plugin_display`.
 	 *
-	 * White-label mode activates when `whitelabel` is truthy, `brand` is overridden,
-	 * or `WPCY_WHITELABEL` is truthy: clears `github_url` and hides default WenPai links
-	 * unless explicitly replaced with custom URLs.
+	 * White-label mode activates when `whitelabel` is truthy, `hide_links` is truthy,
+	 * `brand` is overridden, or `WPCY_WHITELABEL` is truthy: clears `github_url` and
+	 * hides default WenPai links when `hide_links` is active unless replaced with custom URLs.
 	 *
 	 * @return array{
 	 *     brand: string,
 	 *     plugin_name: string,
 	 *     menu_label: string,
+	 *     homepage_url: string,
 	 *     help_url: string,
 	 *     feedback_url: string,
 	 *     docs_url: string,
 	 *     github_url: string,
-	 *     whitelabel: bool
+	 *     icon_style: string,
+	 *     logo_url: string,
+	 *     hide_logo: bool,
+	 *     whitelabel: bool,
+	 *     hide_links: bool
 	 * }
 	 */
 	public static function display(): array {
@@ -167,11 +174,16 @@ final class SuiteIntegration {
 			'brand'        => __( '文派心思', 'wpmind' ),
 			'plugin_name'  => 'WPMind',
 			'menu_label'   => __( '心思', 'wpmind' ),
+			'homepage_url' => 'https://wpcy.com/mind',
 			'help_url'     => 'https://wpcy.com/mind',
 			'feedback_url' => 'https://wpcy.com/support',
 			'docs_url'     => 'https://wpcy.com/document',
 			'github_url'   => 'https://github.com/WenPai-org/wpmind',
+			'icon_style'   => 'brand',
+			'logo_url'     => '',
+			'hide_logo'    => false,
 			'whitelabel'   => false,
+			'hide_links'   => null,
 		];
 
 		$filtered = function_exists( 'apply_filters' )
@@ -195,18 +207,53 @@ final class SuiteIntegration {
 			? trim( $merged['menu_label'] )
 			: $defaults['menu_label'];
 
-		$constant_wl = ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
-			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
-		$brand_diff  = $brand !== $defaults['brand'];
-		$whitelabel  = ! empty( $merged['whitelabel'] ) || ! empty( $merged['hide_links'] ) || $brand_diff || $constant_wl;
+		$constant_wl         = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
+		$constant_hide_links = defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' );
+		$brand_diff          = $brand !== $defaults['brand'];
+		$whitelabel          = ! empty( $merged['whitelabel'] )
+			|| ! empty( $merged['hide_links'] )
+			|| $brand_diff
+			|| $constant_wl
+			|| $constant_hide_links;
 
+		if ( array_key_exists( 'hide_links', $filtered ) && null !== $filtered['hide_links'] ) {
+			$hide_links = (bool) $filtered['hide_links'] || $constant_hide_links;
+		} else {
+			$hide_links = $whitelabel;
+		}
+
+		if ( $menu_label === $defaults['menu_label'] ) {
+			if ( $whitelabel ) {
+				$menu_label = __( '智能', 'wpmind' );
+			} elseif ( function_exists( 'apply_filters' ) ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite menu naming mode hook.
+				$naming_mode = (string) apply_filters( 'wenpai_admin_menu_naming_mode', 'brand' );
+				if ( 'functional' === $naming_mode ) {
+					$menu_label = __( '智能', 'wpmind' );
+				}
+			}
+		}
+
+		$homepage_url = is_string( $merged['homepage_url'] ) ? trim( $merged['homepage_url'] ) : '';
 		$help_url     = is_string( $merged['help_url'] ) ? trim( $merged['help_url'] ) : '';
 		$feedback_url = is_string( $merged['feedback_url'] ) ? trim( $merged['feedback_url'] ) : '';
 		$docs_url     = is_string( $merged['docs_url'] ) ? trim( $merged['docs_url'] ) : '';
 		$github_url   = is_string( $merged['github_url'] ) ? trim( $merged['github_url'] ) : '';
 
+		$raw_icon_style = is_string( $merged['icon_style'] ) ? strtolower( trim( $merged['icon_style'] ) ) : 'brand';
+		$icon_style     = 'font' === $raw_icon_style ? 'font' : 'brand';
+		$logo_url       = is_string( $merged['logo_url'] ) ? trim( $merged['logo_url'] ) : '';
+		$hide_logo      = ! empty( $merged['hide_logo'] )
+			|| ( defined( 'WPCY_WHITELABEL_HIDE_LOGO' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LOGO' ) );
+
 		if ( $whitelabel ) {
 			$github_url = '';
+		}
+
+		if ( $whitelabel && $hide_links ) {
+			if ( $homepage_url === $defaults['homepage_url'] ) {
+				$homepage_url = '';
+			}
 			if ( $help_url === $defaults['help_url'] ) {
 				$help_url = '';
 			}
@@ -222,11 +269,16 @@ final class SuiteIntegration {
 			'brand'        => $brand,
 			'plugin_name'  => $plugin_name,
 			'menu_label'   => $menu_label,
+			'homepage_url' => $homepage_url,
 			'help_url'     => $help_url,
 			'feedback_url' => $feedback_url,
 			'docs_url'     => $docs_url,
 			'github_url'   => $github_url,
+			'icon_style'   => $icon_style,
+			'logo_url'     => $logo_url,
+			'hide_logo'    => $hide_logo,
 			'whitelabel'   => $whitelabel,
+			'hide_links'   => $hide_links,
 		];
 	}
 

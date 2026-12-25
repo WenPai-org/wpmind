@@ -165,7 +165,10 @@ final class AdminPage {
 
 		$display = SuiteIntegration::display();
 		$label   = $display['menu_label'];
-		$title   = $display['brand'];
+		if ( '' === $label || ( ! empty( $display['whitelabel'] ) && __( '心思', 'wpmind' ) === $label ) ) {
+			$label = __( '智能', 'wpmind' );
+		}
+		$title = $display['brand'];
 
 		if ( class_exists( 'Wenpai_Admin_Menu', false ) ) {
 			\Wenpai_Admin_Menu::register(
@@ -875,14 +878,17 @@ final class AdminPage {
 		if ( ! defined( 'WPMIND_PLUGIN_FILE' ) || ! class_exists( '\Wenpai_Admin_Shell', false ) ) {
 			return;
 		}
+		$display    = SuiteIntegration::display();
+		$hide_links = ! empty( $display['whitelabel'] ) && ! empty( $display['hide_links'] );
+
 		\Wenpai_Admin_Shell::register_plugin_links(
 			WPMIND_PLUGIN_FILE,
 			[
 				'slug'         => 'wpmind',
 				'settings_url' => self::url(),
-				'homepage_url' => 'https://wpcy.com/mind',
-				'docs_url'     => 'https://wpcy.com/document',
-				'support_url'  => 'https://wpcy.com/support',
+				'homepage_url' => $hide_links ? '' : $display['homepage_url'],
+				'docs_url'     => $display['docs_url'],
+				'support_url'  => $display['feedback_url'],
 			]
 		);
 	}

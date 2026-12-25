@@ -117,14 +117,30 @@ $wpmind_current = in_array( $wpmind_view, [ 'cloud', 'routing' ], true )
 	? 'services'
 	: ( 'module' === $wpmind_view ? 'modules' : $wpmind_view );
 
+$wpmind_wl = ! empty( $wpmind_display['whitelabel'] );
+if ( $wpmind_wl && ! empty( $wpmind_display['hide_logo'] ) ) {
+	$wpmind_mark_html = '';
+} elseif ( $wpmind_wl && '' !== $wpmind_display['logo_url'] ) {
+	$wpmind_mark_html = '<img src="' . esc_url( (string) $wpmind_display['logo_url'] ) . '" alt="' . esc_attr( $wpmind_display['brand'] ) . '" width="22" height="22">';
+} elseif ( 'font' === $wpmind_display['icon_style'] ) {
+	$wpmind_mark_html = $wpmind_icon( 'services' );
+} else {
+	$wpmind_mark_html = $wpmind_kit_icon( 'wpmind' ) ?: $wpmind_icon( 'services' );
+}
+
+$wpmind_custom_help_url = '' !== $wpmind_display['help_url'] && 'https://wpcy.com/mind' !== $wpmind_display['help_url']
+	? $wpmind_display['help_url']
+	: $wpmind_url( 'help' );
+
 $wpmind_shell_args = [
 	'slug'           => 'wpmind',
 	'name'           => $wpmind_display['brand'],
-	'mark_html'      => $wpmind_kit_icon( 'wpmind' ) ?: $wpmind_icon( 'services' ),
+	'mark_html'      => $wpmind_mark_html,
 	'home_url'       => $wpmind_url( 'overview' ),
 	'current'        => 'help' === $wpmind_view ? 'help' : $wpmind_current,
 	'main_class'     => 'wenpai-measure-wide',
 	'row_icon_style' => 'bare',
+	'whitelabel'     => $wpmind_wl,
 	'tabs'           => array_map(
 		static function ( array $t ) use ( $wpmind_icon ): array {
 			$t['icon_html'] = $wpmind_icon( $t['icon'] );
@@ -133,7 +149,7 @@ $wpmind_shell_args = [
 		},
 		$wpmind_tabs
 	),
-	'help_url'       => $wpmind_url( 'help' ),
+	'help_url'       => $wpmind_custom_help_url,
 	'help_label'     => __( '帮助', 'wpmind' ),
 	'help_icon_html' => $wpmind_kit_icon( 'help' ),
 	'new_tab_label'  => __( '（在新标签页打开）', 'wpmind' ),

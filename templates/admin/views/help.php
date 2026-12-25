@@ -48,7 +48,7 @@ use WPMind\Failover\FailoverManager;
 			'desc'      => __( '配置指引、模块说明与开发接口文档', 'wpmind' ),
 			'href'      => $wpmind_display['docs_url'],
 			'target'    => '_blank',
-			'official'  => true,
+			'official'  => ! $whitelabel,
 		];
 	}
 	if ( '' !== $wpmind_display['feedback_url'] ) {
@@ -58,7 +58,7 @@ use WPMind\Failover\FailoverManager;
 			'desc'     => __( '提交使用问题或功能建议', 'wpmind' ),
 			'href'     => $wpmind_display['feedback_url'],
 			'target'   => '_blank',
-			'official' => true,
+			'official' => ! $whitelabel,
 		];
 	}
 

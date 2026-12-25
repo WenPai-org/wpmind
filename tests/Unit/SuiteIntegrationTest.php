@@ -340,6 +340,69 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertSame( 'mute', $by_slug['wpslug']['status_tone'] );
 	}
 
+	public function test_display_whitelabel_with_empty_brand_uses_functional_menu_and_propagates_flags(): void {
+		$GLOBALS['wpmind_test_filters']['wenpai_plugin_display'] = static function ( array $defaults, string $slug ): array {
+			if ( 'wpmind' !== $slug ) {
+				return $defaults;
+			}
+			$defaults['whitelabel'] = true;
+			$defaults['hide_links'] = true;
+			$defaults['brand']      = '';
+			$defaults['icon_style'] = 'font';
+			$defaults['logo_url']   = 'https://agency.example.com/logo.svg';
+			$defaults['hide_logo']  = true;
+			return $defaults;
+		};
+
+		$display = SuiteIntegration::display();
+
+		$this->assertTrue( $display['whitelabel'] );
+		$this->assertTrue( $display['hide_links'] );
+		$this->assertSame( '智能', $display['menu_label'] );
+		$this->assertSame( '', $display['homepage_url'] );
+		$this->assertSame( '', $display['help_url'] );
+		$this->assertSame( '', $display['docs_url'] );
+		$this->assertSame( '', $display['feedback_url'] );
+		$this->assertSame( 'font', $display['icon_style'] );
+		$this->assertSame( 'https://agency.example.com/logo.svg', $display['logo_url'] );
+		$this->assertTrue( $display['hide_logo'] );
+	}
+
+	public function test_display_whitelabel_honors_explicit_hide_links_false(): void {
+		$GLOBALS['wpmind_test_filters']['wenpai_plugin_display'] = static function ( array $defaults, string $slug ): array {
+			if ( 'wpmind' !== $slug ) {
+				return $defaults;
+			}
+			$defaults['whitelabel'] = true;
+			$defaults['hide_links'] = false;
+			return $defaults;
+		};
+
+		$display = SuiteIntegration::display();
+
+		$this->assertTrue( $display['whitelabel'] );
+		$this->assertFalse( $display['hide_links'] );
+		$this->assertSame( '', $display['github_url'] );
+		$this->assertSame( 'https://wpcy.com/document', $display['docs_url'] );
+	}
+
+	public function test_filter_site_diagnostics_honors_whitelabel_display(): void {
+		$GLOBALS['wpmind_test_filters']['wenpai_plugin_display'] = static function ( array $defaults, string $slug ): array {
+			if ( 'wpmind' !== $slug ) {
+				return $defaults;
+			}
+			$defaults['brand']      = '星辰智能';
+			$defaults['whitelabel'] = true;
+			return $defaults;
+		};
+
+		$entries = SuiteIntegration::filter_site_diagnostics( [] );
+
+		$this->assertArrayHasKey( 'wpmind', $entries );
+		$this->assertSame( '星辰智能', $entries['wpmind']['label'] );
+		$this->assertSame( '星辰智能', $entries['wpmind']['plugin_name'] );
+	}
+
 	public function test_filter_site_diagnostics_registers_wpmind_entry(): void {
 		$entries = SuiteIntegration::filter_site_diagnostics( [ 'other' => [ 'slug' => 'other' ] ] );
 
