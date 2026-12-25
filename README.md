@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".wordpress-org/og-1200x630-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".wordpress-org/og-1200x630.png">
+    <img alt="文派心思（WPMind）" src=".wordpress-org/og-1200x630.png" width="100%">
+  </picture>
+</p>
+
 # 文派心思（WPMind）
 
 WordPress 原生多模型 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。

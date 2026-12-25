@@ -36,6 +36,7 @@ RSYNC_ARGS=(
     -av --delete
     --exclude='.git'
     --exclude='.forgejo'
+    --exclude='.wordpress-org'
     --exclude='node_modules'
     --exclude='vendor'
     --exclude='tests'
