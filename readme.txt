@@ -40,7 +40,7 @@ WPMind 统一管理 WordPress 使用的 AI Provider，并支持 BYOK、预算、
 
 = 0.12.0 =
 
-* 后台升级至 `wenpai-admin-ui` v0.18.5 与 `wenpai-plugin-core` v0.4.3 双核架构，完成概览、AI 服务、智能路由、分析、任务、工具、帮助及全部 7 个模块的统一界面重构。
+* 后台升级至 `wenpai-admin-ui` v0.18.6 与 `wenpai-plugin-core` v0.4.4 双核架构，完成概览、AI 服务、智能路由、分析、任务、工具、帮助及全部 7 个模块的统一界面重构。
 * 新增文派心思云端与 BYOK 混合路由、动态模型能力目录、API Key 安全轮换、Provider 健康检查与顺序故障转移，以及 Meta / Alt 人工审核、写入与撤销工作流。
 * 接入 WordPress 7.2 AI Client SDK、Connectors 与 Abilities，补齐寻鹿 GEO（`/llms.txt` 与 `/ai-sitemap.xml`）及可信代理 IP 校验。
 * 支持文派多站点 M1 共享密钥池、兼容 SQLite 与 MySQL 8.4 的跨站配额台账，以及新建子站默认模块策略。

@@ -9,7 +9,7 @@
 
 ### 架构与界面
 
-- 后台全面升级至 `wenpai-admin-ui` v0.18.5 与 `wenpai-plugin-core` v0.4.3 双核体系，完成概览、AI 服务、智能路由、分析、任务、工具、帮助与全部 7 个内置模块的组件化重构。
+- 后台全面升级至 `wenpai-admin-ui` v0.18.6 与 `wenpai-plugin-core` v0.4.4 双核体系，完成概览、AI 服务、智能路由、分析、任务、工具、帮助与全部 7 个内置模块的组件化重构。
 - 接入文派心思云端与 BYOK 混合路由、WPCY 通行证联动、钱包余额与用量统计、寻鹿 GEO 优化及 WordPress 7.2 Connectors / Abilities 与 WooCommerce 内容 AI 对接。
 - 支持文派多站点 M1 共享密钥池、兼容 SQLite 与 MySQL 8.4 的 `base_prefix` 跨站配额台账、`SuiteRegistrar` 生态注册与 `DemoFixtures` 演示数据工具。
 - 接入统一更新客户端 `UpdaterClient` 与 `EcoServiceGuard`，将 `PluginCore` 初始化延迟至 `plugins_loaded@1` 仲裁，并在停用与卸载时完整清理 5 项 Cron 计划任务。
