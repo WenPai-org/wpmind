@@ -673,7 +673,7 @@ use WPMind\Routing\IntelligentRouter;
 		// 有实际跨插件调用时，补充同形态折叠卡展示生态插件调用.
 		if ( ! empty( $context_stats ) ) {
 			$plugin_labels = [
-				'wpslug'      => __( '文派别名', 'wpmind' ),
+				'wpslug'      => __( '文派素格', 'wpmind' ),
 				'bisheng'     => __( '笔笙编辑器', 'wpmind' ),
 				'wpicp'       => __( '文派备案', 'wpmind' ),
 				'wpdocs'      => __( '文派文档', 'wpmind' ),

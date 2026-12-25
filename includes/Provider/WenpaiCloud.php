@@ -40,7 +40,7 @@ final class WenpaiCloud {
 	/**
 	 * 统一积分收银台默认地址（每千积分 1 元）。
 	 */
-	public const TOPUP_URL = 'https://wenpai.net/checkout/credits?source=wpmind';
+	public const TOPUP_URL = 'https://wenpai.net/my-account/';
 
 	/**
 	 * 独立站点网页授权绑定入口地址（未安装 WPCY 时使用）。
