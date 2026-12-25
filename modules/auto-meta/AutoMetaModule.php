@@ -191,11 +191,10 @@ final class AutoMetaModule implements ModuleInterface {
 		wp_register_ability(
 			'wpmind/auto-meta-preview',
 			[
-				'label'                 => __( 'WPMind Auto Meta Preview', 'wpmind' ),
-				'description'           => __( 'Generate proposed excerpt, SEO description, tags, category and FAQ for a published post without writing anything.', 'wpmind' ),
-				'category'              => 'wpmind-content',
-				'required_capabilities' => [ 'edit_posts' ],
-				'input_schema'          => [
+				'label'               => __( 'WPMind Auto Meta Preview', 'wpmind' ),
+				'description'         => __( 'Generate proposed excerpt, SEO description, tags, category and FAQ for a published post without writing anything.', 'wpmind' ),
+				'category'            => 'wpmind-content',
+				'input_schema'        => [
 					'type'       => 'object',
 					'required'   => [ 'post_id' ],
 					'properties' => [
@@ -205,23 +204,24 @@ final class AutoMetaModule implements ModuleInterface {
 						],
 					],
 				],
-				'output_schema'         => [
+				'output_schema'       => [
 					'type'        => 'object',
 					'description' => __( 'Proposed meta fields payload.', 'wpmind' ),
 				],
-				'permission_callback'   => static function (): bool {
+				'permission_callback' => static function (): bool {
 					return current_user_can( 'edit_posts' );
 				},
-				'execute_callback'      => [ $this, 'execute_auto_meta_preview_ability' ],
-				'meta'                  => [
-					'public'       => true,
-					'show_in_rest' => true,
-					'annotations'  => [
+				'execute_callback'    => [ $this, 'execute_auto_meta_preview_ability' ],
+				'meta'                => [
+					'public'                => true,
+					'show_in_rest'          => true,
+					'required_capabilities' => [ 'edit_posts' ],
+					'annotations'           => [
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
 					],
-					'mcp'          => [
+					'mcp'                   => [
 						'public' => true,
 					],
 				],
@@ -232,11 +232,10 @@ final class AutoMetaModule implements ModuleInterface {
 			wp_register_ability(
 				'wpmind/product-copy-preview',
 				[
-					'label'                 => __( 'WPMind Product Copy Preview', 'wpmind' ),
-					'description'           => __( 'Generate proposed WooCommerce product short description, SEO description, and suggested product tags without writing anything.', 'wpmind' ),
-					'category'              => 'wpmind-content',
-					'required_capabilities' => [ 'edit_products' ],
-					'input_schema'          => [
+					'label'               => __( 'WPMind Product Copy Preview', 'wpmind' ),
+					'description'         => __( 'Generate proposed WooCommerce product short description, SEO description, and suggested product tags without writing anything.', 'wpmind' ),
+					'category'            => 'wpmind-content',
+					'input_schema'        => [
 						'type'       => 'object',
 						'required'   => [ 'product_id' ],
 						'properties' => [
@@ -246,24 +245,25 @@ final class AutoMetaModule implements ModuleInterface {
 							],
 						],
 					],
-					'output_schema'         => [
+					'output_schema'       => [
 						'type'        => 'object',
 						'description' => __( 'Proposed product short description, SEO description, and suggested product tags payload.', 'wpmind' ),
 					],
-					'permission_callback'   => static function (): bool {
+					'permission_callback' => static function (): bool {
 						// phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce product editor capability.
 						return current_user_can( 'edit_products' );
 					},
-					'execute_callback'      => [ $this, 'execute_product_copy_preview_ability' ],
-					'meta'                  => [
-						'public'       => true,
-						'show_in_rest' => true,
-						'annotations'  => [
+					'execute_callback'    => [ $this, 'execute_product_copy_preview_ability' ],
+					'meta'                => [
+						'public'                => true,
+						'show_in_rest'          => true,
+						'required_capabilities' => [ 'edit_products' ],
+						'annotations'           => [
 							'readonly'    => true,
 							'destructive' => false,
 							'idempotent'  => true,
 						],
-						'mcp'          => [
+						'mcp'                   => [
 							'public' => true,
 						],
 					],

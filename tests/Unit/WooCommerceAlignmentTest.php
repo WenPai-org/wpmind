@@ -412,7 +412,8 @@ namespace WPMind\Tests\Unit {
 
 			$am_def = $registered['wpmind/auto-meta-preview'];
 			self::assertSame( 'wpmind-content', $am_def['category'] );
-			self::assertSame( [ 'edit_posts' ], $am_def['required_capabilities'] );
+			self::assertArrayNotHasKey( 'required_capabilities', $am_def );
+			self::assertSame( [ 'edit_posts' ], $am_def['meta']['required_capabilities'] );
 			self::assertTrue( $am_def['meta']['public'] );
 			self::assertTrue( $am_def['meta']['show_in_rest'] );
 			self::assertTrue( $am_def['meta']['annotations']['readonly'] );
@@ -421,7 +422,8 @@ namespace WPMind\Tests\Unit {
 
 			$media_def = $registered['wpmind/media-alt-text-preview'];
 			self::assertSame( 'wpmind-content', $media_def['category'] );
-			self::assertSame( [ 'upload_files' ], $media_def['required_capabilities'] );
+			self::assertArrayNotHasKey( 'required_capabilities', $media_def );
+			self::assertSame( [ 'upload_files' ], $media_def['meta']['required_capabilities'] );
 			self::assertTrue( $media_def['meta']['public'] );
 			self::assertTrue( $media_def['meta']['show_in_rest'] );
 			self::assertTrue( $media_def['meta']['annotations']['readonly'] );
@@ -441,7 +443,8 @@ namespace WPMind\Tests\Unit {
 
 			$def = $registered['wpmind/product-copy-preview'];
 			self::assertSame( 'wpmind-content', $def['category'] );
-			self::assertSame( [ 'edit_products' ], $def['required_capabilities'] );
+			self::assertArrayNotHasKey( 'required_capabilities', $def );
+			self::assertSame( [ 'edit_products' ], $def['meta']['required_capabilities'] );
 			self::assertTrue( $def['meta']['public'] );
 			self::assertTrue( $def['meta']['show_in_rest'] );
 			self::assertTrue( $def['meta']['annotations']['readonly'] );

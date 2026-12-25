@@ -193,11 +193,10 @@ final class MediaIntelligenceModule implements ModuleInterface {
 		wp_register_ability(
 			'wpmind/media-alt-text-preview',
 			[
-				'label'                 => __( 'WPMind Media Alt Text Preview', 'wpmind' ),
-				'description'           => __( 'Generate a proposed alt text for an image attachment without writing anything.', 'wpmind' ),
-				'category'              => 'wpmind-content',
-				'required_capabilities' => [ 'upload_files' ],
-				'input_schema'          => [
+				'label'               => __( 'WPMind Media Alt Text Preview', 'wpmind' ),
+				'description'         => __( 'Generate a proposed alt text for an image attachment without writing anything.', 'wpmind' ),
+				'category'            => 'wpmind-content',
+				'input_schema'        => [
 					'type'       => 'object',
 					'required'   => [ 'attachment_id' ],
 					'properties' => [
@@ -207,23 +206,24 @@ final class MediaIntelligenceModule implements ModuleInterface {
 						],
 					],
 				],
-				'output_schema'         => [
+				'output_schema'       => [
 					'type'        => 'object',
 					'description' => __( 'Proposed alt text payload.', 'wpmind' ),
 				],
-				'permission_callback'   => static function (): bool {
+				'permission_callback' => static function (): bool {
 					return current_user_can( 'upload_files' );
 				},
-				'execute_callback'      => [ $this, 'execute_media_alt_text_preview_ability' ],
-				'meta'                  => [
-					'public'       => true,
-					'show_in_rest' => true,
-					'annotations'  => [
+				'execute_callback'    => [ $this, 'execute_media_alt_text_preview_ability' ],
+				'meta'                => [
+					'public'                => true,
+					'show_in_rest'          => true,
+					'required_capabilities' => [ 'upload_files' ],
+					'annotations'           => [
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
 					],
-					'mcp'          => [
+					'mcp'                   => [
 						'public' => true,
 					],
 				],

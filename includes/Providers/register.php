@@ -16,10 +16,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * 调试日志
+ * 判断是否开启 Provider 注册调试日志（需显式开启 WPMIND_DEBUG_PROVIDERS 或 WPMIND_DEBUG，避免在 WP_DEBUG 下每次请求刷屏）.
+ *
+ * @return bool
+ */
+function is_provider_debug_enabled(): bool {
+	if ( defined( 'WPMIND_DEBUG_PROVIDERS' ) ) {
+		return (bool) constant( 'WPMIND_DEBUG_PROVIDERS' );
+	}
+
+	return defined( 'WPMIND_DEBUG' ) && (bool) constant( 'WPMIND_DEBUG' );
+}
+
+/**
+ * 调试日志（仅在显式开启 WPMIND_DEBUG_PROVIDERS 或 WPMIND_DEBUG 时输出）.
+ *
+ * @param string $message 调试消息.
+ * @return void
  */
 function debug_log( string $message ): void {
-	if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+	if ( is_provider_debug_enabled() ) {
 		error_log( '[WPMind] ' . $message );
 	}
 }
@@ -71,7 +87,7 @@ function register_wpmind_providers(): void {
 	$plugin    = \WPMind\wpmind();
 	$endpoints = $plugin->get_custom_endpoints();
 
-	debug_log( 'Registering providers. Endpoints: ' . print_r( array_keys( $endpoints ), true ) );
+	debug_log( 'Registering providers. Endpoints: ' . implode( ', ', array_keys( $endpoints ) ) );
 
 	// 获取 ProviderRegistry 实例
 	$registry = \WordPress\AiClient\AiClient::defaultRegistry();

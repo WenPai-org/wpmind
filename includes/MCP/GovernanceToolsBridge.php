@@ -154,19 +154,19 @@ final class GovernanceToolsBridge {
 			$ability = wp_register_ability(
 				$name,
 				[
-					'label'                 => $tool['label'],
-					'description'           => $tool['description'],
-					'category'              => $tool['category'],
-					'input_schema'          => $tool['input_schema'],
-					'output_schema'         => $tool['output_schema'],
-					'required_capabilities' => $tool['required_capabilities'],
-					'permission_callback'   => $tool['permission_callback'],
-					'execute_callback'      => $tool['execute_callback'],
-					'meta'                  => [
-						'public'       => true,
-						'show_in_rest' => true,
-						'annotations'  => $tool['annotations'],
-						'mcp'          => [ 'public' => true ],
+					'label'               => $tool['label'],
+					'description'         => $tool['description'],
+					'category'            => $tool['category'],
+					'input_schema'        => $tool['input_schema'],
+					'output_schema'       => $tool['output_schema'],
+					'permission_callback' => $tool['permission_callback'],
+					'execute_callback'    => $tool['execute_callback'],
+					'meta'                => [
+						'public'                => true,
+						'show_in_rest'          => true,
+						'required_capabilities' => $tool['required_capabilities'],
+						'annotations'           => $tool['annotations'],
+						'mcp'                   => [ 'public' => true ],
 					],
 				]
 			);

@@ -501,10 +501,10 @@ final class Gateway {
 
 		$definitions = [
 			'mind/chat'            => [
-				'label'                 => __( 'WPMind Chat', 'wpmind' ),
-				'description'           => __( 'Execute routed chat completions via WPMind.', 'wpmind' ),
-				'category'              => self::ABILITY_CATEGORY,
-				'input_schema'          => [
+				'label'               => __( 'WPMind Chat', 'wpmind' ),
+				'description'         => __( 'Execute routed chat completions via WPMind.', 'wpmind' ),
+				'category'            => self::ABILITY_CATEGORY,
+				'input_schema'        => [
 					'type'       => 'object',
 					'properties' => [
 						'messages' => [
@@ -524,27 +524,27 @@ final class Gateway {
 						],
 					],
 				],
-				'output_schema'         => [
+				'output_schema'       => [
 					'type'        => 'object',
 					'description' => __( 'Chat execution result payload.', 'wpmind' ),
 				],
-				'required_capabilities' => [ 'manage_options' ],
-				'permission_callback'   => [ $this, 'can_read_gateway_data' ],
-				'execute_callback'      => [ $this, 'execute_chat_ability' ],
-				'meta'                  => [
-					'public'       => true,
-					'show_in_rest' => true,
-					'annotations'  => $write_annotations,
-					'mcp'          => [
+				'permission_callback' => [ $this, 'can_read_gateway_data' ],
+				'execute_callback'    => [ $this, 'execute_chat_ability' ],
+				'meta'                => [
+					'public'                => true,
+					'show_in_rest'          => true,
+					'required_capabilities' => [ 'manage_options' ],
+					'annotations'           => $write_annotations,
+					'mcp'                   => [
 						'public' => true,
 					],
 				],
 			],
 			'mind/switch-strategy' => [
-				'label'                 => __( 'WPMind Switch Strategy', 'wpmind' ),
-				'description'           => __( 'Switch active routing strategy.', 'wpmind' ),
-				'category'              => self::ABILITY_CATEGORY,
-				'input_schema'          => [
+				'label'               => __( 'WPMind Switch Strategy', 'wpmind' ),
+				'description'         => __( 'Switch active routing strategy.', 'wpmind' ),
+				'category'            => self::ABILITY_CATEGORY,
+				'input_schema'        => [
 					'type'       => 'object',
 					'required'   => [ 'strategy' ],
 					'properties' => [
@@ -554,18 +554,18 @@ final class Gateway {
 						],
 					],
 				],
-				'output_schema'         => [
+				'output_schema'       => [
 					'type'        => 'object',
 					'description' => __( 'Routing strategy switch result payload.', 'wpmind' ),
 				],
-				'required_capabilities' => [ 'manage_options' ],
-				'permission_callback'   => [ $this, 'can_manage_gateway' ],
-				'execute_callback'      => [ $this, 'execute_switch_strategy_ability' ],
-				'meta'                  => [
-					'public'       => true,
-					'show_in_rest' => true,
-					'annotations'  => $write_annotations,
-					'mcp'          => [
+				'permission_callback' => [ $this, 'can_manage_gateway' ],
+				'execute_callback'    => [ $this, 'execute_switch_strategy_ability' ],
+				'meta'                => [
+					'public'                => true,
+					'show_in_rest'          => true,
+					'required_capabilities' => [ 'manage_options' ],
+					'annotations'           => $write_annotations,
+					'mcp'                   => [
 						'public' => true,
 					],
 				],

@@ -198,6 +198,18 @@ final class Wp72AlignmentTest extends TestCase {
 		self::assertArrayNotHasKey( 'mind/get-usage-stats', $GLOBALS['wpmind_test_abilities'] );
 		self::assertArrayNotHasKey( 'mind/get-budget-status', $GLOBALS['wpmind_test_abilities'] );
 
+		$allowed_ability_properties = [
+			'label',
+			'description',
+			'category',
+			'execute_callback',
+			'permission_callback',
+			'input_schema',
+			'output_schema',
+			'meta',
+			'ability_class',
+		];
+
 		// mind/chat must NOT be readonly or idempotent (prevents WP 7.2 REST HTTP 405 on POST).
 		self::assertArrayHasKey( 'mind/chat', $GLOBALS['wpmind_test_abilities'] );
 		$chat = $GLOBALS['wpmind_test_abilities']['mind/chat'];
@@ -205,30 +217,40 @@ final class Wp72AlignmentTest extends TestCase {
 		self::assertFalse( $chat['meta']['annotations']['destructive'] );
 		self::assertFalse( $chat['meta']['annotations']['idempotent'] );
 		self::assertTrue( $chat['meta']['public'] );
-		self::assertSame( [ 'manage_options' ], $chat['required_capabilities'] );
+		self::assertArrayNotHasKey( 'required_capabilities', $chat );
+		self::assertSame( [ 'manage_options' ], $chat['meta']['required_capabilities'] );
 		self::assertIsCallable( $chat['permission_callback'] );
 
-		// mind/switch-strategy also has meta.public and required_capabilities.
+		// mind/switch-strategy also has meta.public and meta.required_capabilities.
 		self::assertArrayHasKey( 'mind/switch-strategy', $GLOBALS['wpmind_test_abilities'] );
 		$switch = $GLOBALS['wpmind_test_abilities']['mind/switch-strategy'];
 		self::assertTrue( $switch['meta']['public'] );
-		self::assertSame( [ 'manage_options' ], $switch['required_capabilities'] );
+		self::assertArrayNotHasKey( 'required_capabilities', $switch );
+		self::assertSame( [ 'manage_options' ], $switch['meta']['required_capabilities'] );
 
-		// GovernanceToolsBridge registers the 4 canonical wpmind/* abilities with required_capabilities & meta.public.
+		// GovernanceToolsBridge registers the 4 canonical wpmind/* abilities with meta.required_capabilities & meta.public.
 		$gov_registered = GovernanceToolsBridge::register_abilities_and_collect();
 		self::assertSame( GovernanceToolsBridge::ALLOWED_TOOLS, $gov_registered );
 
 		foreach ( [ 'wpmind/get-providers', 'wpmind/get-usage-stats', 'wpmind/get-budget-status' ] as $site_ability ) {
 			$def = $GLOBALS['wpmind_test_abilities'][ $site_ability ];
 			self::assertTrue( $def['meta']['public'], $site_ability );
-			self::assertSame( [ 'manage_options' ], $def['required_capabilities'], $site_ability );
+			self::assertArrayNotHasKey( 'required_capabilities', $def, $site_ability );
+			self::assertSame( [ 'manage_options' ], $def['meta']['required_capabilities'], $site_ability );
 			self::assertIsCallable( $def['permission_callback'], $site_ability );
 		}
 
 		$net_def = $GLOBALS['wpmind_test_abilities']['wpmind/network-usage-summary'];
 		self::assertTrue( $net_def['meta']['public'] );
-		self::assertSame( [ 'manage_network_options' ], $net_def['required_capabilities'] );
+		self::assertArrayNotHasKey( 'required_capabilities', $net_def );
+		self::assertSame( [ 'manage_network_options' ], $net_def['meta']['required_capabilities'] );
 		self::assertIsCallable( $net_def['permission_callback'] );
+
+		// Guard against WP 6.9+/7.1 WP_Ability::__construct _doing_it_wrong invalid property notices.
+		foreach ( $GLOBALS['wpmind_test_abilities'] as $ability_name => $ability_args ) {
+			$invalid_keys = array_diff( array_keys( $ability_args ), $allowed_ability_properties );
+			self::assertSame( [], array_values( $invalid_keys ), 'Invalid WP_Ability top-level property on ' . $ability_name );
+		}
 	}
 
 	/**
