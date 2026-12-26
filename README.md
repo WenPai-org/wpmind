@@ -25,6 +25,10 @@ WordPress 原生多模型 AI 网关、GEO 优化与生态共享 AI 中枢。
 - **GEO 搜索优化（`/llms.txt` / Markdown Feed / AI Sitemap）**：内置 `/llms.txt`、Markdown 内容输出、`/ai-sitemap.xml` 与结构化数据支持，兼容朴素固定链接查询参数、自动检测同类插件冲突并支持可信代理 IP 校验。
 - **生态共享 AI 中枢与 WordPress 标准兼容**：兼容 WordPress 7.2 AI Client SDK、Connectors 与 Abilities，支持 WordPress 多站点共享密钥池与跨站配额台账（兼容 SQLite 与 MySQL 8.4），并可为文派素格（WPSlug）、文派智储（WPSSS）等文派生态插件提供共享 AI 能力。
 
+## 界面预览
+
+![文派心思概览工作台](.wordpress-org/screenshot-1.png)
+
 ## 运行环境
 
 - **WordPress**：6.4 及以上（已测试至 WordPress 7.2）
