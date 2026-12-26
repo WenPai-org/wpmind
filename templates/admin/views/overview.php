@@ -678,7 +678,7 @@ use WPMind\Routing\IntelligentRouter;
 				'wpicp'       => __( '文派备案', 'wpmind' ),
 				'wpdocs'      => __( '文派文档', 'wpmind' ),
 				'wpsss'       => __( '文派智储', 'wpmind' ),
-				'wpcomments'  => __( '文派评论', 'wpmind' ),
+				'wpcomments'  => __( '文派品注', 'wpmind' ),
 				'api-gateway' => __( '外部 API 网关', 'wpmind' ),
 				'wpmind'      => __( '文派心思内置模块', 'wpmind' ),
 			];

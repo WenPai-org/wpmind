@@ -492,16 +492,16 @@ msgid "合规语义复核"
 msgstr "合规语义复核"
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:330
-msgid "文派评论（WPComments）"
-msgstr "文派评论（WPComments）"
+msgid "文派品注（WPComments）"
+msgstr "文派品注（WPComments）"
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:332
 msgid "评论辅助回复与内容过滤已接入文派心思。"
 msgstr "评论辅助回复与内容过滤已接入文派心思。"
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:333
-msgid "已安装文派评论，开启评论 AI 辅助后自动接入文派心思。"
-msgstr "已安装文派评论，开启评论 AI 辅助后自动接入文派心思。"
+msgid "已安装文派品注，开启评论 AI 辅助后自动接入文派心思。"
+msgstr "已安装文派品注，开启评论 AI 辅助后自动接入文派心思。"
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:334
 msgid "评论 AI 辅助"
@@ -5243,8 +5243,8 @@ msgid "文派智储"
 msgstr "文派智储"
 
 #: templates/admin/views/overview.php:681
-msgid "文派评论"
-msgstr "文派评论"
+msgid "文派品注"
+msgstr "文派品注"
 
 #: templates/admin/views/overview.php:682
 msgid "外部 API 网关"

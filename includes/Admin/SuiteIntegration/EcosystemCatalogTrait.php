@@ -312,7 +312,7 @@ trait EcosystemCatalogTrait {
 			];
 		}
 
-		// 7. 文派评论（WPComments）.
+		// 7. 文派品注（WPComments）.
 		if ( self::is_companion_active(
 			[ 'wpcomments/wpcomments.php' ],
 			[ 'WPCOMMENTS_VERSION' ],
@@ -327,14 +327,14 @@ trait EcosystemCatalogTrait {
 			$cmt_ok              = ! empty( $cmt_opts['ai_enabled'] ) || $cmt_stats['requests'] > 0;
 			$items['wpcomments'] = [
 				'slug'         => 'wpcomments',
-				'name'         => __( '文派评论（WPComments）', 'wpmind' ),
+				'name'         => __( '文派品注（WPComments）', 'wpmind' ),
 				'desc'         => $cmt_ok
 					? __( '评论辅助回复与内容过滤已接入文派心思。', 'wpmind' )
-					: __( '已安装文派评论，开启评论 AI 辅助后自动接入文派心思。', 'wpmind' ),
+					: __( '已安装文派品注，开启评论 AI 辅助后自动接入文派心思。', 'wpmind' ),
 				'feature'      => __( '评论 AI 辅助', 'wpmind' ),
 				'icon'         => 'feedback',
 				'version'      => defined( 'WPCOMMENTS_VERSION' ) ? (string) constant( 'WPCOMMENTS_VERSION' ) : '',
-				'settings_url' => $menu_url( 'wpcomments' ),
+				'settings_url' => $menu_url( 'wpcomments-settings' ),
 				'requests'     => (int) $cmt_stats['requests'],
 				'tokens'       => (int) $cmt_stats['tokens'],
 				'status'       => $cmt_ok ? __( '已联动', 'wpmind' ) : __( '未开启 AI', 'wpmind' ),

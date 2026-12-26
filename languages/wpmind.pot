@@ -508,7 +508,7 @@ msgid "合规语义复核"
 msgstr ""
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:330
-msgid "文派评论（WPComments）"
+msgid "文派品注（WPComments）"
 msgstr ""
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:332
@@ -516,7 +516,7 @@ msgid "评论辅助回复与内容过滤已接入文派心思。"
 msgstr ""
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:333
-msgid "已安装文派评论，开启评论 AI 辅助后自动接入文派心思。"
+msgid "已安装文派品注，开启评论 AI 辅助后自动接入文派心思。"
 msgstr ""
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:334
@@ -5316,7 +5316,7 @@ msgid "文派智储"
 msgstr ""
 
 #: templates/admin/views/overview.php:681
-msgid "文派评论"
+msgid "文派品注"
 msgstr ""
 
 #: templates/admin/views/overview.php:682

@@ -413,4 +413,24 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertSame( 'WPMind', $entries['wpmind']['plugin_name'] );
 		$this->assertStringContainsString( '模块 · ', $entries['wpmind']['summary'] );
 	}
+
+	public function test_ecosystem_catalog_uses_wpcomments_settings_slug_and_pinzhu_brand(): void {
+		$src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php' );
+		$this->assertIsString( $src );
+		$this->assertStringContainsString( "\$menu_url( 'wpcomments-settings' )", $src );
+		$this->assertStringNotContainsString( "\$menu_url( 'wpcomments' )", $src );
+		$this->assertStringContainsString( '文派品注（WPComments）', $src );
+		$this->assertStringNotContainsString( '文派评论', $src );
+
+		$overview = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/overview.php' );
+		$this->assertIsString( $overview );
+		$this->assertStringContainsString( "'wpcomments'  => __( '文派品注', 'wpmind' )", $overview );
+		$this->assertStringNotContainsString( '文派评论', $overview );
+	}
+
+	public function test_admin_boot_registers_top_level_menu_at_priority_five(): void {
+		$boot = file_get_contents( dirname( __DIR__, 2 ) . '/includes/Admin/AdminBoot.php' );
+		$this->assertIsString( $boot );
+		$this->assertStringContainsString( "add_action( 'admin_menu', [ \$page, 'add_admin_menu' ], 5 );", $boot );
+	}
 }

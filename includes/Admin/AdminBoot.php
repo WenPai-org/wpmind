@@ -60,7 +60,7 @@ final class AdminBoot {
 
 		SuiteIntegration::init();
 
-		add_action( 'admin_menu', [ $page, 'add_admin_menu' ] );
+		add_action( 'admin_menu', [ $page, 'add_admin_menu' ], 5 );
 		add_action( 'admin_init', [ $page, 'register_settings' ] );
 		add_action( 'admin_enqueue_scripts', [ $assets, 'enqueue_admin_assets' ] );
 		add_action( 'admin_post_wpmind_cloud_connect', [ $page, 'handle_cloud_connect' ] );
