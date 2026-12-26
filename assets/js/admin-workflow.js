@@ -585,7 +585,7 @@
 				var $tb = $( '#wpmind-workflow-task-table tbody' );
 				$tb.empty();
 				if ( ! res.data.tasks.length ) {
-					$tb.append( '<tr class="wpmind-workflow-empty"><td colspan="6">暂无任务</td></tr>' );
+					$tb.append( '<tr class="wpmind-workflow-none"><td colspan="6">当前没有任务</td></tr>' );
 					return;
 				}
 				res.data.tasks.forEach( function( t ) {

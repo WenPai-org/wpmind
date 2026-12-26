@@ -136,7 +136,7 @@ use WPMind\Admin\AdminPage;
 					<?php foreach ( $public_types as $type_obj ) : ?>
 						<?php
 						$type_label = 'product' === $type_obj->name
-							? __( '商品 (product)', 'wpmind' )
+							? __( '商品', 'wpmind' )
 							: $type_obj->labels->singular_name;
 						?>
 						<li><label class="chk">
@@ -168,7 +168,7 @@ use WPMind\Admin\AdminPage;
 		Wenpai_Admin_UI::card_open(
 			[
 				'title' => __( '手动生成', 'wpmind' ),
-				'sub'   => __( '输入文章 ID 立即触发并写入元数据。', 'wpmind' ),
+				'sub'   => __( '输入文章 ID 生成并写入元数据。', 'wpmind' ),
 				'tile'  => false,
 			]
 		);

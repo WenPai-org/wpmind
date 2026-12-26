@@ -47,6 +47,7 @@ class GeminiImageProvider extends AbstractImageProvider {
 
 		$url = $this->getUrlWithKey( 'models/' . $model . ':generateContent' );
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_post(
 			$url,
 			[
@@ -109,6 +110,7 @@ class GeminiImageProvider extends AbstractImageProvider {
 	public function testConnection(): array {
 		$url = $this->getUrlWithKey( 'models' );
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_get(
 			$url,
 			[

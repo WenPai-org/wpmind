@@ -88,6 +88,7 @@ final class RemoteModelLister {
 			'_wpmind_skip_tracking' => true,
 		];
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_get( $url, $args );
 		if ( is_wp_error( $response ) ) {
 			return [

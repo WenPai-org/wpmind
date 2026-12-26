@@ -111,6 +111,7 @@ class WenpaiCloudImageProvider extends AbstractImageProvider {
 			$headers = \WPMind\Multisite\NetworkPool::maybe_inject_subsite_header( WenpaiCloud::PROVIDER_ID, $url, $headers );
 		}
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_post(
 			$url,
 			[

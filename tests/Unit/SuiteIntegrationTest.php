@@ -330,7 +330,7 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertSame( 'ok', $by_slug['wp-china-yes']['status_tone'] );
 
 		$this->assertArrayHasKey( 'bisheng', $by_slug );
-		$this->assertSame( '笔笙编辑器（Bisheng）', $by_slug['bisheng']['name'] );
+		$this->assertSame( '笔笙编辑器', $by_slug['bisheng']['name'] );
 		$this->assertSame( 'bisheng', $by_slug['bisheng']['icon'] );
 		$this->assertSame( '待配置模型', $by_slug['bisheng']['status'] );
 		$this->assertSame( 'warn', $by_slug['bisheng']['status_tone'] );

@@ -114,10 +114,10 @@ trait EcosystemCatalogTrait {
 			] );
 			$items['wpbee'] = [
 				'slug'         => 'wpbee',
-				'name'         => __( '文派小蜜蜂（WPBee）', 'wpmind' ),
+				'name'         => __( '文派小蜜蜂', 'wpmind' ),
 				'desc'         => $wpbee_external
-					? __( '外部 AI 客户端可通过 MCP 安全调用站点、WooCommerce 与心思治理能力。', 'wpmind' )
-					: __( '已安装文派小蜜蜂，请在小蜜蜂设置中开启外部 MCP 工具接入。', 'wpmind' ),
+					? __( '外部 AI 客户端可通过 MCP 安全调用站点、WooCommerce 与文派心思治理能力。', 'wpmind' )
+					: __( '已安装文派小蜜蜂，请在文派小蜜蜂设置中开启外部 MCP 工具接入。', 'wpmind' ),
 				'feature'      => __( 'MCP 远程运维', 'wpmind' ),
 				'icon'         => 'server',
 				'version'      => $wpbee_ver,
@@ -125,7 +125,7 @@ trait EcosystemCatalogTrait {
 				'requests'     => (int) $wpbee_stats['requests'],
 				'tokens'       => (int) $wpbee_stats['tokens'],
 				'status'       => $wpbee_external
-					? __( '已联动 · 4 项治理能力', 'wpmind' )
+					? __( '已联动', 'wpmind' )
 					: __( '外部工具未开启', 'wpmind' ),
 				'status_tone'  => $wpbee_external ? 'ok' : 'warn',
 				'active'       => true,
@@ -157,7 +157,7 @@ trait EcosystemCatalogTrait {
 			$bh_ok            = $bh_ready || $bh_req > 0;
 			$items['bisheng'] = [
 				'slug'         => 'bisheng',
-				'name'         => __( '笔笙编辑器（Bisheng）', 'wpmind' ),
+				'name'         => __( '笔笙编辑器', 'wpmind' ),
 				'desc'         => __( '前台对话改稿与页面代码生成已接入文派心思公共接口。', 'wpmind' ),
 				'feature'      => __( 'AI 页面生成', 'wpmind' ),
 				'icon'         => 'bisheng',
@@ -204,7 +204,7 @@ trait EcosystemCatalogTrait {
 			$slug_ok         = ! empty( $features ) || $slug_stats['requests'] > 0;
 			$items['wpslug'] = [
 				'slug'         => 'wpslug',
-				'name'         => __( '文派素格（WPSlug）', 'wpmind' ),
+				'name'         => __( '文派素格', 'wpmind' ),
 				'desc'         => $slug_ok
 					? __( '文章、分类与媒体别名转换已接入文派心思，复用站点路由与预算。', 'wpmind' )
 					: __( '已安装文派素格，开启语义拼音或 AI 翻译后自动接入文派心思。', 'wpmind' ),
@@ -234,7 +234,7 @@ trait EcosystemCatalogTrait {
 			$docs_ok         = $docs_wired || $docs_stats['requests'] > 0;
 			$items['wpdocs'] = [
 				'slug'         => 'wpdocs',
-				'name'         => __( '文派文档（WPDocs）', 'wpmind' ),
+				'name'         => __( '文派文档', 'wpmind' ),
 				'desc'         => $docs_ok
 					? __( '文档库已联动文派心思 GEO（llms.txt / Markdown Feed）与 AI 能力。', 'wpmind' )
 					: __( '已安装文派文档，开启文档 AI 或 GEO 联动后将复用当前站点路由。', 'wpmind' ),
@@ -264,7 +264,7 @@ trait EcosystemCatalogTrait {
 			$sss_ok         = $sss_wired || $sss_stats['requests'] > 0;
 			$items['wpsss'] = [
 				'slug'         => 'wpsss',
-				'name'         => __( '文派智储（WPSSS）', 'wpmind' ),
+				'name'         => __( '文派智储', 'wpmind' ),
 				'desc'         => $sss_ok
 					? __( '云端媒体与内容安全审核已联动文派心思。', 'wpmind' )
 					: __( '已安装文派智储，开启内容安全审核或媒体 AI 后自动接入文派心思。', 'wpmind' ),

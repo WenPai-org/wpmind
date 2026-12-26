@@ -98,7 +98,6 @@ class CostControlModule implements ModuleInterface {
 
 		// Register AJAX handlers.
 		add_action( 'wp_ajax_wpmind_save_cost_control_settings', array( $this, 'ajax_save_settings' ) );
-		add_action( 'wp_ajax_wpmind_get_cost_control_status', array( $this, 'ajax_get_status' ) );
 		add_action( 'wp_ajax_wpmind_clear_usage_stats', array( $this, 'ajax_clear_stats' ) );
 
 		// Register usage recording hook (event-driven architecture, supports 4-8 args).

@@ -260,30 +260,24 @@
 				$( '.wpmind-routing-status-score-value' ).text( Number( recommendedData.score || 0 ).toFixed( 1 ) );
 			}
 
-			// 更新 kit tag_feed 故障转移链
+			// 更新故障转移链（与 routing.php 的 .wpmind-rt__chain > .wpmind-rt__citem 结构一致）
 			var $failoverChain = $( '#wpmind-failover-chain' );
 			if ( $failoverChain.length && data.failover_chain && data.failover_chain.length ) {
 				$failoverChain.empty();
 				$.each( data.failover_chain, function( index, provider ) {
 					var isFirst = 0 === index;
 					var name = ( data.provider_scores && data.provider_scores[ provider ] && data.provider_scores[ provider ].name ) || provider;
-					var $li = $( '<li></li>' );
-					$li.append(
-						$( '<span class="wenpai-micro-tag"></span>' )
-							.addClass( isFirst ? 'is-ok' : '' )
-							.text( isFirst ? '主通道' : '备选 ' + index )
-					);
-					$li.append(
-						$( '<span class="wenpai-tag-feed__text"></span>' ).append(
-							$( '<span></span>' ).text( name )
-						)
-					);
-					$li.append(
-						$( '<span class="wenpai-tag-feed__side"></span>' ).append(
-							$( '<span></span>' ).text( '#' + ( index + 1 ) )
-						)
-					);
-					$failoverChain.append( $li );
+					var $item = $( '<div class="wpmind-rt__citem"></div>' );
+					$item.append( $( '<span class="wpmind-rt__cnum"></span>' ).text( String( index + 1 ) ) );
+					$item.append( $( '<span class="wpmind-rt__cname"></span>' ).text( name ) );
+					if ( isFirst ) {
+						$item.append(
+							$( '<span class="wpmind-rt__cside"></span>' ).append(
+								$( '<span></span>' ).addClass( 'pill ok' ).text( '主' )
+							)
+						);
+					}
+					$failoverChain.append( $item );
 				} );
 			}
 		}

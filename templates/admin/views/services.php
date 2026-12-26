@@ -363,7 +363,7 @@ use WPMind\Admin\SuiteIntegration;
 								</div>
 							<?php else : ?>
 								<div class="wpmind-key">
-									<input type="password" id="api_key_<?php echo esc_attr( $key ); ?>" name="wpmind_custom_endpoints[<?php echo esc_attr( $key ); ?>][api_key]" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo $has_api_key ? '••••••••••••••••' : esc_attr__( '请输入 API Key', 'wpmind' ); ?>">
+									<input type="password" data-wenpai-secret="1" id="api_key_<?php echo esc_attr( $key ); ?>" name="wpmind_custom_endpoints[<?php echo esc_attr( $key ); ?>][api_key]" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo $has_api_key ? '••••••••••••••••' : esc_attr__( '请输入 API Key', 'wpmind' ); ?>">
 									<button type="button" class="btn btn-sm btn-ghost wpmind-toggle-key" data-target="api_key_<?php echo esc_attr( $key ); ?>" aria-label="<?php esc_attr_e( '切换密码显示', 'wpmind' ); ?>">
 										<span class="wpmind-key__eye-on"><?php echo AdminIcons::svg( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 										<span class="wpmind-key__eye-off" hidden><?php echo AdminIcons::svg( 'eye-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
@@ -602,7 +602,7 @@ use WPMind\Admin\SuiteIntegration;
 				<div class="field-label"><label class="wenpai-field__label" for="image_api_key_<?php echo esc_attr( $key ); ?>"><?php esc_html_e( 'API Key', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
 					<div class="wpmind-key">
-						<input type="password" id="image_api_key_<?php echo esc_attr( $key ); ?>" name="wpmind_image_endpoints[<?php echo esc_attr( $key ); ?>][api_key]" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo $has_api_key ? '••••••••••••••••' : esc_attr__( '请输入 API Key', 'wpmind' ); ?>">
+						<input type="password" data-wenpai-secret="1" id="image_api_key_<?php echo esc_attr( $key ); ?>" name="wpmind_image_endpoints[<?php echo esc_attr( $key ); ?>][api_key]" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo $has_api_key ? '••••••••••••••••' : esc_attr__( '请输入 API Key', 'wpmind' ); ?>">
 						<button type="button" class="btn btn-sm btn-ghost wpmind-toggle-key" data-target="image_api_key_<?php echo esc_attr( $key ); ?>" aria-label="<?php esc_attr_e( '切换密码显示', 'wpmind' ); ?>">
 							<span class="wpmind-key__eye-on"><?php echo AdminIcons::svg( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 							<span class="wpmind-key__eye-off" hidden><?php echo AdminIcons::svg( 'eye-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
@@ -747,6 +747,13 @@ use WPMind\Admin\SuiteIntegration;
 			'form'         => 'wpmind-settings-form',
 			'message'      => __( '有未保存的服务配置更改', 'wpmind' ),
 			'submit_label' => __( '保存服务设置', 'wpmind' ),
+		]
+	);
+	Wenpai_Admin_UI::savebar(
+		[
+			'form'         => 'wpmind-image-settings-form',
+			'message'      => __( '有未保存的图像服务更改', 'wpmind' ),
+			'submit_label' => __( '保存图像设置', 'wpmind' ),
 		]
 	);
 	?>

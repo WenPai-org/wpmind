@@ -218,7 +218,7 @@
 
 .wpmind-ov__stat-v--text,
 .wpmind-ov__stat-v.wenpai-stat__val--text {
-	font-size: var(--wenpai-text-body-lg, 16px);
+	font-size: var(--wenpai-text-title);
 	line-height: 24px;
 	font-weight: var(--wenpai-weight-regular, 400);
 }

@@ -375,7 +375,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 			);
 			?>
 			<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
-				<div class="field-label"><label class="wenpai-field__label" for="wpmind_budget_enabled"><?php esc_html_e( '启用预算限额', 'wpmind' ); ?></label></div>
+				<div class="field-label"><label class="wenpai-field__label" for="wpmind_budget_enabled"><?php esc_html_e( '预算限额', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
 					<?php
 					$wpmind_sw = Wenpai_Admin_Settings::switch_html(
@@ -393,7 +393,12 @@ use WPMind\Modules\CostControl\UsageTracker;
 				</div>
 			</div>
 
-			<div id="wpmind-budget-settings"<?php echo $budget_enabled ? '' : ' hidden'; ?>>
+			<?php
+				$an_ms_usd_locked  = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_budget_monthly_limit_usd' );
+				$an_ms_cny_locked  = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_budget_monthly_limit_cny' );
+				$an_ms_mode_locked = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_budget_enforcement_mode' );
+				?>
+				<div id="wpmind-budget-settings" data-wenpai-depends-on="budget_enabled" data-wenpai-depends-value="1"<?php echo $budget_enabled ? '' : ' hidden'; ?>>
 				<div class="wenpai-field wenpai-field--row field">
 					<div class="field-label"><label class="wenpai-field__label" for="budget_daily_usd"><?php esc_html_e( '每日限额', 'wpmind' ); ?></label></div>
 					<div class="field-ctl">
@@ -407,12 +412,12 @@ use WPMind\Modules\CostControl\UsageTracker;
 				</div>
 
 				<div class="wenpai-field wenpai-field--row field">
-					<div class="field-label"><label class="wenpai-field__label" for="budget_monthly_usd"><?php esc_html_e( '每月限额', 'wpmind' ); ?></label></div>
+					<div class="field-label"><label class="wenpai-field__label" for="budget_monthly_usd"><?php esc_html_e( '每月限额', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_budget_monthly_limit_cny' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 					<div class="field-ctl">
 						<div class="field-ctl-row">
-							<input type="number" class="wpmind-num" id="budget_monthly_usd" name="monthly_limit_usd" value="<?php echo esc_attr( (string) ( $budget_global['monthly_limit_usd'] ?? 0 ) ); ?>" min="0" step="0.01" aria-label="<?php esc_attr_e( '每月 USD', 'wpmind' ); ?>">
+							<input type="number" class="wpmind-num" id="budget_monthly_usd" name="monthly_limit_usd" value="<?php echo esc_attr( (string) ( $budget_global['monthly_limit_usd'] ?? 0 ) ); ?>" min="0" step="0.01" aria-label="<?php esc_attr_e( '每月 USD', 'wpmind' ); ?>" <?php disabled( $an_ms_usd_locked ); ?>>
 							<span class="meta">USD</span>
-							<input type="number" class="wpmind-num" id="budget_monthly_cny" name="monthly_limit_cny" value="<?php echo esc_attr( (string) ( $budget_global['monthly_limit_cny'] ?? 0 ) ); ?>" min="0" step="0.01" aria-label="<?php esc_attr_e( '每月 CNY', 'wpmind' ); ?>">
+							<input type="number" class="wpmind-num" id="budget_monthly_cny" name="monthly_limit_cny" value="<?php echo esc_attr( (string) ( $budget_global['monthly_limit_cny'] ?? 0 ) ); ?>" min="0" step="0.01" aria-label="<?php esc_attr_e( '每月 CNY', 'wpmind' ); ?>" <?php disabled( $an_ms_cny_locked ); ?>>
 							<span class="meta">CNY</span>
 						</div>
 					</div>
@@ -429,9 +434,9 @@ use WPMind\Modules\CostControl\UsageTracker;
 				</div>
 
 				<div class="wenpai-field wenpai-field--row field">
-					<div class="field-label"><label class="wenpai-field__label" for="budget_enforcement_mode"><?php esc_html_e( '超限处理', 'wpmind' ); ?></label></div>
+					<div class="field-label"><label class="wenpai-field__label" for="budget_enforcement_mode"><?php esc_html_e( '超限处理', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_budget_enforcement_mode' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 					<div class="field-ctl">
-						<select id="budget_enforcement_mode" name="enforcement_mode">
+						<select id="budget_enforcement_mode" name="enforcement_mode" <?php disabled( $an_ms_mode_locked ); ?>>
 							<?php
 							$mode_options = class_exists( BudgetManager::class ) ? BudgetManager::get_mode_options() : [ 'alert' => __( '仅告警', 'wpmind' ) ];
 							foreach ( $mode_options as $b_mode => $b_label ) :

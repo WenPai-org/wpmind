@@ -232,10 +232,10 @@ final class MultisiteUI {
 			return;
 		}
 
-		echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row">' . esc_html( $args['title'] ) . '</th><td>';
+		echo '<div class="wenpai-field wenpai-field--toggle wenpai-field--row field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-hide-subsite-menu">' . esc_html( $args['title'] ) . '</label></div><div class="field-ctl">';
 		echo '<input type="hidden" name="_wenpai_hide_subsite_menu" value="0" />';
 		echo '<label><input type="checkbox" id="wpmind-hide-subsite-menu" name="_wenpai_hide_subsite_menu" value="1"' . ( $hidden ? ' checked="checked"' : '' ) . ' /> ' . esc_html( $args['desc'] ) . '</label>';
-		echo '</td></tr></tbody></table>';
+		echo '</div></div>';
 	}
 
 	/**
@@ -248,13 +248,19 @@ final class MultisiteUI {
 		$store   = MultisiteStore::store();
 		$net_raw = null !== $store ? array_merge( MultisiteStore::defaults(), $store->read_raw( true ) ) : MultisiteStore::defaults();
 
-		echo '<h2>' . esc_html__( '2. 文派多站点全网默认参数与字段锁定（M1）', 'wpmind' ) . '</h2>';
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::card_open(
+				[
+					'title' => __( '全网默认参数与字段锁定', 'wpmind' ),
+					'tip'   => __( '勾选「锁定全网」后，子站后台对应字段将变为只读并继承此处设定。', 'wpmind' ),
+					'icon'  => 'sliders',
+				]
+			);
+		}
 		echo '<input type="hidden" name="_wpmind_m1_locks_present" value="1" />';
-		echo '<table class="form-table" role="presentation"><tbody>';
 
 		$def_provider = (string) ( $net_raw['wpmind_default_provider'] ?? '' );
-		echo '<tr><th scope="row">' . esc_html__( '默认模型服务商', 'wpmind' ) . '</th><td>';
-		echo '<select name="ms_defaults[wpmind_default_provider]">';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-def-provider">' . esc_html__( '默认模型服务商', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight"><select id="wpmind-ms-def-provider" name="ms_defaults[wpmind_default_provider]">';
 		echo '<option value="">' . esc_html__( '自动选择', 'wpmind' ) . '</option>';
 		foreach ( $definitions as $pid => $def ) {
 			$pid_s = (string) $pid;
@@ -262,72 +268,82 @@ final class MultisiteUI {
 			$sel   = ( $def_provider === $pid_s ) ? ' selected="selected"' : '';
 			echo '<option value="' . esc_attr( $pid_s ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</select> ' . self::lock_toggle_html( 'wpmind_default_provider' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</td></tr>';
+		echo '</select>' . self::lock_toggle_html( 'wpmind_default_provider' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$strategy = (string) ( $net_raw['wpmind_routing_strategy'] ?? 'cost' );
-		echo '<tr><th scope="row">' . esc_html__( '智能路由策略', 'wpmind' ) . '</th><td><select name="ms_defaults[wpmind_routing_strategy]">';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-strategy">' . esc_html__( '智能路由策略', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight"><select id="wpmind-ms-strategy" name="ms_defaults[wpmind_routing_strategy]">';
 		foreach ( [
-			'cost'         => __( '成本优先 (cost)', 'wpmind' ),
-			'latency'      => __( '低延迟优先 (latency)', 'wpmind' ),
-			'composite'    => __( '综合评分 (composite)', 'wpmind' ),
-			'availability' => __( '高可用优先 (availability)', 'wpmind' ),
-			'manual'       => __( '手动排序 (manual)', 'wpmind' ),
+			'cost'         => __( '成本优先', 'wpmind' ),
+			'latency'      => __( '低延迟优先', 'wpmind' ),
+			'composite'    => __( '综合评分', 'wpmind' ),
+			'availability' => __( '高可用优先', 'wpmind' ),
+			'manual'       => __( '手动排序', 'wpmind' ),
 		] as $val => $label ) {
 			$sel = ( $strategy === $val ) ? ' selected="selected"' : '';
 			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</select> ' . self::lock_toggle_html( 'wpmind_routing_strategy' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</select>' . self::lock_toggle_html( 'wpmind_routing_strategy' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$timeout = (int) ( $net_raw['wpmind_request_timeout'] ?? 60 );
-		echo '<tr><th scope="row">' . esc_html__( 'AI 请求超时上限（秒）', 'wpmind' ) . '</th><td>';
-		echo '<input type="number" min="5" max="300" name="ms_defaults[wpmind_request_timeout]" value="' . esc_attr( (string) $timeout ) . '" class="small-text" /> ';
-		echo self::lock_toggle_html( 'wpmind_request_timeout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</td></tr>';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-timeout">' . esc_html__( 'AI 请求超时上限（秒）', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight">';
+		echo '<input type="number" id="wpmind-ms-timeout" min="5" max="300" name="ms_defaults[wpmind_request_timeout]" value="' . esc_attr( (string) $timeout ) . '" class="wpmind-num" />';
+		echo self::lock_toggle_html( 'wpmind_request_timeout' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$cloud_mode = (string) ( $net_raw['wpmind_cloud_mode'] ?? 'primary' );
-		echo '<tr><th scope="row">' . esc_html__( '心思 AI 混用策略', 'wpmind' ) . '</th><td><select name="ms_defaults[wpmind_cloud_mode]">';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-cloud-mode">' . esc_html__( '官方算力混用策略', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight"><select id="wpmind-ms-cloud-mode" name="ms_defaults[wpmind_cloud_mode]">';
 		foreach ( [
-			'primary'    => __( '官方算力优先 (primary)', 'wpmind' ),
-			'fallback'   => __( '自备 Key 优先，官方兜底 (fallback)', 'wpmind' ),
-			'capability' => __( '按模型能力分流 (capability)', 'wpmind' ),
+			'primary'    => __( '官方算力优先', 'wpmind' ),
+			'fallback'   => __( '自备 Key 优先，官方兜底', 'wpmind' ),
+			'capability' => __( '按模型能力分流', 'wpmind' ),
 		] as $val => $label ) {
 			$sel = ( $cloud_mode === $val ) ? ' selected="selected"' : '';
 			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</select> ' . self::lock_toggle_html( 'wpmind_cloud_mode' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</select>' . self::lock_toggle_html( 'wpmind_cloud_mode' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$cache_on = '1' === (string) ( $net_raw['wpmind_exact_cache_enabled'] ?? '1' );
-		echo '<tr><th scope="row">' . esc_html__( '精确缓存开关', 'wpmind' ) . '</th><td>';
-		echo '<input type="hidden" name="ms_defaults[wpmind_exact_cache_enabled]" value="0" />';
-		echo '<label><input type="checkbox" name="ms_defaults[wpmind_exact_cache_enabled]" value="1"' . ( $cache_on ? ' checked="checked"' : '' ) . ' /> ' . esc_html__( '默认启用精确缓存', 'wpmind' ) . '</label> ';
-		echo self::lock_toggle_html( 'wpmind_exact_cache_enabled' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</td></tr>';
+		$cache_sw = class_exists( 'Wenpai_Admin_Settings', false )
+			? \Wenpai_Admin_Settings::switch_html(
+				[
+					'id'      => 'wpmind-ms-exact-cache',
+					'name'    => 'ms_defaults[wpmind_exact_cache_enabled]',
+					'checked' => $cache_on,
+				]
+			)
+			: '<input type="hidden" name="ms_defaults[wpmind_exact_cache_enabled]" value="0" /><input type="checkbox" id="wpmind-ms-exact-cache" name="ms_defaults[wpmind_exact_cache_enabled]" value="1"' . ( $cache_on ? ' checked="checked"' : '' ) . ' />';
+		echo '<div class="wenpai-field wenpai-field--toggle wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-exact-cache">' . esc_html__( '精确缓存', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight">' . $cache_sw . self::lock_toggle_html( 'wpmind_exact_cache_enabled' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		$cache_ttl = (int) ( $net_raw['wpmind_exact_cache_default_ttl'] ?? 3600 );
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-cache-ttl">' . esc_html__( '精确缓存默认有效期（秒）', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight">';
+		echo '<input type="number" id="wpmind-ms-cache-ttl" min="0" max="86400" step="60" name="ms_defaults[wpmind_exact_cache_default_ttl]" value="' . esc_attr( (string) $cache_ttl ) . '" class="wpmind-num" />';
+		echo self::lock_toggle_html( 'wpmind_exact_cache_default_ttl' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$b_mode = (string) ( $net_raw['wpmind_budget_enforcement_mode'] ?? 'alert' );
-		echo '<tr><th scope="row">' . esc_html__( '子站预算超限策略', 'wpmind' ) . '</th><td><select name="ms_defaults[wpmind_budget_enforcement_mode]">';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-budget-mode">' . esc_html__( '子站预算超限策略', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight"><select id="wpmind-ms-budget-mode" name="ms_defaults[wpmind_budget_enforcement_mode]">';
 		foreach ( [
-			'alert'     => __( '仅告警放行 (alert)', 'wpmind' ),
-			'downgrade' => __( '自动降级经济模型 (downgrade)', 'wpmind' ),
-			'disable'   => __( '超限阻断 (disable)', 'wpmind' ),
+			'alert'     => __( '仅告警放行', 'wpmind' ),
+			'downgrade' => __( '自动降级经济模型', 'wpmind' ),
+			'disable'   => __( '超限阻断', 'wpmind' ),
 		] as $val => $label ) {
 			$sel = ( $b_mode === $val ) ? ' selected="selected"' : '';
 			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</select> ' . self::lock_toggle_html( 'wpmind_budget_enforcement_mode' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</select>' . self::lock_toggle_html( 'wpmind_budget_enforcement_mode' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$limit_cny = (float) ( $net_raw['wpmind_budget_monthly_limit_cny'] ?? 0.0 );
-		echo '<tr><th scope="row">' . esc_html__( '子站月度预算上限（CNY）', 'wpmind' ) . '</th><td>';
-		echo '<input type="number" step="0.01" min="0" name="ms_defaults[wpmind_budget_monthly_limit_cny]" value="' . esc_attr( (string) $limit_cny ) . '" class="regular-text" /> ';
-		echo self::lock_toggle_html( 'wpmind_budget_monthly_limit_cny' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</td></tr>';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-limit-cny">' . esc_html__( '子站月度预算上限（CNY）', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight">';
+		echo '<input type="number" id="wpmind-ms-limit-cny" step="0.01" min="0" name="ms_defaults[wpmind_budget_monthly_limit_cny]" value="' . esc_attr( (string) $limit_cny ) . '" class="wpmind-num" />';
+		echo self::lock_toggle_html( 'wpmind_budget_monthly_limit_cny' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		$limit_usd = (float) ( $net_raw['wpmind_budget_monthly_limit_usd'] ?? 0.0 );
-		echo '<tr><th scope="row">' . esc_html__( '子站月度预算上限（USD）', 'wpmind' ) . '</th><td>';
-		echo '<input type="number" step="0.01" min="0" name="ms_defaults[wpmind_budget_monthly_limit_usd]" value="' . esc_attr( (string) $limit_usd ) . '" class="regular-text" /> ';
-		echo self::lock_toggle_html( 'wpmind_budget_monthly_limit_usd' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</td></tr>';
+		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-limit-usd">' . esc_html__( '子站月度预算上限（USD）', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight">';
+		echo '<input type="number" id="wpmind-ms-limit-usd" step="0.01" min="0" name="ms_defaults[wpmind_budget_monthly_limit_usd]" value="' . esc_attr( (string) $limit_usd ) . '" class="wpmind-num" />';
+		echo self::lock_toggle_html( 'wpmind_budget_monthly_limit_usd' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
-		echo '</tbody></table>';
+		self::render_hide_subsite_menu_row();
+
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::card_close();
+		}
 	}
 }

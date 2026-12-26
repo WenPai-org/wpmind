@@ -86,7 +86,7 @@ final class NetworkAdminPage {
 		if ( '' === $nonce || ! self::verify_nonce( $nonce ) ) {
 			return new WP_Error(
 				'wpmind_network_bad_nonce',
-				__( '安全校验失败（无效或过期的 Nonce）。', 'wpmind' ),
+				__( '安全校验失败，请刷新页面后重试。', 'wpmind' ),
 				[ 'status' => 403 ]
 			);
 		}
@@ -156,8 +156,8 @@ final class NetworkAdminPage {
 		if ( is_wp_error( $result ) ) {
 			if ( function_exists( 'wp_die' ) ) {
 				wp_die(
-					esc_html( $result->get_error_message() ),
-					esc_html__( 'WPMind 网络管理错误', 'wpmind' ),
+					esc_html__( '权限不足或安全校验失败，请刷新页面后重试。', 'wpmind' ),
+					esc_html__( '网络管理错误', 'wpmind' ),
 					[ 'response' => 403 ]
 				);
 			}
@@ -190,6 +190,10 @@ final class NetworkAdminPage {
 			return;
 		}
 
+		if ( function_exists( 'wenpai_admin_ui_boot' ) ) {
+			wenpai_admin_ui_boot();
+		}
+
 		$policy      = NetworkPool::get_policy();
 		$providers   = NetworkPool::get_providers_metadata();
 		$definitions = ProviderDefinitions::all();
@@ -197,54 +201,151 @@ final class NetworkAdminPage {
 		$action_url  = function_exists( 'network_admin_url' )
 			? network_admin_url( 'edit.php?action=' . self::EDIT_ACTION )
 			: 'edit.php?action=' . self::EDIT_ACTION;
+		$display     = class_exists( '\WPMind\Admin\SuiteIntegration', false )
+			? \WPMind\Admin\SuiteIntegration::display()
+			: [
+				'brand'        => __( '文派心思', 'wpmind' ),
+				'plugin_name'  => 'WPMind',
+				'docs_url'     => 'https://wpcy.com/document',
+				'feedback_url' => '',
+				'whitelabel'   => false,
+			];
+		$whitelabel  = ! empty( $display['whitelabel'] );
+		$icon_svg    = static function ( string $name ): string {
+			return class_exists( 'Wenpai_Admin_Icons', false ) ? \Wenpai_Admin_Icons::svg( $name ) : '';
+		};
 
-		echo '<div class="wrap wenpai-app">';
-		echo '<h1>' . esc_html__( '文派心思 · 文派多站点共享密钥池与子站额度账本', 'wpmind' ) . '</h1>';
+		$shell_open = class_exists( 'Wenpai_Admin_Shell', false );
+		if ( $shell_open ) {
+			$shell_args = [
+				'slug'           => 'wpmind',
+				'name'           => (string) $display['brand'],
+				'mark_html'      => $icon_svg( $whitelabel ? 'sparkle' : 'wpmind' ),
+				'home_url'       => MultisiteUI::network_settings_url(),
+				'current'        => 'network',
+				'row_icon_style' => 'bare',
+				'whitelabel'     => $whitelabel,
+				'tabs'           => [
+					[
+						'id'        => 'network',
+						'label'     => __( '多站点', 'wpmind' ),
+						'url'       => MultisiteUI::network_settings_url(),
+						'icon_html' => $icon_svg( 'server' ),
+					],
+				],
+				'new_tab_label'  => __( '（在新标签页打开）', 'wpmind' ),
+			];
+			if ( ! $whitelabel && ! empty( $display['feedback_url'] ) ) {
+				$shell_args['feedback_url']       = (string) $display['feedback_url'];
+				$shell_args['feedback_label']     = __( '反馈', 'wpmind' );
+				$shell_args['feedback_icon_html'] = $icon_svg( 'feedback' );
+			}
+			\Wenpai_Admin_Shell::open( $shell_args );
+			\Wenpai_Admin_Shell::page_head(
+				__( '文派多站点策略', 'wpmind' ),
+				__( '统一管理共享密钥池、默认路由参数与子站月度额度。', 'wpmind' )
+			);
+		} else {
+			echo '<div class="wrap wenpai-app">';
+		}
+
 		MultisiteUI::render_scope_banner( true );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice flag.
-		if ( isset( $_GET['updated'] ) && 'true' === $_GET['updated'] ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( '网络配置与额度策略已保存。', 'wpmind' ) . '</p></div>';
+		if ( isset( $_GET['updated'] ) && 'true' === $_GET['updated'] && class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::notice(
+				[
+					'level' => 'ok',
+					'text'  => __( '网络配置与额度策略已保存。', 'wpmind' ),
+				]
+			);
 		}
 
-		echo '<form method="post" action="' . esc_url( $action_url ) . '">';
+		$totals = $net_usage['totals'];
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::metric_tiles(
+				[
+					'items' => [
+						[
+							'label' => __( '本月请求', 'wpmind' ),
+							'value' => number_format_i18n( (int) $totals['request_count'] ),
+							'unit'  => __( '次', 'wpmind' ),
+							'sub'   => (string) $net_usage['month'],
+						],
+						[
+							'label' => __( '美元费用', 'wpmind' ),
+							'value' => '$' . number_format( (float) $totals['cost_usd'], 2 ),
+							'sub'   => 'USD',
+						],
+						[
+							'label' => __( '人民币费用', 'wpmind' ),
+							'value' => '¥' . number_format( (float) $totals['cost_cny'], 2 ),
+							'sub'   => 'CNY',
+						],
+						[
+							'label' => __( '消耗积分', 'wpmind' ),
+							'value' => number_format_i18n( (int) $totals['credits'] ),
+							'unit'  => __( '积分', 'wpmind' ),
+							'sub'   => __( '全网汇总', 'wpmind' ),
+						],
+					],
+				]
+			);
+		}
+
+		echo '<form method="post" action="' . esc_url( $action_url ) . '" id="wpmind-network-settings-form" class="wenpai-stack">';
 		if ( function_exists( 'wp_nonce_field' ) ) {
 			wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
 		}
 		echo '<input type="hidden" name="_policy_checkboxes_present" value="1" />';
 
-		echo '<h2>' . esc_html__( '1. 网络策略与全网月度额度限制', 'wpmind' ) . '</h2>';
-		echo '<div class="card"><div class="card-bd">';
-		self::render_checkbox_row( 'policy[allow_subsite_keys]', __( '允许子站自备密钥（未锁定服务商）', 'wpmind' ), ! empty( $policy['allow_subsite_keys'] ) );
-		self::render_checkbox_row( 'policy[send_subsite_header]', __( '向文派云附带 X-Mind-Subsite-ID 子站归因请求头', 'wpmind' ), ! empty( $policy['send_subsite_header'] ) );
-		self::render_checkbox_row( 'policy[prevent_core_prompt_on_exceeded]', __( '超额阻断时同步拦截 WP 7.0+ Core AI Client 调用', 'wpmind' ), ! empty( $policy['prevent_core_prompt_on_exceeded'] ) );
-		self::render_number_row( 'policy[network_monthly_limit_usd]', __( '全网月度总上限 (USD, 0=不限)', 'wpmind' ), (float) $policy['network_monthly_limit_usd'] );
-		self::render_number_row( 'policy[network_monthly_limit_cny]', __( '全网月度总上限 (CNY, 0=不限)', 'wpmind' ), (float) $policy['network_monthly_limit_cny'] );
-		self::render_number_row( 'policy[default_subsite_monthly_limit_usd]', __( '子站默认月度上限 (USD, 0=不限)', 'wpmind' ), (float) $policy['default_subsite_monthly_limit_usd'] );
-		self::render_number_row( 'policy[default_subsite_monthly_limit_cny]', __( '子站默认月度上限 (CNY, 0=不限)', 'wpmind' ), (float) $policy['default_subsite_monthly_limit_cny'] );
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::card_open(
+				[
+					'title' => __( '网络策略与月度额度', 'wpmind' ),
+					'icon'  => 'shield-check',
+				]
+			);
+		}
+		self::render_switch_row( 'wpmind-net-allow-subsite', 'policy[allow_subsite_keys]', __( '允许子站自备密钥', 'wpmind' ), ! empty( $policy['allow_subsite_keys'] ), __( '仅适用于未锁定的服务商。', 'wpmind' ) );
+		self::render_switch_row( 'wpmind-net-subsite-header', 'policy[send_subsite_header]', __( '传递子站归因标识', 'wpmind' ), ! empty( $policy['send_subsite_header'] ), __( '向文派通行证算力通道附带子站归因标识，便于按子站统计消耗。', 'wpmind' ) );
+		self::render_switch_row( 'wpmind-net-prevent-core', 'policy[prevent_core_prompt_on_exceeded]', __( '超额时拦截核心 AI 客户端', 'wpmind' ), ! empty( $policy['prevent_core_prompt_on_exceeded'] ), __( '触发超额阻断时同步拦截 WordPress 核心 AI 客户端调用。', 'wpmind' ) );
+		self::render_number_row( 'policy[network_monthly_limit_usd]', __( '全网月度总上限（USD）', 'wpmind' ), (float) $policy['network_monthly_limit_usd'], __( '填 0 表示不限制。', 'wpmind' ) );
+		self::render_number_row( 'policy[network_monthly_limit_cny]', __( '全网月度总上限（CNY）', 'wpmind' ), (float) $policy['network_monthly_limit_cny'], __( '填 0 表示不限制。', 'wpmind' ) );
+		self::render_number_row( 'policy[default_subsite_monthly_limit_usd]', __( '子站默认月度上限（USD）', 'wpmind' ), (float) $policy['default_subsite_monthly_limit_usd'], __( '填 0 表示不限制。', 'wpmind' ) );
+		self::render_number_row( 'policy[default_subsite_monthly_limit_cny]', __( '子站默认月度上限（CNY）', 'wpmind' ), (float) $policy['default_subsite_monthly_limit_cny'], __( '填 0 表示不限制。', 'wpmind' ) );
 
 		$mode = (string) ( $policy['enforcement_mode'] ?? 'disable' );
-		echo '<div class="field"><div class="field-label">' . esc_html__( '超额执行策略', 'wpmind' ) . '</div><div class="field-ctl"><select name="policy[enforcement_mode]">';
+		echo '<div class="wenpai-field wenpai-field--row field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-net-enforcement">' . esc_html__( '超额执行策略', 'wpmind' ) . '</label></div><div class="field-ctl"><select id="wpmind-net-enforcement" name="policy[enforcement_mode]">';
 		foreach ( [
-			'disable'   => __( '硬阻断 (disable)', 'wpmind' ),
-			'downgrade' => __( '自动降级经济模型 (downgrade)', 'wpmind' ),
-			'alert'     => __( '仅告警放行 (alert)', 'wpmind' ),
+			'disable'   => __( '超限阻断', 'wpmind' ),
+			'downgrade' => __( '自动降级经济模型', 'wpmind' ),
+			'alert'     => __( '仅告警放行', 'wpmind' ),
 		] as $val => $label ) {
 			$sel = ( $mode === $val ) ? ' selected="selected"' : '';
 			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</select></div></div></div></div>';
+		echo '</select></div></div>';
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::card_close();
+		}
 
 		MultisiteUI::render_network_defaults_section( $definitions );
-		echo '<h2>' . esc_html__( '3. 子站菜单可见性（文派多站点）', 'wpmind' ) . '</h2>';
-		MultisiteUI::render_hide_subsite_menu_row();
 
-		echo '<h2>' . esc_html__( '4. 网络共享密钥池（加密存储 · 子站零明文泄漏）', 'wpmind' ) . '</h2>';
-		echo '<table class="widefat striped"><thead><tr>';
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::card_open(
+				[
+					'title' => __( '网络共享密钥池', 'wpmind' ),
+					'tip'   => __( '密钥加密存储，子站只使用服务端通道且不可读取明文；留空表示保留原值。', 'wpmind' ),
+					'icon'  => 'key',
+				]
+			);
+		}
+		echo '<div class="wenpai-table-wrap"><table class="tbl"><thead><tr>';
 		echo '<th>' . esc_html__( '服务商', 'wpmind' ) . '</th>';
 		echo '<th>' . esc_html__( '启用共享', 'wpmind' ) . '</th>';
-		echo '<th>' . esc_html__( '网络锁定（禁止子站改绑）', 'wpmind' ) . '</th>';
-		echo '<th>' . esc_html__( 'API Key / 令牌（留空保留原值）', 'wpmind' ) . '</th>';
+		echo '<th>' . esc_html__( '锁定全网', 'wpmind' ) . '</th>';
+		echo '<th>' . esc_html__( '密钥（留空保留原值）', 'wpmind' ) . '</th>';
 		echo '<th>' . esc_html__( '状态指纹', 'wpmind' ) . '</th>';
 		echo '</tr></thead><tbody>';
 
@@ -258,10 +359,10 @@ final class NetworkAdminPage {
 				'key_fingerprint' => '',
 			];
 			echo '<tr>';
-			echo '<td><strong>' . esc_html( $def['name'] ) . '</strong> <code>' . esc_html( $pid ) . '</code></td>';
+			echo '<td>' . esc_html( (string) $def['name'] ) . '</td>';
 			echo '<td><input type="checkbox" name="providers[' . esc_attr( $pid ) . '][enabled]" value="1"' . ( ! empty( $meta['enabled'] ) ? ' checked="checked"' : '' ) . ' /></td>';
 			echo '<td><input type="checkbox" name="providers[' . esc_attr( $pid ) . '][locked]" value="1"' . ( ! empty( $meta['locked'] ) ? ' checked="checked"' : '' ) . ' /></td>';
-			echo '<td><input type="password" name="providers[' . esc_attr( $pid ) . '][api_key]" value="" autocomplete="new-password" placeholder="' . ( ! empty( $meta['has_key'] ) ? '••••••••••••' : esc_attr__( '输入新密钥', 'wpmind' ) ) . '" />';
+			echo '<td><input type="password" name="providers[' . esc_attr( $pid ) . '][api_key]" value="" data-wenpai-secret="1" autocomplete="new-password" placeholder="' . ( ! empty( $meta['has_key'] ) ? '••••••••••••' : esc_attr__( '输入新密钥', 'wpmind' ) ) . '" />';
 			if ( ! empty( $meta['has_key'] ) ) {
 				echo ' <label><input type="checkbox" name="providers[' . esc_attr( $pid ) . '][clear_api_key]" value="1" /> ' . esc_html__( '清除', 'wpmind' ) . '</label>';
 			}
@@ -269,27 +370,47 @@ final class NetworkAdminPage {
 			echo '<td>' . ( ! empty( $meta['has_key'] ) ? '<code>' . esc_html( (string) $meta['key_fingerprint'] ) . '</code>' : esc_html__( '未配置', 'wpmind' ) ) . '</td>';
 			echo '</tr>';
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div>';
 
-		echo '<h2>' . esc_html( sprintf( /* translators: %s: YYYY-MM month */ __( '5. 本月跨子站消耗概览 (%s)', 'wpmind' ), (string) $net_usage['month'] ) ) . '</h2>';
-		$totals = $net_usage['totals'];
-		echo '<p>' . esc_html(
-			sprintf(
-				/* translators: 1: request count, 2: USD cost, 3: CNY cost, 4: credits */
-				__( '全网合计：%1$d 次请求 · $%2$s USD · ¥%3$s CNY · %4$d 积分', 'wpmind' ),
-				(int) $totals['request_count'],
-				number_format( (float) $totals['cost_usd'], 4 ),
-				number_format( (float) $totals['cost_cny'], 4 ),
-				(int) $totals['credits']
-			)
-		) . '</p>';
-
-		if ( function_exists( 'submit_button' ) ) {
-			submit_button( __( '保存网络配置', 'wpmind' ) );
-		} else {
-			echo '<p><button type="submit" class="button button-primary">' . esc_html__( '保存网络配置', 'wpmind' ) . '</button></p>';
+		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+			\Wenpai_Admin_UI::card_foot(
+				[
+					'start'   => true,
+					'meta'    => __( '保存后生效于全网默认配置与共享密钥池。', 'wpmind' ),
+					'actions' => [
+						[
+							'label'   => __( '保存配置', 'wpmind' ),
+							'variant' => 'primary',
+							'type'    => 'submit',
+						],
+					],
+				]
+			);
+			\Wenpai_Admin_UI::card_close();
+			\Wenpai_Admin_UI::savebar(
+				[
+					'form'         => 'wpmind-network-settings-form',
+					'message'      => __( '有未保存的网络策略更改', 'wpmind' ),
+					'submit_label' => __( '保存配置', 'wpmind' ),
+				]
+			);
 		}
-		echo '</form></div>';
+		echo '</form>';
+
+		if ( $shell_open ) {
+			$ver = defined( 'WPMIND_VERSION' ) ? (string) WPMIND_VERSION : '';
+			\Wenpai_Admin_Shell::close(
+				[
+					'version'       => ( $whitelabel ? (string) $display['brand'] : (string) $display['plugin_name'] ) . ' ' . $ver,
+					'doc_url'       => (string) $display['docs_url'],
+					'doc_label'     => __( '使用文档', 'wpmind' ),
+					'whitelabel'    => $whitelabel,
+					'new_tab_label' => __( '（在新标签页打开）', 'wpmind' ),
+				]
+			);
+		} else {
+			echo '</div>';
+		}
 	}
 
 	/**
@@ -307,17 +428,29 @@ final class NetworkAdminPage {
 	}
 
 	/**
-	 * Render a boolean checkbox row.
+	 * Render a boolean switch row.
 	 *
+	 * @param string $id      Input element ID.
 	 * @param string $name    Field name attribute.
 	 * @param string $label   Row label.
 	 * @param bool   $checked Checked state.
+	 * @param string $desc    Optional tip description.
 	 * @return void
 	 */
-	private static function render_checkbox_row( string $name, string $label, bool $checked ): void {
-		echo '<div class="field"><div class="field-label">' . esc_html( $label ) . '</div><div class="field-ctl">';
-		echo '<input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . ( $checked ? ' checked="checked"' : '' ) . ' />';
-		echo '</div></div>';
+	private static function render_switch_row( string $id, string $name, string $label, bool $checked, string $desc = '' ): void {
+		$tip = '' !== $desc && class_exists( 'Wenpai_Admin_UI', false ) ? \Wenpai_Admin_UI::tip_html( $desc ) : '';
+		$ctl = class_exists( 'Wenpai_Admin_Settings', false )
+			? \Wenpai_Admin_Settings::switch_html(
+				[
+					'id'      => $id,
+					'name'    => $name,
+					'checked' => $checked,
+				]
+			)
+			: '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . ( $checked ? ' checked="checked"' : '' ) . ' />';
+		echo '<div class="wenpai-field wenpai-field--toggle wenpai-field--row wenpai-field--center field">'
+			. '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' . $tip . '</div>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			. '<div class="field-ctl">' . $ctl . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -326,11 +459,15 @@ final class NetworkAdminPage {
 	 * @param string $name  Field name attribute.
 	 * @param string $label Row label.
 	 * @param float  $value Current float value.
+	 * @param string $desc  Optional field description.
 	 * @return void
 	 */
-	private static function render_number_row( string $name, string $label, float $value ): void {
-		echo '<div class="field"><div class="field-label">' . esc_html( $label ) . '</div><div class="field-ctl">';
-		echo '<input type="number" step="0.01" min="0" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" class="regular-text" />';
+	private static function render_number_row( string $name, string $label, float $value, string $desc = '' ): void {
+		echo '<div class="wenpai-field wenpai-field--row field"><div class="field-label"><span class="wenpai-field__label">' . esc_html( $label ) . '</span></div><div class="field-ctl">';
+		echo '<input type="number" step="0.01" min="0" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" class="wpmind-num" />';
+		if ( '' !== $desc ) {
+			echo '<p class="wenpai-field__desc">' . esc_html( $desc ) . '</p>';
+		}
 		echo '</div></div>';
 	}
 }

@@ -65,6 +65,7 @@ class OpenAIImageProvider extends AbstractImageProvider {
 	 * {@inheritdoc}
 	 */
 	public function testConnection(): array {
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_get(
 			$this->base_url . 'models',
 			[

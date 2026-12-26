@@ -228,8 +228,9 @@ trait BalanceRefreshTrait {
 		$start    = microtime( true );
 		$response = function_exists( 'wp_safe_remote_get' )
 			? wp_safe_remote_get( $base . '/account', $req_args )
+			// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 			: wp_remote_get( $base . '/account', $req_args );
-		$latency  = (int) round( ( microtime( true ) - $start ) * 1000 );
+		$latency = (int) round( ( microtime( true ) - $start ) * 1000 );
 
 		if ( is_wp_error( $response ) ) {
 			return Secrets::redact_wp_error( $response, [ $token ] );

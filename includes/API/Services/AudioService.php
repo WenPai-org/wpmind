@@ -177,6 +177,7 @@ class AudioService extends AbstractService {
 
 				$start_time = microtime( true );
 
+				// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AI audio transcription API call, never called on admin GET render.
 				$response = wp_remote_post(
 					$api_url,
 					[
@@ -196,7 +197,7 @@ class AudioService extends AbstractService {
 					$this->record_result( $try_provider, false, $latency_ms );
 					return new WP_Error(
 						'wpmind_transcribe_failed',
-						sprintf( __( '转录请求失败: %s', 'wpmind' ), $response->get_error_message() )
+						__( '暂时无法完成语音转录请求，请检查模型服务配置与网络后重试。', 'wpmind' )
 					);
 				}
 
@@ -308,6 +309,7 @@ class AudioService extends AbstractService {
 
 				$start_time = microtime( true );
 
+				// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AI speech synthesis API call, never called on admin GET render.
 				$response = wp_remote_post(
 					$api_url,
 					[
@@ -335,7 +337,7 @@ class AudioService extends AbstractService {
 					$this->record_result( $try_provider, false, $latency_ms );
 					return new WP_Error(
 						'wpmind_speech_failed',
-						sprintf( __( '语音合成请求失败: %s', 'wpmind' ), $response->get_error_message() )
+						__( '暂时无法完成语音合成请求，请检查模型服务配置与网络后重试。', 'wpmind' )
 					);
 				}
 

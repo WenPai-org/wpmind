@@ -158,6 +158,31 @@ use WPMind\Failover\FailoverManager;
 		sprintf( 'Online Services: %d', $online_count ),
 	];
 
+	$wpmind_help_diagnostics = [
+		'title'     => __( '环境与支持信息', 'wpmind' ),
+		'meta'      => sprintf( '%1$s %2$s · PHP %3$s', $product_label, WPMIND_VERSION, PHP_VERSION ),
+		'items'     => [
+			[
+				'label' => __( '当前版本', 'wpmind' ),
+				'value' => WPMIND_VERSION,
+			],
+			[
+				'label' => __( 'WordPress / PHP', 'wpmind' ),
+				'value' => sprintf( 'WordPress %1$s · PHP %2$s', $wp_version, PHP_VERSION ),
+			],
+			[
+				'label' => __( '已启用模块', 'wpmind' ),
+				'value' => $modules_text,
+			],
+			[
+				'label' => __( '可用模型服务', 'wpmind' ),
+				'value' => $services_text,
+			],
+		],
+		'copy_text' => implode( "\n", $copy_lines ),
+		'note'      => __( '提交支持工单时可复制附带，不含密钥。', 'wpmind' ),
+	];
+
 	Wenpai_Admin_UI::help_page(
 		[
 			'slug'             => 'wpmind',
@@ -165,29 +190,30 @@ use WPMind\Failover\FailoverManager;
 			'quick_links'      => $quick_links,
 			'groups'           => $groups,
 			'telemetry_opt_in' => Telemetry::help_page_config( $wpmind_display ),
-			'diagnostics'      => [
-				'title'     => __( '环境与支持信息', 'wpmind' ),
-				'meta'      => sprintf( '%1$s %2$s · PHP %3$s', $product_label, WPMIND_VERSION, PHP_VERSION ),
-				'items'     => [
-					[
-						'label' => __( '当前版本', 'wpmind' ),
-						'value' => WPMIND_VERSION,
-					],
-					[
-						'label' => __( 'WordPress / PHP', 'wpmind' ),
-						'value' => sprintf( 'WordPress %1$s · PHP %2$s', $wp_version, PHP_VERSION ),
-					],
-					[
-						'label' => __( '已启用模块', 'wpmind' ),
-						'value' => $modules_text,
-					],
-					[
-						'label' => __( '可用模型服务', 'wpmind' ),
-						'value' => $services_text,
-					],
-				],
-				'copy_text' => implode( "\n", $copy_lines ),
-				'note'      => __( '提交支持工单时可复制附带，不含密钥。', 'wpmind' ),
+			'diagnostics'      => $wpmind_help_diagnostics,
+		]
+	);
+
+	Wenpai_Admin_UI::affiliated_plugins(
+		[
+			'current_slug'    => 'wpmind',
+			'only'            => [ 'wp-china-yes', 'wpbee', 'bisheng', 'wpicp', 'wpsss', 'wpslug', 'wpphoto', 'wpdocs', 'wpcomments', 'wp-chinese-converter', 'wp-multisite-dashboard' ],
+			'show_all_drawer' => false,
+			'show_partners'   => false,
+			'whitelabel'      => $whitelabel,
+			'show_learn_more' => true,
+			'synergies'       => [
+				'wp-china-yes'           => __( '统一托管文派通行证站点身份、全套白标与环境诊断汇总。', 'wpmind' ),
+				'wpbee'                  => __( '将站点、WooCommerce 与文派心思治理能力桥接至外部 MCP 客户端。', 'wpmind' ),
+				'bisheng'                => __( '在笔笙前台编辑中复用文派心思模型路由与统一积分账本。', 'wpmind' ),
+				'wpicp'                  => __( '在广告法合规复核中复用文派心思站内 AI 通道。', 'wpmind' ),
+				'wpsss'                  => __( '媒体与内容安全审核复用文派心思审核通道。', 'wpmind' ),
+				'wpslug'                 => __( '文章、分类与媒体英文别名翻译复用文派心思模型路由。', 'wpmind' ),
+				'wpphoto'                => __( '按文章语境智能推荐高清配图并输出结构化数据。', 'wpmind' ),
+				'wpdocs'                 => __( '为文档站提供 AI 摘要、问答检索与 Markdown Feed 联动。', 'wpmind' ),
+				'wpcomments'             => __( '提供智能垃圾评论复核与常用回复草稿辅助。', 'wpmind' ),
+				'wp-chinese-converter'   => __( '提供语境地区词表校对与歧义词消歧建议。', 'wpmind' ),
+				'wp-multisite-dashboard' => __( '为文派多站点每日巡检简报提供统一模型网关支持。', 'wpmind' ),
 			],
 		]
 	);

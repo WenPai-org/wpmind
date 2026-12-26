@@ -102,7 +102,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 		</div>
 	</div>
 
-	<div id="wpmind-budget-settings"<?php echo $wpmind_enabled ? '' : ' hidden'; ?>>
+	<div id="wpmind-budget-settings" data-wenpai-depends-on="budget_enabled" data-wenpai-depends-value="1"<?php echo $wpmind_enabled ? '' : ' hidden'; ?>>
 		<div class="wenpai-field wenpai-field--row field">
 			<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '每日限额', 'wpmind' ); ?></span></div>
 			<div class="field-ctl">
@@ -115,14 +115,19 @@ use WPMind\Modules\CostControl\UsageTracker;
 			</div>
 		</div>
 
-		<div class="wenpai-field wenpai-field--row field">
-			<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '每月限额', 'wpmind' ); ?></span></div>
+		<?php
+		$wpmind_ms_usd_locked  = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_budget_monthly_limit_usd' );
+		$wpmind_ms_cny_locked  = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_budget_monthly_limit_cny' );
+		$wpmind_ms_mode_locked = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_budget_enforcement_mode' );
+		?>
+		<div class="wenpai-field wenpai-field--row field<?php echo ( $wpmind_ms_usd_locked && $wpmind_ms_cny_locked ) ? ' is-disabled' : ''; ?>">
+			<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '每月限额', 'wpmind' ); ?></span><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_budget_monthly_limit_cny' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 			<div class="field-ctl">
 				<div class="field-ctl-row">
 					<span class="meta">USD</span>
-					<input type="number" class="wpmind-num" id="budget_monthly_usd" name="monthly_limit_usd" value="<?php echo esc_attr( (string) ( $wpmind_global['monthly_limit_usd'] ?? 0 ) ); ?>" min="0" step="0.01">
+					<input type="number" class="wpmind-num" id="budget_monthly_usd" name="monthly_limit_usd" value="<?php echo esc_attr( (string) ( $wpmind_global['monthly_limit_usd'] ?? 0 ) ); ?>" min="0" step="0.01" <?php disabled( $wpmind_ms_usd_locked ); ?>>
 					<span class="meta">CNY</span>
-					<input type="number" class="wpmind-num" id="budget_monthly_cny" name="monthly_limit_cny" value="<?php echo esc_attr( (string) ( $wpmind_global['monthly_limit_cny'] ?? 0 ) ); ?>" min="0" step="0.01">
+					<input type="number" class="wpmind-num" id="budget_monthly_cny" name="monthly_limit_cny" value="<?php echo esc_attr( (string) ( $wpmind_global['monthly_limit_cny'] ?? 0 ) ); ?>" min="0" step="0.01" <?php disabled( $wpmind_ms_cny_locked ); ?>>
 				</div>
 			</div>
 		</div>
@@ -137,10 +142,10 @@ use WPMind\Modules\CostControl\UsageTracker;
 			</div>
 		</div>
 
-		<div class="wenpai-field wenpai-field--row field">
-			<div class="field-label"><label class="wenpai-field__label" for="budget_enforcement_mode"><?php esc_html_e( '超限处理', 'wpmind' ); ?></label></div>
+		<div class="wenpai-field wenpai-field--row field<?php echo $wpmind_ms_mode_locked ? ' is-disabled' : ''; ?>">
+			<div class="field-label"><label class="wenpai-field__label" for="budget_enforcement_mode"><?php esc_html_e( '超限处理', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_budget_enforcement_mode' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 			<div class="field-ctl">
-				<select id="budget_enforcement_mode" name="enforcement_mode">
+				<select id="budget_enforcement_mode" name="enforcement_mode" <?php disabled( $wpmind_ms_mode_locked ); ?>>
 					<?php foreach ( BudgetManager::get_mode_options() as $mode => $label ) : ?>
 						<option value="<?php echo esc_attr( (string) $mode ); ?>" <?php selected( $budget_settings['enforcement_mode'] ?? 'alert', $mode ); ?>>
 							<?php echo esc_html( (string) $label ); ?>
@@ -216,7 +221,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 					foreach ( $wpmind_providers as $provider => $data ) :
 						$provider      = (string) $provider;
 						$is_cloud      = 'wenpai_cloud' === $provider;
-						$currency      = $is_cloud ? __( '心思点数', 'wpmind' ) : UsageTracker::get_currency( $provider );
+						$currency      = $is_cloud ? __( '积分', 'wpmind' ) : UsageTracker::get_currency( $provider );
 						$total_cost    = (float) ( $data['total_cost'] ?? 0 );
 						$total_credits = (int) ( $data['total_credits'] ?? 0 );
 						$request_count = (int) ( $data['request_count'] ?? 0 );
@@ -226,7 +231,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 							? ( $total_credits > 0
 								? sprintf(
 									/* translators: %s: Mind Credits consumed */
-									__( '%s 点数', 'wpmind' ),
+									__( '%s 积分', 'wpmind' ),
 									number_format_i18n( $total_credits )
 								)
 								: __( '点数计费', 'wpmind' ) )

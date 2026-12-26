@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit();
 use WPMind\Admin\AdminIcons;
 use WPMind\Admin\AdminPage;
 use WPMind\Admin\SuiteIntegration;
+use WPMind\Multisite\MultisiteStore;
+use WPMind\Multisite\MultisiteUI;
 use WPMind\Provider\WenpaiCloud;
 
 ( static function (): void {
@@ -164,7 +166,7 @@ use WPMind\Provider\WenpaiCloud;
 		} elseif ( $cloud_bound ) {
 			$balance_sub = __( '调用后同步', 'wpmind' );
 		} elseif ( $can_one_click_provision ) {
-			$balance_sub = __( '待一键开通', 'wpmind' );
+			$balance_sub = __( '待开通', 'wpmind' );
 		} else {
 			$balance_sub = $unit_label;
 		}
@@ -345,7 +347,7 @@ use WPMind\Provider\WenpaiCloud;
 				'desc'         => $provision_desc,
 				'control_html' => Wenpai_Admin_UI::button_html(
 					[
-						'label'   => __( '使用文派账号一键开通', 'wpmind' ),
+						'label'   => __( '开通通道', 'wpmind' ),
 						'type'    => 'button',
 						'variant' => 'primary',
 						'class'   => 'wpmind-cloud-provision',
@@ -385,7 +387,7 @@ use WPMind\Provider\WenpaiCloud;
 		?>
 		<?php $wpmind_cloud_ready = $cloud_bound || '' !== $token_fp || $is_token_const; ?>
 		<div class="wenpai-field wenpai-field--toggle wenpai-field--row field<?php echo $wpmind_cloud_ready ? '' : ' is-disabled'; ?>">
-			<div class="field-label"><label class="wenpai-field__label" for="wpmind-cloud-enabled"><?php esc_html_e( '心思 AI', 'wpmind' ); ?></label></div>
+			<div class="field-label"><label class="wenpai-field__label" for="wpmind-cloud-enabled"><?php esc_html_e( '官方算力', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<?php
 				$cloud_sw = Wenpai_Admin_Settings::switch_html(
@@ -404,8 +406,9 @@ use WPMind\Provider\WenpaiCloud;
 			</div>
 		</div>
 
-		<div class="wenpai-field wenpai-field--row field">
-			<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '混用策略', 'wpmind' ); ?></span></div>
+		<?php $cloud_mode_locked = class_exists( MultisiteStore::class ) && MultisiteStore::is_key_locked( 'wpmind_cloud_mode' ); ?>
+		<div class="wenpai-field wenpai-field--row field<?php echo $cloud_mode_locked ? ' is-disabled' : ''; ?>">
+			<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '混用策略', 'wpmind' ); ?></span><?php echo class_exists( MultisiteUI::class ) ? MultisiteUI::provenance_badge_html( 'wpmind_cloud_mode' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 			<div class="field-ctl">
 				<?php
 				$mode_desc_map = [];
@@ -414,10 +417,11 @@ use WPMind\Provider\WenpaiCloud;
 				}
 				Wenpai_Admin_UI::seg_radio(
 					[
-						'name'  => 'wpmind_cloud_mode',
-						'value' => $cloud_mode,
-						'items' => $mode_items,
-						'label' => __( '与自备 Key 混用策略', 'wpmind' ),
+						'name'     => 'wpmind_cloud_mode',
+						'value'    => $cloud_mode,
+						'items'    => $mode_items,
+						'disabled' => $cloud_mode_locked,
+						'label'    => __( '与自备 Key 混用策略', 'wpmind' ),
 					]
 				);
 				?>
@@ -454,7 +458,7 @@ use WPMind\Provider\WenpaiCloud;
 						)
 						: __( '内网或本地站可在此手动粘贴文派通行证站点令牌', 'wpmind' );
 					?>
-					<input type="password" id="wpmind_cloud_token" name="wpmind_cloud_token" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo esc_attr( $token_placeholder ); ?>" <?php disabled( $is_token_const ); ?>>
+					<input type="password" id="wpmind_cloud_token" name="wpmind_cloud_token" value="" data-wenpai-secret="1" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo esc_attr( $token_placeholder ); ?>" <?php disabled( $is_token_const ); ?>>
 					<p class="wenpai-field__desc">
 						<?php
 						if ( $is_token_const ) {
@@ -537,7 +541,7 @@ use WPMind\Provider\WenpaiCloud;
 		Wenpai_Admin_UI::card_foot(
 			[
 				'start'        => true,
-				'meta'         => __( '内容零留存、不用于训练 · 自备 Key 永久免费', 'wpmind' ),
+				'meta'         => __( '内容零留存、不用于训练，可按需搭配自备密钥使用。', 'wpmind' ),
 				'actions_html' => $cloud_actions,
 			]
 		);
@@ -548,7 +552,7 @@ use WPMind\Provider\WenpaiCloud;
 	<?php
 	// ---- 2b. 静默折叠核销卡密入口（白标或纯 BYOK 时隐藏） ----
 	if ( $can_redeem_card ) {
-		$redeem_control = '<input type="text" id="wpmind-redeem-card-code" name="wpmind_redeem_card_code" value="" placeholder="WP-CASH-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" aria-label="' . esc_attr__( '充值卡卡密', 'wpmind' ) . '">'
+		$redeem_control = '<input type="text" id="wpmind-redeem-card-code" name="wpmind_redeem_card_code" value="" data-wenpai-secret="1" placeholder="WP-CASH-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" aria-label="' . esc_attr__( '充值卡卡密', 'wpmind' ) . '">'
 			. Wenpai_Admin_UI::button_html(
 				[
 					'label'   => __( '核销充值卡', 'wpmind' ),
@@ -566,7 +570,7 @@ use WPMind\Provider\WenpaiCloud;
 				'icon_html'    => AdminIcons::svg( 'sparkle' ),
 				'title'        => __( '核销充值卡', 'wpmind' ),
 				'meta'         => 'WP-CASH / WP-GIFT / WP-PROMO',
-				'body_html'    => '<p class="meta" id="wpmind-redeem-card-status" role="status" aria-live="polite">' . esc_html__( '支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），核销后立即计入共享积分余额。', 'wpmind' ) . '</p>',
+				'body_html'    => '<p class="meta" id="wpmind-redeem-card-status" role="status" aria-live="polite">' . esc_html__( '支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），核销后计入共享积分余额。', 'wpmind' ) . '</p>',
 				'control_html' => $redeem_control,
 				'note'         => __( '大小写不敏感，核销过程不写入明文日志。', 'wpmind' ),
 			]

@@ -171,7 +171,7 @@ use WPMind\Admin\SuiteIntegration;
 				[
 					'icon'      => 'search',
 					'title'     => __( 'AI 爬虫统计', 'wpmind' ),
-					'meta'      => __( '暂无访问记录', 'wpmind' ),
+					'meta'      => __( '当前无访问记录', 'wpmind' ),
 					'body_html' => Wenpai_Admin_UI::empty_state_html(
 						[
 							'text' => __( '还没有爬虫访问记录', 'wpmind' ),
@@ -227,9 +227,8 @@ use WPMind\Admin\SuiteIntegration;
 			);
 		}
 		$wpmind_switch( 'wpmind-md-feed', 'wpmind_standalone_markdown_feed', $standalone_feed, __( '独立 Markdown Feed', 'wpmind' ), __( '提供纯净 Markdown 格式供 AI 爬虫读取（/?feed=markdown 与 .md 路径）。', 'wpmind' ), $official_installed );
-		if ( $standalone_feed ) :
-			?>
-			<div class="wenpai-field wenpai-field--row field">
+		?>
+			<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_standalone_markdown_feed" data-wenpai-depends-value="1"<?php echo $standalone_feed ? '' : ' hidden'; ?>>
 				<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '访问地址', 'wpmind' ); ?></span></div>
 				<div class="field-ctl">
 					<div class="wenpai-row wenpai-row--tight">
@@ -238,8 +237,7 @@ use WPMind\Admin\SuiteIntegration;
 					</div>
 				</div>
 			</div>
-			<?php
-		endif;
+		<?php
 		Wenpai_Admin_UI::card_close();
 
 		Wenpai_Admin_UI::card_open(
@@ -249,9 +247,8 @@ use WPMind\Admin\SuiteIntegration;
 			]
 		);
 		$wpmind_switch( 'wpmind-llms-txt', 'wpmind_llms_txt_enabled', $llms_txt_enabled, 'llms.txt', __( '在 /llms.txt 为 AI 引擎提供站点导航与内容结构索引。', 'wpmind' ) );
-	if ( $llms_txt_enabled ) :
 		?>
-			<div class="wenpai-field wenpai-field--row field">
+			<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_llms_txt_enabled" data-wenpai-depends-value="1"<?php echo $llms_txt_enabled ? '' : ' hidden'; ?>>
 				<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '访问地址', 'wpmind' ); ?></span></div>
 				<div class="field-ctl">
 					<?php echo wpmind_code_inline_html( [ 'code' => \WPMind\Modules\Geo\LlmsTxtGenerator::get_public_url() ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -263,8 +260,7 @@ use WPMind\Admin\SuiteIntegration;
 					<?php endforeach; ?>
 				</div>
 			</div>
-			<?php
-		endif;
+		<?php
 		Wenpai_Admin_UI::card_close();
 
 		Wenpai_Admin_UI::card_open(
@@ -274,8 +270,8 @@ use WPMind\Admin\SuiteIntegration;
 			]
 		);
 		$wpmind_switch( 'wpmind-ai-sitemap', 'wpmind_ai_sitemap_enabled', $ai_sitemap_enabled, 'AI Sitemap', __( '在 /ai-sitemap.xml 输出 AI 专用站点地图，包含内容声明与摘要元数据。', 'wpmind' ) );
-	?>
-		<div class="wenpai-field wenpai-field--row field"<?php echo $ai_sitemap_enabled ? '' : ' hidden'; ?>>
+		?>
+		<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_ai_sitemap_enabled" data-wenpai-depends-value="1"<?php echo $ai_sitemap_enabled ? '' : ' hidden'; ?>>
 			<div class="field-label"><label class="wenpai-field__label" for="wpmind-ai-sitemap-max"><?php esc_html_e( '最大条目数', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<div class="field-ctl-row">
@@ -296,7 +292,7 @@ use WPMind\Admin\SuiteIntegration;
 		);
 		$wpmind_switch( 'wpmind-ai-summary', 'wpmind_ai_summary_enabled', $ai_summary_enabled, __( 'AI 摘要', 'wpmind' ), __( '主动提供面向 AI 的文章摘要描述，输出为 meta 标签与 Schema abstract。', 'wpmind' ) );
 		?>
-		<div class="wenpai-field wenpai-field--row field"<?php echo $ai_summary_enabled ? '' : ' hidden'; ?>>
+		<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_ai_summary_enabled" data-wenpai-depends-value="1"<?php echo $ai_summary_enabled ? '' : ' hidden'; ?>>
 			<div class="field-label"><label class="wenpai-field__label" for="wpmind-ai-summary-fallback"><?php esc_html_e( '无摘要时回退', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<select id="wpmind-ai-summary-fallback" name="wpmind_ai_summary_fallback">
@@ -319,7 +315,7 @@ use WPMind\Admin\SuiteIntegration;
 		);
 		$wpmind_switch( 'wpmind-schema-enabled', 'wpmind_schema_enabled', $schema_enabled, 'Schema.org', __( '自动输出 Article、Breadcrumb 与 WebSite JSON-LD，为文章与页面注入语义结构化数据。', 'wpmind' ) );
 		?>
-		<div class="wenpai-field wenpai-field--row field"<?php echo $schema_enabled ? '' : ' hidden'; ?>>
+		<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_schema_enabled" data-wenpai-depends-value="1"<?php echo $schema_enabled ? '' : ' hidden'; ?>>
 			<div class="field-label"><label class="wenpai-field__label" for="wpmind-schema-mode"><?php esc_html_e( '兼容模式', 'wpmind' ); ?></label></div>
 			<div class="field-ctl">
 				<select id="wpmind-schema-mode" name="wpmind_schema_mode">
@@ -470,14 +466,14 @@ use WPMind\Admin\SuiteIntegration;
 		);
 		$wpmind_switch( 'wpmind-ai-indexing', 'wpmind_ai_indexing_enabled', $ai_indexing, __( 'AI 索引指令', 'wpmind' ), __( '控制 AI 爬虫对站点内容的索引与训练权限，输出 noai / nollm 标签与 HTTP 响应头。', 'wpmind' ) );
 		?>
-		<div<?php echo $ai_indexing ? '' : ' hidden'; ?>>
+		<div data-wenpai-depends-on="wpmind_ai_indexing_enabled" data-wenpai-depends-value="1"<?php echo $ai_indexing ? '' : ' hidden'; ?>>
 			<div class="wenpai-field wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind-ai-declaration"><?php esc_html_e( '默认内容声明', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
 					<select id="wpmind-ai-declaration" name="wpmind_ai_default_declaration">
-						<option value="original" <?php selected( $ai_declaration, 'original' ); ?>><?php esc_html_e( '原创内容 (original)', 'wpmind' ); ?></option>
-						<option value="ai-assisted" <?php selected( $ai_declaration, 'ai-assisted' ); ?>><?php esc_html_e( 'AI 辅助创作 (ai-assisted)', 'wpmind' ); ?></option>
-						<option value="ai-generated" <?php selected( $ai_declaration, 'ai-generated' ); ?>><?php esc_html_e( 'AI 生成内容 (ai-generated)', 'wpmind' ); ?></option>
+						<option value="original" <?php selected( $ai_declaration, 'original' ); ?>><?php esc_html_e( '原创内容', 'wpmind' ); ?></option>
+						<option value="ai-assisted" <?php selected( $ai_declaration, 'ai-assisted' ); ?>><?php esc_html_e( 'AI 辅助创作', 'wpmind' ); ?></option>
+						<option value="ai-generated" <?php selected( $ai_declaration, 'ai-generated' ); ?>><?php esc_html_e( 'AI 生成内容', 'wpmind' ); ?></option>
 					</select>
 				</div>
 			</div>
@@ -502,7 +498,7 @@ use WPMind\Admin\SuiteIntegration;
 							?>
 							<li><label class="chk">
 								<input type="checkbox" name="wpmind_ai_excluded_post_types[]" value="<?php echo esc_attr( $type->name ); ?>" <?php checked( in_array( $type->name, $ai_excluded_types, true ) ); ?>>
-								<span class="wenpai-checkgroup__text"><?php echo esc_html( $type->labels->name ); ?> (<?php echo esc_html( $type->name ); ?>)</span>
+								<span class="wenpai-checkgroup__text"><?php echo esc_html( $type->labels->name ); ?></span>
 							</label></li>
 						<?php endforeach; ?>
 					</ul>
@@ -571,7 +567,7 @@ use WPMind\Admin\SuiteIntegration;
 		);
 		$wpmind_switch( 'wpmind-brand-entity', 'wpmind_brand_entity_enabled', $brand_entity_enabled, __( '品牌实体', 'wpmind' ), __( '增强 publisher Schema 并在首页输出 Organization JSON-LD、社交主页与知识图谱链接。', 'wpmind' ) );
 		?>
-		<div<?php echo $brand_entity_enabled ? '' : ' hidden'; ?>>
+		<div data-wenpai-depends-on="wpmind_brand_entity_enabled" data-wenpai-depends-value="1"<?php echo $brand_entity_enabled ? '' : ' hidden'; ?>>
 			<div class="wenpai-field wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind-brand-org-type"><?php esc_html_e( '组织类型', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">

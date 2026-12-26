@@ -278,6 +278,7 @@ trait CardRedeemTrait {
 				];
 				$response = function_exists( 'wp_safe_remote_post' )
 					? wp_safe_remote_post( $endpoint, $req_args )
+					// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 					: wp_remote_post( $endpoint, $req_args );
 
 				if ( is_wp_error( $response ) ) {

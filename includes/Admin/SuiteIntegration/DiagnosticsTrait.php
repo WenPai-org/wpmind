@@ -159,7 +159,7 @@ trait DiagnosticsTrait {
 		if ( $wpbee_active && $wpbee_external ) {
 			$bridge_text = $is_wl
 				? __( 'MCP 桥接已接通', 'wpmind' )
-				: __( '小蜜蜂已接通', 'wpmind' );
+				: __( '文派小蜜蜂已接通', 'wpmind' );
 			$pill        = [
 				'text'  => __( '已接通', 'wpmind' ),
 				'state' => 'ok',
@@ -167,7 +167,7 @@ trait DiagnosticsTrait {
 		} elseif ( $wpbee_active ) {
 			$bridge_text = $is_wl
 				? __( 'MCP 外部工具未开启', 'wpmind' )
-				: __( '小蜜蜂外部工具未开启', 'wpmind' );
+				: __( '文派小蜜蜂外部工具未开启', 'wpmind' );
 			$pill        = [
 				'text'  => __( '未开启', 'wpmind' ),
 				'state' => 'warn',

@@ -599,7 +599,7 @@ final class AdminPage {
 		$api_key = trim( (string) ( $provider_input['api_key'] ?? '' ) );
 
 		// 如果是掩码值（********），保留原有值
-		if ( $api_key === '' || $api_key === '********' ) {
+		if ( $api_key === '' || $api_key === str_repeat( '*', 8 ) ) {
 			$existing = get_option( 'wpmind_image_endpoints', [] );
 			return $existing[ $provider_key ]['api_key'] ?? '';
 		}

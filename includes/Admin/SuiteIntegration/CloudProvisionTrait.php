@@ -130,20 +130,20 @@ trait CloudProvisionTrait {
 	 */
 	public static function provision_from_wpcy( array $scopes = [ 'read', 'charge', 'redeem' ] ) {
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
-			return new \WP_Error( 'wpmind_forbidden', __( '权限不足，仅站点管理员可执行一键开通。', 'wpmind' ) );
+			return new \WP_Error( 'wpmind_forbidden', __( '权限不足，仅站点管理员可执行开通操作。', 'wpmind' ) );
 		}
 
 		$identity = self::site_identity();
 		if ( empty( $identity['available'] ) && class_exists( 'Wenpai_Admin_UI', false ) && ! \Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' ) ) {
 			return new \WP_Error(
 				'wpmind_wpcy_inactive',
-				__( '请先安装并启用文派叶子，再一键开通心思 AI。', 'wpmind' )
+				__( '请先安装并启用文派叶子，再开通文派心思官方算力。', 'wpmind' )
 			);
 		}
 		if ( empty( $identity['bound'] ) ) {
 			return new \WP_Error(
 				'wpmind_wpcy_unbound',
-				__( '请先在文派叶子中绑定文派账号，再一键开通心思 AI。', 'wpmind' )
+				__( '请先在文派叶子中绑定文派账号，再开通文派心思官方算力。', 'wpmind' )
 			);
 		}
 
@@ -230,7 +230,7 @@ trait CloudProvisionTrait {
 			'breakdown'         => $breakdown,
 			'breakdown_text'    => $breakdown_text,
 			'wallet_status'     => $wallet_status,
-			'message'           => __( '已通过文派账号一键开通心思 AI 官方通道。', 'wpmind' ),
+			'message'           => __( '已通过文派账号开通文派心思官方通道。', 'wpmind' ),
 		];
 	}
 

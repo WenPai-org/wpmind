@@ -458,7 +458,7 @@ final class PassportAndWalletTest extends TestCase {
 		];
 
 		$html = $this->renderCloudView();
-		$this->assertStringContainsString( '使用文派账号一键开通', $html );
+		$this->assertStringContainsString( '开通通道', $html );
 		$this->assertStringContainsString( 'data-wpmind-action="provision-from-wpcy"', $html );
 		$this->assertStringContainsString( '可用总积分', $html );
 		$this->assertStringContainsString( '含定向体验 5,000 + 通用实付 14,500', $html );

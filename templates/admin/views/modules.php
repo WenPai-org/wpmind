@@ -342,12 +342,12 @@ use WPMind\Modules\CostControl\UsageTracker;
 				'show_learn_more' => true,
 				'whitelabel'      => $whitelabel,
 				'synergies'       => [
-					'wpbee'   => __( '将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 MCP 客户端（权限收敛、二次确认、30 天撤销）。', 'wpmind' ),
-					'bisheng' => __( '在笔笙前台实景编辑中直接复用心思大模型通道与文案改写。', 'wpmind' ),
-					'wpslug'  => __( '文章、分类与媒体标题转英文别名时复用心思模型路由。', 'wpmind' ),
+					'wpbee'   => __( '将站点、WooCommerce 与文派心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 MCP 客户端（权限收敛、二次确认、30 天撤销）。', 'wpmind' ),
+					'bisheng' => __( '在笔笙前台编辑中直接复用文派心思大模型通道与文案改写。', 'wpmind' ),
+					'wpslug'  => __( '文章、分类与媒体标题转英文别名时复用文派心思模型路由。', 'wpmind' ),
 					'wpdocs'  => __( '为站点知识库文档提供 AI 摘要与语义检索支持。', 'wpmind' ),
 					'wpsss'   => __( '生成的图片与媒体素材自动同步至对象存储与 CDN。', 'wpmind' ),
-					'wpicp'   => __( '复用心思模型辅助核验页面广告法合规提示。', 'wpmind' ),
+					'wpicp'   => __( '复用文派心思模型辅助核验页面广告法合规提示。', 'wpmind' ),
 				],
 			]
 		);

@@ -144,12 +144,12 @@
 								: resp.data.breakdown_text;
 							$( '#wpmind-cloud-wallet-breakdown' ).text( line ).prop( 'hidden', false );
 						}
-						Admin.Toast.success( resp.data.message || '已一键开通心思 AI 官方通道。' );
+						Admin.Toast.success( resp.data.message || '已开通文派心思官方通道。' );
 						setTimeout( function() {
 							window.location.reload();
 						}, 600 );
 					} else {
-						var msg = ( resp && resp.data && resp.data.message ) || '一键开通失败，请稍后重试。';
+						var msg = ( resp && resp.data && resp.data.message ) || '开通失败，请稍后重试。';
 						Admin.Toast.error( msg );
 						$btn.prop( 'disabled', false ).text( origLabel );
 					}

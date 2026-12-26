@@ -90,6 +90,7 @@ class EmbeddingService extends AbstractService {
 
 				$start_time = microtime( true );
 
+				// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AI embedding API call, never called on admin GET render.
 				$response = wp_remote_post(
 					$api_url,
 					[
@@ -114,7 +115,7 @@ class EmbeddingService extends AbstractService {
 					$this->record_result( $try_provider, false, $latency_ms );
 					return new WP_Error(
 						'wpmind_embed_failed',
-						sprintf( __( '嵌入请求失败: %s', 'wpmind' ), $response->get_error_message() )
+						__( '暂时无法完成向量嵌入请求，请检查模型服务配置与网络后重试。', 'wpmind' )
 					);
 				}
 

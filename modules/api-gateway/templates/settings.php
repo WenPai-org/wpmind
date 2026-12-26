@@ -212,9 +212,9 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 		</div>
 
 		<div id="gw-new-key-box" class="wpmind-gw__keybox" hidden>
-			<p class="meta"><?php esc_html_e( 'API Key 已创建，请立即复制保存，页面刷新后不再显示完整密钥。', 'wpmind' ); ?></p>
+			<p class="meta"><?php esc_html_e( 'API Key 已创建，请尽快复制保存，页面刷新后不再显示完整密钥。', 'wpmind' ); ?></p>
 			<div class="wenpai-row wenpai-row--tight">
-				<code class="wenpai-code" id="gw-raw-key"></code>
+				<code class="wenpai-code" id="gw-raw-key" data-wenpai-secret="1"></code>
 				<button type="button" class="btn btn-sm btn-secondary" id="gw-copy-key"><?php esc_html_e( '复制密钥', 'wpmind' ); ?></button>
 			</div>
 		</div>
@@ -313,14 +313,14 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 				[
 					'icon'       => 'server',
 					'title'      => __( 'MCP 远程运维协同', 'wpmind' ),
-					'desc'       => __( '已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与心思治理能力。', 'wpmind' ),
+					'desc'       => __( '已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与文派心思治理能力。', 'wpmind' ),
 					'pill'       => [
 						'text'  => __( '已联动', 'wpmind' ),
 						'state' => 'ok',
 					],
 					'right_html' => Wenpai_Admin_UI::button_html(
 						[
-							'label'   => __( '打开小蜜蜂', 'wpmind' ),
+							'label'   => __( '打开设置', 'wpmind' ),
 							'href'    => SuiteIntegration::wpbee_settings_url(),
 							'variant' => 'ghost',
 							'size'    => 'sm',

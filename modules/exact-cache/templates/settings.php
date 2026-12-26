@@ -87,9 +87,10 @@ defined( 'ABSPATH' ) || exit;
 		]
 	);
 	?>
-<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
+	<?php $wpmind_ec_en_locked = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_exact_cache_enabled' ); ?>
+<div class="wenpai-field wenpai-field--toggle wenpai-field--row field<?php echo $wpmind_ec_en_locked ? ' is-disabled' : ''; ?>">
 	<div class="field-label">
-		<label class="wenpai-field__label" for="wpmind-cache-enabled"><?php esc_html_e( '精确缓存', 'wpmind' ); ?></label>
+		<label class="wenpai-field__label" for="wpmind-cache-enabled"><?php esc_html_e( '精确缓存', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_exact_cache_enabled' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php
 		$wpmind_cache_tip = Wenpai_Admin_UI::tip_html(
 			[
@@ -104,11 +105,12 @@ defined( 'ABSPATH' ) || exit;
 		<?php
 		$wpmind_sw = Wenpai_Admin_Settings::switch_html(
 			[
-				'id'      => 'wpmind-cache-enabled',
-				'name'    => 'wpmind_cache_enabled',
-				'checked' => '1' === $cache_enabled,
-				'on'      => __( '已开启', 'wpmind' ),
-				'off'     => __( '未开启', 'wpmind' ),
+				'id'       => 'wpmind-cache-enabled',
+				'name'     => 'wpmind_cache_enabled',
+				'checked'  => '1' === $cache_enabled,
+				'disabled' => $wpmind_ec_en_locked,
+				'on'       => __( '已开启', 'wpmind' ),
+				'off'      => __( '未开启', 'wpmind' ),
 			]
 		);
 		echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -116,9 +118,10 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 </div>
 
-<div class="wenpai-field wenpai-field--row field">
+	<?php $wpmind_ec_ttl_locked = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_exact_cache_default_ttl' ); ?>
+<div class="wenpai-field wenpai-field--row field<?php echo $wpmind_ec_ttl_locked ? ' is-disabled' : ''; ?>">
 	<div class="field-label">
-		<label class="wenpai-field__label" for="wpmind-cache-ttl"><?php esc_html_e( '默认 TTL（秒）', 'wpmind' ); ?></label>
+		<label class="wenpai-field__label" for="wpmind-cache-ttl"><?php esc_html_e( '默认 TTL（秒）', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_exact_cache_default_ttl' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php
 		$wpmind_ttl_tip = Wenpai_Admin_UI::tip_html(
 			[
@@ -130,7 +133,7 @@ defined( 'ABSPATH' ) || exit;
 		?>
 	</div>
 	<div class="field-ctl">
-		<input type="number" class="wpmind-num" id="wpmind-cache-ttl" name="wpmind_cache_default_ttl" value="<?php echo esc_attr( (string) $default_ttl ); ?>" min="0" max="86400" step="60">
+		<input type="number" class="wpmind-num" id="wpmind-cache-ttl" name="wpmind_cache_default_ttl" value="<?php echo esc_attr( (string) $default_ttl ); ?>" min="0" max="86400" step="60" <?php disabled( $wpmind_ec_ttl_locked ); ?>>
 	</div>
 </div>
 

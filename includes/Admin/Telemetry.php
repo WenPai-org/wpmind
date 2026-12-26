@@ -352,7 +352,7 @@ final class Telemetry {
 
 		if ( is_wp_error( $result ) ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html( $result->get_error_message() ), '', [ 'response' => 403 ] );
+				wp_die( esc_html__( '权限不足或安全校验失败，请刷新页面后重试。', 'wpmind' ), '', [ 'response' => 403 ] );
 			}
 			return;
 		}

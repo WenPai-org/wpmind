@@ -99,9 +99,9 @@ final class WpbeeIntegrationSlotsTest extends TestCase {
 		$this->assertNotEmpty( $list );
 		// Placed prominently ahead of wpslug.
 		$this->assertSame( 'wpbee', $list[0]['slug'] );
-		$this->assertSame( '文派小蜜蜂（WPBee）', $list[0]['name'] );
+		$this->assertSame( '文派小蜜蜂', $list[0]['name'] );
 		$this->assertSame( 'server', $list[0]['icon'] );
-		$this->assertSame( '已联动 · 4 项治理能力', $list[0]['status'] );
+		$this->assertSame( '已联动', $list[0]['status'] );
 		$this->assertSame( 'ok', $list[0]['status_tone'] );
 		$this->assertStringContainsString( 'page=wpbee', $list[0]['settings_url'] );
 
@@ -112,7 +112,7 @@ final class WpbeeIntegrationSlotsTest extends TestCase {
 		$list_connect = SuiteIntegration::ecosystem_integrations();
 		$this->assertCount( 1, $list_connect );
 		$this->assertSame( 'wpbee', $list_connect[0]['slug'] );
-		$this->assertSame( '已联动 · 4 项治理能力', $list_connect[0]['status'] );
+		$this->assertSame( '已联动', $list_connect[0]['status'] );
 		$this->assertSame( 'ok', $list_connect[0]['status_tone'] );
 	}
 

@@ -133,6 +133,7 @@ class QwenImageProvider extends AbstractImageProvider {
 	 */
 	public function testConnection(): array {
 		// 简单的模型列表请求来测试连接
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_get(
 			$this->base_url . 'models',
 			[

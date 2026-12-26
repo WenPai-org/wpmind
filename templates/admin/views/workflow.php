@@ -166,9 +166,8 @@ use WPMind\Workflow\TaskRepository;
 			);
 		}
 		?>
-		<div class="card-foot start">
-			<span class="meta"><?php esc_html_e( '仅已批准项会写入内容，每一步均可撤销。', 'wpmind' ); ?></span>
-			<span class="wenpai-actions">
+		<?php ob_start(); ?>
+		<span class="wenpai-actions">
 				<span class="wpmind-workflow-actset" data-type="alt_bulk" hidden>
 					<button class="btn btn-ghost btn-sm" type="button" id="wpmind-workflow-alt-dryrun" disabled><?php esc_html_e( '运行预演', 'wpmind' ); ?></button>
 					<button class="btn btn-secondary btn-sm" type="button" id="wpmind-workflow-alt-submit-review" disabled><?php esc_html_e( '提交审核', 'wpmind' ); ?></button>
@@ -218,8 +217,15 @@ use WPMind\Workflow\TaskRepository;
 					<button class="btn btn-ghost btn-sm" type="button" id="wpmind-workflow-meta-undo" disabled<?php echo $meta_undo_confirm; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php esc_html_e( '撤销已写入', 'wpmind' ); ?></button>
 				</span>
 			</span>
-		</div>
 		<?php
+		$wpmind_wf_actions = (string) ob_get_clean();
+		Wenpai_Admin_UI::card_foot(
+			[
+				'start'        => true,
+				'meta'         => __( '仅已批准项会写入内容，每一步均可撤销。', 'wpmind' ),
+				'actions_html' => $wpmind_wf_actions,
+			]
+		);
 		Wenpai_Admin_UI::card_close();
 
 		// ---- 卡 2：任务列表 ----
@@ -273,7 +279,7 @@ use WPMind\Workflow\TaskRepository;
 				</thead>
 				<tbody>
 					<?php if ( empty( $wpmind_tasks ) ) : ?>
-						<tr class="wpmind-workflow-empty"><td colspan="6"><?php esc_html_e( '还没有批量任务，点击上方按钮扫描并创建。', 'wpmind' ); ?></td></tr>
+						<tr class="wpmind-workflow-none"><td colspan="6"><?php esc_html_e( '还没有批量任务，点击上方按钮扫描并创建。', 'wpmind' ); ?></td></tr>
 					<?php else : ?>
 						<?php foreach ( $wpmind_tasks as $wpmind_task ) : ?>
 							<?php

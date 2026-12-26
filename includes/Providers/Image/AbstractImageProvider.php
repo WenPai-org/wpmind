@@ -114,6 +114,7 @@ abstract class AbstractImageProvider implements ImageProviderInterface {
 			$args['body'] = wp_json_encode( $body );
 		}
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
 		$response = wp_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {

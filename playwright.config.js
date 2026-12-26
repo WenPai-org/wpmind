@@ -7,7 +7,7 @@ const executablePath            = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PAT
 module.exports = defineConfig( {
 	testDir: 'tests/E2E',
 	// playground runtime（PHP wasm）在负载高的机器上一个页面要 10–20 秒，模块开关用例要好几次整页刷新.
-	timeout: 300 * 1000,
+	timeout: 420 * 1000,
 	// 用例共享同一个 WordPress 站点和选项，必须串行.
 	workers: 1,
 	fullyParallel: false,

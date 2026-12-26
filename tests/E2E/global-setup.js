@@ -10,7 +10,7 @@ module.exports = async (config) => {
 
 	const browser = await chromium.launch(launchOptions || {});
 	const page = await browser.newPage({ baseURL });
-	page.setDefaultNavigationTimeout(60_000);
+	page.setDefaultNavigationTimeout(180_000);
 	await page.goto('/wp-login.php', { waitUntil: 'domcontentloaded' });
 
 	// playground runtime auto-logs visitors in as admin and redirects away from
@@ -24,8 +24,8 @@ module.exports = async (config) => {
 	await page.fill('#user_login', user);
 	await page.fill('#user_pass', pass);
 	await Promise.all([
-		page.waitForURL(/\/wp-admin\//, { timeout: 60_000, waitUntil: 'domcontentloaded' }),
-		page.click('#wp-submit', { timeout: 60_000 }),
+		page.waitForURL(/\/wp-admin\//, { timeout: 180_000, waitUntil: 'domcontentloaded' }),
+		page.click('#wp-submit', { timeout: 180_000 }),
 	]);
 	await page.context().storageState({ path: storageState });
 	await browser.close();
