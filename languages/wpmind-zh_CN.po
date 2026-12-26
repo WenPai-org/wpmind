@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpmind\n"
 "Report-Msgid-Bugs-To: https://meta.cyberforums.com/c/wenpai/2\n"
-"POT-Creation-Date: 2026-12-25T20:23:34+08:00\n"
+"POT-Creation-Date: 2026-12-26T16:12:52+08:00\n"
 "PO-Revision-Date: 2026-12-26 13:30+0800\n"
 "Last-Translator: WenPai Translation Team\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -27,8 +27,12 @@ msgstr "https://wpcy.com/mind"
 
 #. Description of the plugin
 #: wpmind.php
-msgid "文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。"
-msgstr "文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路由、预算控费、精确缓存与寻鹿 GEO 搜索优化。"
+msgid ""
+"文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路"
+"由、预算控费、精确缓存与寻鹿 GEO 搜索优化。"
+msgstr ""
+"文派心思（WPMind）：多模型站内 AI 网关与内容智能中枢，统一管理国内外模型路"
+"由、预算控费、精确缓存与寻鹿 GEO 搜索优化。"
 
 #. Author of the plugin
 #: wpmind.php
@@ -52,7 +56,7 @@ msgstr "连接失败："
 msgid "测试中..."
 msgstr "测试中..."
 
-#: includes/Admin/AdminAssets.php:179 templates/admin/views/overview.php:644
+#: includes/Admin/AdminAssets.php:179 templates/admin/views/overview.php:642
 msgid "已启用"
 msgstr "已启用"
 
@@ -78,14 +82,22 @@ msgid "智能"
 msgstr "智能"
 
 #: includes/Admin/AdminPage.php:375
-msgid "自定义网关地址无效：仅允许公网 HTTPS 地址，且不能包含账号、查询参数或内网地址。"
-msgstr "自定义网关地址无效：仅允许公网 HTTPS 地址，且不能包含账号、查询参数或内网地址。"
+msgid ""
+"自定义网关地址无效：仅允许公网 HTTPS 地址，且不能包含账号、查询参数或内网地"
+"址。"
+msgstr ""
+"自定义网关地址无效：仅允许公网 HTTPS 地址，且不能包含账号、查询参数或内网地"
+"址。"
 
 #. translators: %s: provider id
 #: includes/Admin/AdminPage.php:506
 #, php-format
-msgid "%s 的自定义 Base URL 无效：只允许 https 地址，不能带账号、查询参数或锚点。已保留原来的设置。"
-msgstr "%s 的自定义 Base URL 无效：只允许 https 地址，不能带账号、查询参数或锚点。已保留原来的设置。"
+msgid ""
+"%s 的自定义 Base URL 无效：只允许 https 地址，不能带账号、查询参数或锚点。已"
+"保留原来的设置。"
+msgstr ""
+"%s 的自定义 Base URL 无效：只允许 https 地址，不能带账号、查询参数或锚点。已"
+"保留原来的设置。"
 
 #: includes/Admin/AdminPage.php:709 includes/Admin/AdminPage.php:734
 #: includes/Admin/AdminPage.php:835
@@ -339,12 +351,20 @@ msgid "未接通"
 msgstr "未接通"
 
 #: includes/Admin/SuiteIntegration/DiagnosticsTrait.php:193
-msgid "实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与 MCP 桥接运行状态（只读诊断，不发起外部请求）。"
-msgstr "实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与 MCP 桥接运行状态（只读诊断，不发起外部请求）。"
+msgid ""
+"实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与 MCP 桥"
+"接运行状态（只读诊断，不发起外部请求）。"
+msgstr ""
+"实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与 MCP 桥"
+"接运行状态（只读诊断，不发起外部请求）。"
 
 #: includes/Admin/SuiteIntegration/DiagnosticsTrait.php:194
-msgid "实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与文派小蜜蜂 MCP 桥接运行状态（只读诊断，不发起外部请求）。"
-msgstr "实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与文派小蜜蜂 MCP 桥接运行状态（只读诊断，不发起外部请求）。"
+msgid ""
+"实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与文派小"
+"蜜蜂 MCP 桥接运行状态（只读诊断，不发起外部请求）。"
+msgstr ""
+"实时检测当前站点的 WordPress AI Client、连接器注册表、Abilities 接口与文派小"
+"蜜蜂 MCP 桥接运行状态（只读诊断，不发起外部请求）。"
 
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:91
 msgid "文派叶子（WPCY.COM）"
@@ -367,7 +387,7 @@ msgstr "生态中枢 / 积分托管"
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:340
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:369
 #: modules/api-gateway/templates/settings.php:318
-#: templates/admin/views/cloud.php:371 templates/admin/views/modules.php:265
+#: templates/admin/views/cloud.php:371 templates/admin/views/modules.php:277
 msgid "已联动"
 msgstr "已联动"
 
@@ -548,7 +568,7 @@ msgid "官方算力已开启，待绑定站点通行证"
 msgstr "官方算力已开启，待绑定站点通行证"
 
 #: includes/Admin/SuiteIntegration/QuotaPanelTrait.php:105
-#: templates/admin/views/cloud.php:265 templates/admin/views/overview.php:437
+#: templates/admin/views/cloud.php:265 templates/admin/views/overview.php:435
 msgid "待绑定"
 msgstr "待绑定"
 
@@ -641,7 +661,7 @@ msgid "使用自有密钥 · 未设月度预算上限"
 msgstr "使用自有密钥 · 未设月度预算上限"
 
 #: includes/Admin/SuiteIntegration/QuotaPanelTrait.php:306
-#: templates/admin/views/modules.php:127 templates/admin/views/overview.php:752
+#: templates/admin/views/modules.php:139 templates/admin/views/overview.php:750
 msgid "查看分析"
 msgstr "查看分析"
 
@@ -892,8 +912,12 @@ msgid "模块 %s 已禁用"
 msgstr "模块 %s 已禁用"
 
 #: includes/Demo/DemoCatalog.php:77
-msgid "演示故障态：主力模型通道触发熔断并自动降级，月度预算已达 94%（纯本地合成数据，无外部请求）。"
-msgstr "演示故障态：主力模型通道触发熔断并自动降级，月度预算已达 94%（纯本地合成数据，无外部请求）。"
+msgid ""
+"演示故障态：主力模型通道触发熔断并自动降级，月度预算已达 94%（纯本地合成数"
+"据，无外部请求）。"
+msgstr ""
+"演示故障态：主力模型通道触发熔断并自动降级，月度预算已达 94%（纯本地合成数"
+"据，无外部请求）。"
 
 #: includes/Demo/DemoFixtures.php:71
 msgid "生产环境默认禁止写入演示数据；如确需演练请显式传入 --allow-prod。"
@@ -1032,8 +1056,12 @@ msgid "WPMind 获取服务商与网络锁定状态"
 msgstr "WPMind 获取服务商与网络锁定状态"
 
 #: includes/MCP/GovernanceToolsBridge.php:203
-msgid "只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态（不含任何密钥明文）。"
-msgstr "只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态（不含任何密钥明文）。"
+msgid ""
+"只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态"
+"（不含任何密钥明文）。"
+msgstr ""
+"只读查询当前站点可用的文本/生图 AI 服务商、路由故障转移及多站点网络锁定状态"
+"（不含任何密钥明文）。"
 
 #: includes/MCP/GovernanceToolsBridge.php:213
 msgid "服务商类型过滤：all、text 或 image。"
@@ -1048,8 +1076,12 @@ msgid "WPMind 获取站点用量与插件归因统计"
 msgstr "WPMind 获取站点用量与插件归因统计"
 
 #: includes/MCP/GovernanceToolsBridge.php:228
-msgid "只读返回当前站点的今日/本月/累计 AI Token 与费用消耗，以及按调用插件（caller_plugin）的归因拆解。"
-msgstr "只读返回当前站点的今日/本月/累计 AI Token 与费用消耗，以及按调用插件（caller_plugin）的归因拆解。"
+msgid ""
+"只读返回当前站点的今日/本月/累计 AI Token 与费用消耗，以及按调用插件"
+"（caller_plugin）的归因拆解。"
+msgstr ""
+"只读返回当前站点的今日/本月/累计 AI Token 与费用消耗，以及按调用插件"
+"（caller_plugin）的归因拆解。"
 
 #: includes/MCP/GovernanceToolsBridge.php:237
 #: includes/MCP/GovernanceToolsBridge.php:277
@@ -1061,8 +1093,10 @@ msgid "WPMind 获取预算与额度触顶状态"
 msgstr "WPMind 获取预算与额度触顶状态"
 
 #: includes/MCP/GovernanceToolsBridge.php:248
-msgid "只读返回当前站点月度消耗、站内预算限额、多站点双层额度及是否触顶或触发降级。"
-msgstr "只读返回当前站点月度消耗、站内预算限额、多站点双层额度及是否触顶或触发降级。"
+msgid ""
+"只读返回当前站点月度消耗、站内预算限额、多站点双层额度及是否触顶或触发降级。"
+msgstr ""
+"只读返回当前站点月度消耗、站内预算限额、多站点双层额度及是否触顶或触发降级。"
 
 #: includes/MCP/GovernanceToolsBridge.php:257
 msgid "可选的指定服务商标识。"
@@ -1073,8 +1107,12 @@ msgid "WPMind 获取多站点全网用量与子站额度汇总"
 msgstr "WPMind 获取多站点全网用量与子站额度汇总"
 
 #: includes/MCP/GovernanceToolsBridge.php:268
-msgid "仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗与额度触顶状态。"
-msgstr "仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗与额度触顶状态。"
+msgid ""
+"仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗"
+"与额度触顶状态。"
+msgstr ""
+"仅限多站点超级管理员只读查询全网 AI 月度总消耗，以及按 blog_id 拆解的子站消耗"
+"与额度触顶状态。"
 
 #: includes/MCP/GovernanceToolsBridge.php:281
 msgid "可选的单个子站 blog_id 过滤。"
@@ -1395,7 +1433,9 @@ msgid "WPMind Provider"
 msgstr "文派心思服务商"
 
 #: includes/Provider/Compat/SiteHealth.php:70
-msgid "WordPress AI Client SDK was not detected. WPMind will use its native HTTP path only."
+msgid ""
+"WordPress AI Client SDK was not detected. WPMind will use its native HTTP "
+"path only."
 msgstr "未检测到 WordPress AI Client SDK，文派心思将仅使用原生 HTTP 通道。"
 
 #: includes/Provider/Compat/SiteHealth.php:75
@@ -1512,8 +1552,12 @@ msgid "该服务商已由多站点网络锁定，子站不可改绑 API Key 或�
 msgstr "该服务商已由多站点网络锁定，子站不可改绑 API Key 或测试自定义地址。"
 
 #: includes/Provider/EndpointRepository.php:317
-msgid "使用已保存的 API Key 时只能测试已保存的 Base URL。请先保存设置，或同时填写新的 API Key。"
-msgstr "使用已保存的 API Key 时只能测试已保存的 Base URL。请先保存设置，或同时填写新的 API Key。"
+msgid ""
+"使用已保存的 API Key 时只能测试已保存的 Base URL。请先保存设置，或同时填写新"
+"的 API Key。"
+msgstr ""
+"使用已保存的 API Key 时只能测试已保存的 Base URL。请先保存设置，或同时填写新"
+"的 API Key。"
 
 #: includes/Provider/EndpointRepository.php:331
 msgid "Base URL 无效：只允许 https 地址，且不能带查询参数。"
@@ -1670,7 +1714,8 @@ msgstr "当前授权令牌已由 wp-config.php 常量锁定，禁止临时覆盖
 
 #: includes/Provider/WenpaiCloud/BalanceRefreshTrait.php:155
 msgid "自定义网关地址无效：仅允许公网 HTTPS 地址，禁止内网地址或附加查询参数。"
-msgstr "自定义网关地址无效：仅允许公网 HTTPS 地址，禁止内网地址或附加查询参数。"
+msgstr ""
+"自定义网关地址无效：仅允许公网 HTTPS 地址，禁止内网地址或附加查询参数。"
 
 #: includes/Provider/WenpaiCloud/BalanceRefreshTrait.php:166
 msgid "使用已保存或受管令牌时，禁止向未保存的自定义网关地址发送请求。"
@@ -1681,8 +1726,12 @@ msgid "网关地址无效：仅允许公网 HTTPS 地址。"
 msgstr "网关地址无效：仅允许公网 HTTPS 地址。"
 
 #: includes/Provider/WenpaiCloud/BalanceRefreshTrait.php:186
-msgid "受管令牌仅允许发往文派官方网关白名单域名；测试自定义网关请同时显式传入自有密钥。"
-msgstr "受管令牌仅允许发往文派官方网关白名单域名；测试自定义网关请同时显式传入自有密钥。"
+msgid ""
+"受管令牌仅允许发往文派官方网关白名单域名；测试自定义网关请同时显式传入自有密"
+"钥。"
+msgstr ""
+"受管令牌仅允许发往文派官方网关白名单域名；测试自定义网关请同时显式传入自有密"
+"钥。"
 
 #: includes/Provider/WenpaiCloud/BalanceRefreshTrait.php:193
 msgid "文派受管或官方签发令牌严禁发往非官方白名单地址。"
@@ -1707,8 +1756,12 @@ msgid "无法读取积分余额，请稍后重试。"
 msgstr "无法读取积分余额，请稍后重试。"
 
 #: includes/Provider/WenpaiCloud/CardRedeemTrait.php:130
-msgid "卡密格式无效，请检查 WP-CASH / WP-GIFT / WP-PROMO 及 12 位 Crockford Base32 编码（不含字母 U）。"
-msgstr "卡密格式无效，请检查 WP-CASH / WP-GIFT / WP-PROMO 及 12 位 Crockford Base32 编码（不含字母 U）。"
+msgid ""
+"卡密格式无效，请检查 WP-CASH / WP-GIFT / WP-PROMO 及 12 位 Crockford Base32 "
+"编码（不含字母 U）。"
+msgstr ""
+"卡密格式无效，请检查 WP-CASH / WP-GIFT / WP-PROMO 及 12 位 Crockford Base32 "
+"编码（不含字母 U）。"
 
 #: includes/Provider/WenpaiCloud/CardRedeemTrait.php:142
 msgid "官方算力已由多站点网络锁定，仅网络超管可执行充值卡核销。"
@@ -2091,8 +2144,12 @@ msgstr "审核数据无效"
 #. translators: 1: candidate count, 2: max candidates, 3: estimated calls, 4: estimated max tokens
 #: includes/Workflow/WorkflowAjax.php:242
 #, php-format
-msgid "已创建 Meta 任务，候选 %1$d 篇（上限 %2$d）；预估约 %3$d 次调用 / %4$d tokens（粗估）"
-msgstr "已创建 Meta 任务，候选 %1$d 篇（上限 %2$d）；预估约 %3$d 次调用 / %4$d tokens（粗估）"
+msgid ""
+"已创建 Meta 任务，候选 %1$d 篇（上限 %2$d）；预估约 %3$d 次调用 / %4$d tokens"
+"（粗估）"
+msgstr ""
+"已创建 Meta 任务，候选 %1$d 篇（上限 %2$d）；预估约 %3$d 次调用 / %4$d tokens"
+"（粗估）"
 
 #: includes/Workflow/WorkflowBoot.php:72
 msgid "正在创建任务…"
@@ -2279,7 +2336,7 @@ msgstr "请求日志"
 #: templates/admin/partials/analytics.php:369
 #: templates/admin/partials/analytics.php:386
 #: templates/admin/views/cloud.php:415 templates/admin/views/module.php:33
-#: templates/admin/views/modules.php:97 templates/admin/views/services.php:308
+#: templates/admin/views/modules.php:109 templates/admin/views/services.php:308
 #: templates/admin/views/services.php:335
 #: templates/admin/views/services.php:566
 #: templates/admin/views/services.php:591
@@ -2487,8 +2544,12 @@ msgid "MCP 远程运维协同"
 msgstr "MCP 远程运维协同"
 
 #: modules/api-gateway/templates/settings.php:316
-msgid "已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与心思治理能力。"
-msgstr "已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与心思治理能力。"
+msgid ""
+"已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与心思治理能"
+"力。"
+msgstr ""
+"已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与心思治理能"
+"力。"
 
 #: modules/api-gateway/templates/settings.php:323
 msgid "打开小蜜蜂"
@@ -2499,8 +2560,12 @@ msgid "需要让 AI 客户端通过 MCP 管理站点？"
 msgstr "需要让 AI 客户端通过 MCP 管理站点？"
 
 #: modules/api-gateway/templates/settings.php:336
-msgid "API 网关面向外部程序调用本站点大模型（OpenAI 协议）；如需让 Claude、ChatGPT、Cursor 安全操作站点内容、WooCommerce 商品与运维，请配合文派小蜜蜂使用。"
-msgstr "API 网关面向外部程序调用本站点大模型（OpenAI 协议）；如需让 Claude、ChatGPT、Cursor 安全操作站点内容、WooCommerce 商品与运维，请配合文派小蜜蜂使用。"
+msgid ""
+"API 网关面向外部程序调用本站点大模型（OpenAI 协议）；如需让 Claude、ChatGPT、"
+"Cursor 安全操作站点内容、WooCommerce 商品与运维，请配合文派小蜜蜂使用。"
+msgstr ""
+"API 网关面向外部程序调用本站点大模型（OpenAI 协议）；如需让 Claude、ChatGPT、"
+"Cursor 安全操作站点内容、WooCommerce 商品与运维，请配合文派小蜜蜂使用。"
 
 #: modules/api-gateway/templates/settings.php:339
 msgid "了解文派小蜜蜂"
@@ -2660,8 +2725,11 @@ msgid "WPMind Auto Meta Preview"
 msgstr "文派心思自动元数据预览"
 
 #: modules/auto-meta/AutoMetaModule.php:195
-msgid "Generate proposed excerpt, SEO description, tags, category and FAQ for a published post without writing anything."
-msgstr "为已发布文章生成建议摘要、SEO 描述、标签、分类与常见问题，不直接写入数据库。"
+msgid ""
+"Generate proposed excerpt, SEO description, tags, category and FAQ for a "
+"published post without writing anything."
+msgstr ""
+"为已发布文章生成建议摘要、SEO 描述、标签、分类与常见问题，不直接写入数据库。"
 
 #: modules/auto-meta/AutoMetaModule.php:203
 msgid "Published post ID."
@@ -2676,15 +2744,20 @@ msgid "WPMind Product Copy Preview"
 msgstr "文派心思商品文案预览"
 
 #: modules/auto-meta/AutoMetaModule.php:236
-msgid "Generate proposed WooCommerce product short description, SEO description, and suggested product tags without writing anything."
-msgstr "为 WooCommerce 商品生成建议简短描述、SEO 描述与商品标签，不直接写入数据库。"
+msgid ""
+"Generate proposed WooCommerce product short description, SEO description, "
+"and suggested product tags without writing anything."
+msgstr ""
+"为 WooCommerce 商品生成建议简短描述、SEO 描述与商品标签，不直接写入数据库。"
 
 #: modules/auto-meta/AutoMetaModule.php:244
 msgid "WooCommerce product post ID."
 msgstr "WooCommerce 商品文章 ID。"
 
 #: modules/auto-meta/AutoMetaModule.php:250
-msgid "Proposed product short description, SEO description, and suggested product tags payload."
+msgid ""
+"Proposed product short description, SEO description, and suggested product "
+"tags payload."
 msgstr "建议商品简短描述、SEO 描述与商品标签结果。"
 
 #: modules/auto-meta/AutoMetaModule.php:290
@@ -3273,8 +3346,12 @@ msgid "GEO 优化"
 msgstr "GEO 优化"
 
 #: modules/geo/GeoModule.php:76
-msgid "AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测（寻鹿 GEO 标准）"
-msgstr "AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测（寻鹿 GEO 标准）"
+msgid ""
+"AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测（寻鹿 GEO 标"
+"准）"
+msgstr ""
+"AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测（寻鹿 GEO 标"
+"准）"
 
 #: modules/geo/GeoModule.php:78
 msgid "AI 搜索引擎优化：Markdown、llms.txt、结构化数据与 AI 爬虫观测"
@@ -3372,8 +3449,12 @@ msgid "输入 Wikidata 或 Wikipedia 链接，将作为 Schema.org about.sameAs 
 msgstr "输入 Wikidata 或 Wikipedia 链接，将作为 Schema.org about.sameAs 输出。"
 
 #: modules/geo/includes/LlmsTxtGenerator.php:134
-msgid "站点根目录已有一个 llms.txt 文件，服务器会直接返回这个文件，WPMind 生成的内容不会生效。"
-msgstr "站点根目录已有一个 llms.txt 文件，服务器会直接返回这个文件，WPMind 生成的内容不会生效。"
+msgid ""
+"站点根目录已有一个 llms.txt 文件，服务器会直接返回这个文件，WPMind 生成的内容"
+"不会生效。"
+msgstr ""
+"站点根目录已有一个 llms.txt 文件，服务器会直接返回这个文件，WPMind 生成的内容"
+"不会生效。"
 
 #: modules/geo/includes/LlmsTxtGenerator.php:140
 msgid "另一个插件也注册了 llms.txt 的重写规则，/llms.txt 可能由它响应。"
@@ -3397,7 +3478,9 @@ msgid "Content types: %s."
 msgstr "内容类型：%s。"
 
 #: modules/geo/includes/LlmsTxtGenerator.php:273
-msgid "When citing content from this site, please include the author name, article title, and URL."
+msgid ""
+"When citing content from this site, please include the author name, article "
+"title, and URL."
 msgstr "引用本站内容时，请注明作者、文章标题和网址。"
 
 #: modules/geo/includes/LlmsTxtGenerator.php:298
@@ -3595,8 +3678,12 @@ msgid "不输出"
 msgstr "不输出"
 
 #: modules/geo/templates/settings.php:320
-msgid "自动输出 Article、Breadcrumb 与 WebSite JSON-LD，为文章与页面注入语义结构化数据。"
-msgstr "自动输出 Article、Breadcrumb 与 WebSite JSON-LD，为文章与页面注入语义结构化数据。"
+msgid ""
+"自动输出 Article、Breadcrumb 与 WebSite JSON-LD，为文章与页面注入语义结构化数"
+"据。"
+msgstr ""
+"自动输出 Article、Breadcrumb 与 WebSite JSON-LD，为文章与页面注入语义结构化数"
+"据。"
 
 #: modules/geo/templates/settings.php:323
 msgid "兼容模式"
@@ -3624,8 +3711,12 @@ msgid "JSON-LD 预览"
 msgstr "JSON-LD 预览"
 
 #: modules/geo/templates/settings.php:471
-msgid "控制 AI 爬虫对站点内容的索引与训练权限，输出 noai / nollm 标签与 HTTP 响应头。"
-msgstr "控制 AI 爬虫对站点内容的索引与训练权限，输出 noai / nollm 标签与 HTTP 响应头。"
+msgid ""
+"控制 AI 爬虫对站点内容的索引与训练权限，输出 noai / nollm 标签与 HTTP 响应"
+"头。"
+msgstr ""
+"控制 AI 爬虫对站点内容的索引与训练权限，输出 noai / nollm 标签与 HTTP 响应"
+"头。"
 
 #: modules/geo/templates/settings.php:475
 msgid "默认内容声明"
@@ -3692,8 +3783,12 @@ msgid "组织与品牌实体"
 msgstr "组织与品牌实体"
 
 #: modules/geo/templates/settings.php:572
-msgid "增强 publisher Schema 并在首页输出 Organization JSON-LD、社交主页与知识图谱链接。"
-msgstr "增强 publisher Schema 并在首页输出 Organization JSON-LD、社交主页与知识图谱链接。"
+msgid ""
+"增强 publisher Schema 并在首页输出 Organization JSON-LD、社交主页与知识图谱链"
+"接。"
+msgstr ""
+"增强 publisher Schema 并在首页输出 Organization JSON-LD、社交主页与知识图谱链"
+"接。"
 
 #: modules/geo/templates/settings.php:576
 msgid "组织类型"
@@ -3904,8 +3999,12 @@ msgid "寻鹿 GEO 指南"
 msgstr "寻鹿 GEO 指南"
 
 #: modules/geo/templates/settings.php:791
-msgid "本模块 GEO 规范与观测能力由寻鹿 GEO 提供，可在寻鹿 GEO 平台开展多站 AI 搜索监测与内容治理。"
-msgstr "本模块 GEO 规范与观测能力由寻鹿 GEO 提供，可在寻鹿 GEO 平台开展多站 AI 搜索监测与内容治理。"
+msgid ""
+"本模块 GEO 规范与观测能力由寻鹿 GEO 提供，可在寻鹿 GEO 平台开展多站 AI 搜索监"
+"测与内容治理。"
+msgstr ""
+"本模块 GEO 规范与观测能力由寻鹿 GEO 提供，可在寻鹿 GEO 平台开展多站 AI 搜索监"
+"测与内容治理。"
 
 #: modules/geo/templates/settings.php:794
 msgid "了解寻鹿 GEO"
@@ -3936,7 +4035,7 @@ msgstr "已生成"
 
 #: modules/media-intelligence/includes/AltTextGenerator.php:244
 #: modules/media-intelligence/includes/AltTextGenerator.php:268
-#: templates/admin/views/overview.php:580
+#: templates/admin/views/overview.php:578
 msgid "失败"
 msgstr "失败"
 
@@ -3966,7 +4065,9 @@ msgid "WPMind Media Alt Text Preview"
 msgstr "文派心思媒体替代文本预览"
 
 #: modules/media-intelligence/MediaIntelligenceModule.php:197
-msgid "Generate a proposed alt text for an image attachment without writing anything."
+msgid ""
+"Generate a proposed alt text for an image attachment without writing "
+"anything."
 msgstr "为图片附件生成建议替代文本（Alt），不直接写入数据库。"
 
 #: modules/media-intelligence/MediaIntelligenceModule.php:205
@@ -4100,7 +4201,7 @@ msgstr "概览"
 msgid "AI 服务"
 msgstr "AI 服务"
 
-#: templates/admin/page.php:106 templates/admin/views/modules.php:84
+#: templates/admin/page.php:106 templates/admin/views/modules.php:96
 msgid "模块"
 msgstr "模块"
 
@@ -4423,7 +4524,7 @@ msgid "文派叶子托管"
 msgstr "文派叶子托管"
 
 #: templates/admin/views/cloud.php:202 templates/admin/views/cloud.php:258
-#: templates/admin/views/overview.php:437
+#: templates/admin/views/overview.php:435
 msgid "已连接"
 msgstr "已连接"
 
@@ -4484,12 +4585,20 @@ msgstr "回调未包含有效授权码，请重新发起绑定。"
 #. translators: %s: bound WenPai account label
 #: templates/admin/views/cloud.php:338
 #, php-format
-msgid "当前站点已通过文派叶子绑定账号 %s，授权后自动下发心思 AI 专属令牌，无需手动复制密钥。"
-msgstr "当前站点已通过文派叶子绑定账号 %s，授权后自动下发心思 AI 专属令牌，无需手动复制密钥。"
+msgid ""
+"当前站点已通过文派叶子绑定账号 %s，授权后自动下发心思 AI 专属令牌，无需手动复"
+"制密钥。"
+msgstr ""
+"当前站点已通过文派叶子绑定账号 %s，授权后自动下发心思 AI 专属令牌，无需手动复"
+"制密钥。"
 
 #: templates/admin/views/cloud.php:341
-msgid "当前站点已通过文派叶子绑定文派账号，授权后自动下发心思 AI 专属令牌，无需手动复制密钥。"
-msgstr "当前站点已通过文派叶子绑定文派账号，授权后自动下发心思 AI 专属令牌，无需手动复制密钥。"
+msgid ""
+"当前站点已通过文派叶子绑定文派账号，授权后自动下发心思 AI 专属令牌，无需手动"
+"复制密钥。"
+msgstr ""
+"当前站点已通过文派叶子绑定文派账号，授权后自动下发心思 AI 专属令牌，无需手动"
+"复制密钥。"
 
 #: templates/admin/views/cloud.php:347
 msgid "文派通行证已就绪"
@@ -4504,8 +4613,12 @@ msgid "文派通行证托管与全套白标协同"
 msgstr "文派通行证托管与全套白标协同"
 
 #: templates/admin/views/cloud.php:370
-msgid "启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置；自备 Key 与独立令牌始终免费可用。"
-msgstr "启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置；自备 Key 与独立令牌始终免费可用。"
+msgid ""
+"启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置；自备 "
+"Key 与独立令牌始终免费可用。"
+msgstr ""
+"启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置；自备 "
+"Key 与独立令牌始终免费可用。"
 
 #. translators: %s: custom white-label brand name
 #: templates/admin/views/cloud.php:389
@@ -4517,7 +4630,7 @@ msgstr "%s 托管算力"
 msgid "托管 AI 算力"
 msgstr "托管 AI 算力"
 
-#: templates/admin/views/cloud.php:393 templates/admin/views/overview.php:443
+#: templates/admin/views/cloud.php:393 templates/admin/views/overview.php:441
 #: templates/admin/views/services.php:665
 #: templates/admin/views/services.php:697
 msgid "文派心思官方算力"
@@ -4574,16 +4687,28 @@ msgid "当前由 wp-config.php 常量 WPMIND_CLOUD_TOKEN 锁定。"
 msgstr "当前由 wp-config.php 常量 WPMIND_CLOUD_TOKEN 锁定。"
 
 #: templates/admin/views/cloud.php:481
-msgid "当前站点已完成授权，无需重复填写；如需更换令牌可输入新值后保存，或点击下方「解除绑定」重置。"
-msgstr "当前站点已完成授权，无需重复填写；如需更换令牌可输入新值后保存，或点击下方「解除绑定」重置。"
+msgid ""
+"当前站点已完成授权，无需重复填写；如需更换令牌可输入新值后保存，或点击下方"
+"「解除绑定」重置。"
+msgstr ""
+"当前站点已完成授权，无需重复填写；如需更换令牌可输入新值后保存，或点击下方"
+"「解除绑定」重置。"
 
 #: templates/admin/views/cloud.php:483
-msgid "当前站点处于自有密钥模式；如需启用托管算力，请先开启上方开关并配置站点授权令牌。"
-msgstr "当前站点处于自有密钥模式；如需启用托管算力，请先开启上方开关并配置站点授权令牌。"
+msgid ""
+"当前站点处于自有密钥模式；如需启用托管算力，请先开启上方开关并配置站点授权令"
+"牌。"
+msgstr ""
+"当前站点处于自有密钥模式；如需启用托管算力，请先开启上方开关并配置站点授权令"
+"牌。"
 
 #: templates/admin/views/cloud.php:485
-msgid "常规站点点击下方「前往文派通行证绑定」即可自动回写，安装文派叶子后会自动切换为套件托管。"
-msgstr "常规站点点击下方「前往文派通行证绑定」即可自动回写，安装文派叶子后会自动切换为套件托管。"
+msgid ""
+"常规站点点击下方「前往文派通行证绑定」即可自动回写，安装文派叶子后会自动切换"
+"为套件托管。"
+msgstr ""
+"常规站点点击下方「前往文派通行证绑定」即可自动回写，安装文派叶子后会自动切换"
+"为套件托管。"
 
 #: templates/admin/views/cloud.php:498
 msgid "刷新积分"
@@ -4636,8 +4761,12 @@ msgid "核销充值卡"
 msgstr "核销充值卡"
 
 #: templates/admin/views/cloud.php:587
-msgid "支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），核销后立即计入共享积分余额。"
-msgstr "支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），核销后立即计入共享积分余额。"
+msgid ""
+"支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），"
+"核销后立即计入共享积分余额。"
+msgstr ""
+"支持文派现金实付卡（WP-CASH）、通用赠卡（WP-GIFT）与定向体验卡（WP-PROMO），"
+"核销后立即计入共享积分余额。"
 
 #: templates/admin/views/cloud.php:589
 msgid "大小写不敏感，核销过程不写入明文日志。"
@@ -4660,8 +4789,10 @@ msgid "主力写作档"
 msgstr "主力写作档"
 
 #: templates/admin/views/cloud.php:609
-msgid "qwen-plus / gpt-4o-mini · 每千积分约 100 篇长文润色或 80 次笔笙编辑器生成"
-msgstr "qwen-plus / gpt-4o-mini · 每千积分约 100 篇长文润色或 80 次笔笙编辑器生成"
+msgid ""
+"qwen-plus / gpt-4o-mini · 每千积分约 100 篇长文润色或 80 次笔笙编辑器生成"
+msgstr ""
+"qwen-plus / gpt-4o-mini · 每千积分约 100 篇长文润色或 80 次笔笙编辑器生成"
 
 #: templates/admin/views/cloud.php:610
 msgid "积分 8–15 / 次"
@@ -4708,11 +4839,13 @@ msgid "全站文派生态插件共用积分"
 msgstr "全站文派生态插件共用积分"
 
 #: templates/admin/views/cloud.php:665
-msgid "文派素格、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。"
-msgstr "文派素格、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。"
+msgid ""
+"文派素格、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。"
+msgstr ""
+"文派素格、笔笙编辑器、文派备案、文派文档与文派智储共享额度，按插件独立记账。"
 
 #. translators: %d: integrated ecosystem plugin count
-#: templates/admin/views/cloud.php:671 templates/admin/views/modules.php:203
+#: templates/admin/views/cloud.php:671 templates/admin/views/modules.php:215
 #, php-format
 msgid "%d 个已联动"
 msgstr "%d 个已联动"
@@ -4726,8 +4859,10 @@ msgid "建站工作室多站额度与白标托管"
 msgstr "建站工作室多站额度与白标托管"
 
 #: templates/admin/views/cloud.php:692
-msgid "在文派通行证统一采购积分池并按客户站分配月度上限，客户后台不暴露主密钥。"
-msgstr "在文派通行证统一采购积分池并按客户站分配月度上限，客户后台不暴露主密钥。"
+msgid ""
+"在文派通行证统一采购积分池并按客户站分配月度上限，客户后台不暴露主密钥。"
+msgstr ""
+"在文派通行证统一采购积分池并按客户站分配月度上限，客户后台不暴露主密钥。"
 
 #: templates/admin/views/cloud.php:694
 msgid "套件已托管"
@@ -4755,7 +4890,8 @@ msgstr "诊断与工具"
 msgid "帮助与支持"
 msgstr "帮助与支持"
 
-#: templates/admin/views/help.php:39 templates/admin/views/routing.php:258
+#: templates/admin/views/help.php:39 templates/admin/views/overview.php:412
+#: templates/admin/views/routing.php:258
 msgid "配置 AI 服务"
 msgstr "配置 AI 服务"
 
@@ -4784,24 +4920,36 @@ msgid "官方算力与自有 API Key 可以同时启用吗？"
 msgstr "官方算力与自有 API Key 可以同时启用吗？"
 
 #: templates/admin/views/help.php:74
-msgid "可以。启用后两者会一起参与智能路由，可在「AI 服务 → 心思 AI」选择混用策略，或在「智能路由」页固定优先顺序。"
-msgstr "可以。启用后两者会一起参与智能路由，可在「AI 服务 → 心思 AI」选择混用策略，或在「智能路由」页固定优先顺序。"
+msgid ""
+"可以。启用后两者会一起参与智能路由，可在「AI 服务 → 心思 AI」选择混用策略，或"
+"在「智能路由」页固定优先顺序。"
+msgstr ""
+"可以。启用后两者会一起参与智能路由，可在「AI 服务 → 心思 AI」选择混用策略，或"
+"在「智能路由」页固定优先顺序。"
 
 #: templates/admin/views/help.php:77
 msgid "如何按需启用能力模块？"
 msgstr "如何按需启用能力模块？"
 
 #: templates/admin/views/help.php:78
-msgid "进入「模块」页按需开关 GEO 优化、精确缓存、API 网关等内置模块，开关即点即存；核心模块常驻运行。"
-msgstr "进入「模块」页按需开关 GEO 优化、精确缓存、API 网关等内置模块，开关即点即存；核心模块常驻运行。"
+msgid ""
+"进入「模块」页按需开关 GEO 优化、精确缓存、API 网关等内置模块，开关即点即存；"
+"核心模块常驻运行。"
+msgstr ""
+"进入「模块」页按需开关 GEO 优化、精确缓存、API 网关等内置模块，开关即点即存；"
+"核心模块常驻运行。"
 
 #: templates/admin/views/help.php:81
 msgid "如何联动全站文派生态插件？"
 msgstr "如何联动全站文派生态插件？"
 
 #: templates/admin/views/help.php:82
-msgid "在文派素格、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动经文派心思统一路由与记账。"
-msgstr "在文派素格、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动经文派心思统一路由与记账。"
+msgid ""
+"在文派素格、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动"
+"经文派心思统一路由与记账。"
+msgstr ""
+"在文派素格、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动"
+"经文派心思统一路由与记账。"
 
 #: templates/admin/views/help.php:87
 msgid "密钥托管与安全"
@@ -4812,16 +4960,24 @@ msgid "如何通过 wp-config.php 锁定模型服务商密钥？"
 msgstr "如何通过 wp-config.php 锁定模型服务商密钥？"
 
 #: templates/admin/views/help.php:93
-msgid "定义 WPMIND_LOCKED_PROVIDERS 与 WPMIND_API_KEYS 常量后，对应模型服务商密钥由配置文件托管，后台自动隐藏输入框。"
-msgstr "定义 WPMIND_LOCKED_PROVIDERS 与 WPMIND_API_KEYS 常量后，对应模型服务商密钥由配置文件托管，后台自动隐藏输入框。"
+msgid ""
+"定义 WPMIND_LOCKED_PROVIDERS 与 WPMIND_API_KEYS 常量后，对应模型服务商密钥由"
+"配置文件托管，后台自动隐藏输入框。"
+msgstr ""
+"定义 WPMIND_LOCKED_PROVIDERS 与 WPMIND_API_KEYS 常量后，对应模型服务商密钥由"
+"配置文件托管，后台自动隐藏输入框。"
 
 #: templates/admin/views/help.php:96
 msgid "API Key 在站点中如何保存？"
 msgstr "API Key 在站点中如何保存？"
 
 #: templates/admin/views/help.php:97
-msgid "所有模型服务商的 API Key 均加密存储，后台仅显示脱敏指纹；导出端点配置与诊断包时自动剔除密钥。"
-msgstr "所有模型服务商的 API Key 均加密存储，后台仅显示脱敏指纹；导出端点配置与诊断包时自动剔除密钥。"
+msgid ""
+"所有模型服务商的 API Key 均加密存储，后台仅显示脱敏指纹；导出端点配置与诊断包"
+"时自动剔除密钥。"
+msgstr ""
+"所有模型服务商的 API Key 均加密存储，后台仅显示脱敏指纹；导出端点配置与诊断包"
+"时自动剔除密钥。"
 
 #: templates/admin/views/help.php:102
 msgid "故障排查与诊断"
@@ -4832,16 +4988,24 @@ msgid "如何排查某项模型服务熔断或连接失败？"
 msgstr "如何排查某项模型服务熔断或连接失败？"
 
 #: templates/admin/views/help.php:108
-msgid "在「AI 服务 → 模型服务商」页展开对应端点点击「测试连接」，或到「工具」页导出脱敏诊断包提交支持。"
-msgstr "在「AI 服务 → 模型服务商」页展开对应端点点击「测试连接」，或到「工具」页导出脱敏诊断包提交支持。"
+msgid ""
+"在「AI 服务 → 模型服务商」页展开对应端点点击「测试连接」，或到「工具」页导出"
+"脱敏诊断包提交支持。"
+msgstr ""
+"在「AI 服务 → 模型服务商」页展开对应端点点击「测试连接」，或到「工具」页导出"
+"脱敏诊断包提交支持。"
 
 #: templates/admin/views/help.php:111
 msgid "批量生成任务会直接覆盖已有内容吗？"
 msgstr "批量生成任务会直接覆盖已有内容吗？"
 
 #: templates/admin/views/help.php:112
-msgid "不会。批量任务采用预演、审核、写入与撤销流程，仅已批准项会写入内容，且支持回退原值。"
-msgstr "不会。批量任务采用预演、审核、写入与撤销流程，仅已批准项会写入内容，且支持回退原值。"
+msgid ""
+"不会。批量任务采用预演、审核、写入与撤销流程，仅已批准项会写入内容，且支持回"
+"退原值。"
+msgstr ""
+"不会。批量任务采用预演、审核、写入与撤销流程，仅已批准项会写入内容，且支持回"
+"退原值。"
 
 #. translators: 1: enabled module count, 2: total module count
 #: templates/admin/views/help.php:140
@@ -4895,105 +5059,117 @@ msgstr "由寻鹿 GEO 提供"
 msgid "返回模块列表"
 msgstr "返回模块列表"
 
-#: templates/admin/views/modules.php:37
+#: templates/admin/views/modules.php:38
+msgid "核心常开"
+msgstr "核心常开"
+
+#: templates/admin/views/modules.php:42
 msgid "核心模块不可禁用"
 msgstr "核心模块不可禁用"
 
 #. translators: 1: enabled count, 2: total count
-#: templates/admin/views/modules.php:80
+#: templates/admin/views/modules.php:92
 #, php-format
 msgid "已开启 %1$d / %2$d 个内置模块，开关即点即存。"
 msgstr "已开启 %1$d / %2$d 个内置模块，开关即点即存。"
 
-#: templates/admin/views/modules.php:97
+#: templates/admin/views/modules.php:109
 msgid "核心模块"
 msgstr "核心模块"
 
-#: templates/admin/views/modules.php:114
+#: templates/admin/views/modules.php:126
 msgid "配置"
 msgstr "配置"
 
-#: templates/admin/views/modules.php:123
+#: templates/admin/views/modules.php:135
 msgid "预算与用量"
 msgstr "预算与用量"
 
-#: templates/admin/views/modules.php:141
+#: templates/admin/views/modules.php:153
 msgid "更多可用模块"
 msgstr "更多可用模块"
 
 #. translators: %d: inactive module count
-#: templates/admin/views/modules.php:147
+#: templates/admin/views/modules.php:159
 #, php-format
 msgid "%d 项未开启"
 msgstr "%d 项未开启"
 
-#: templates/admin/views/modules.php:177
+#: templates/admin/views/modules.php:189
 msgid "按需启用可减少非必要加载，核心模块不可关闭。"
 msgstr "按需启用可减少非必要加载，核心模块不可关闭。"
 
 #. translators: %d: detected ecosystem plugin count
-#: templates/admin/views/modules.php:196
+#: templates/admin/views/modules.php:208
 #, php-format
 msgid "%d 个已识别"
 msgstr "%d 个已识别"
 
 #. translators: %d: detected ecosystem plugin count
-#: templates/admin/views/modules.php:210
+#: templates/admin/views/modules.php:222
 #, php-format
 msgid "%d 个已检测"
 msgstr "%d 个已检测"
 
-#: templates/admin/views/modules.php:218
+#: templates/admin/views/modules.php:230
 msgid "智能联动插件"
 msgstr "智能联动插件"
 
-#: templates/admin/views/modules.php:232
+#: templates/admin/views/modules.php:244
 msgid "当前未检测到已启用的生态联动插件。"
 msgstr "当前未检测到已启用的生态联动插件。"
 
-#: templates/admin/views/modules.php:233
-msgid "当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派素格、文派备案、文派文档或文派智储后，会自动显示在此列表。"
-msgstr "当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派素格、文派备案、文派文档或文派智储后，会自动显示在此列表。"
+#: templates/admin/views/modules.php:245
+msgid ""
+"当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派"
+"素格、文派备案、文派文档或文派智储后，会自动显示在此列表。"
+msgstr ""
+"当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派"
+"素格、文派备案、文派文档或文派智储后，会自动显示在此列表。"
 
 #. translators: 1: request count, 2: token count
-#: templates/admin/views/modules.php:257
+#: templates/admin/views/modules.php:269
 #, php-format
 msgid "累计 %1$s 次调用 · %2$s tok"
 msgstr "累计 %1$s 次调用 · %2$s tok"
 
-#: templates/admin/views/modules.php:280
+#: templates/admin/views/modules.php:292
 msgid "设置"
 msgstr "设置"
 
-#: templates/admin/views/modules.php:309
+#: templates/admin/views/modules.php:321
 msgid "生态插件共用当前站点的服务商路由、预算与统一积分账本。"
 msgstr "生态插件共用当前站点的服务商路由、预算与统一积分账本。"
 
-#: templates/admin/views/modules.php:326
+#: templates/admin/views/modules.php:338
 msgid "文派联属插件"
 msgstr "文派联属插件"
 
-#: templates/admin/views/modules.php:333
-msgid "将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 MCP 客户端（权限收敛、二次确认、30 天撤销）。"
-msgstr "将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 MCP 客户端（权限收敛、二次确认、30 天撤销）。"
+#: templates/admin/views/modules.php:345
+msgid ""
+"将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 "
+"MCP 客户端（权限收敛、二次确认、30 天撤销）。"
+msgstr ""
+"将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 "
+"MCP 客户端（权限收敛、二次确认、30 天撤销）。"
 
-#: templates/admin/views/modules.php:334
+#: templates/admin/views/modules.php:346
 msgid "在笔笙前台实景编辑中直接复用心思大模型通道与文案改写。"
 msgstr "在笔笙前台实景编辑中直接复用心思大模型通道与文案改写。"
 
-#: templates/admin/views/modules.php:335
+#: templates/admin/views/modules.php:347
 msgid "文章、分类与媒体标题转英文别名时复用心思模型路由。"
 msgstr "文章、分类与媒体标题转英文别名时复用心思模型路由。"
 
-#: templates/admin/views/modules.php:336
+#: templates/admin/views/modules.php:348
 msgid "为站点知识库文档提供 AI 摘要与语义检索支持。"
 msgstr "为站点知识库文档提供 AI 摘要与语义检索支持。"
 
-#: templates/admin/views/modules.php:337
+#: templates/admin/views/modules.php:349
 msgid "生成的图片与媒体素材自动同步至对象存储与 CDN。"
 msgstr "生成的图片与媒体素材自动同步至对象存储与 CDN。"
 
-#: templates/admin/views/modules.php:338
+#: templates/admin/views/modules.php:350
 msgid "复用心思模型辅助核验页面广告法合规提示。"
 msgstr "复用心思模型辅助核验页面广告法合规提示。"
 
@@ -5008,7 +5184,6 @@ msgid "恢复中"
 msgstr "恢复中"
 
 #: templates/admin/views/overview.php:166
-#: templates/admin/views/overview.php:409
 msgid "还没有配置 AI 服务"
 msgstr "还没有配置 AI 服务"
 
@@ -5040,7 +5215,7 @@ msgid "查看 AI 服务"
 msgstr "查看 AI 服务"
 
 #: templates/admin/views/overview.php:198
-#: templates/admin/views/overview.php:758
+#: templates/admin/views/overview.php:756
 msgid "任务记录"
 msgstr "任务记录"
 
@@ -5124,159 +5299,159 @@ msgstr "管理服务"
 msgid "模型服务商健康"
 msgstr "模型服务商健康"
 
-#: templates/admin/views/overview.php:410
-msgid "开启官方算力或填入任意服务商 API Key 后，这里会显示实时健康状态。"
-msgstr "开启官方算力或填入任意服务商 API Key 后，这里会显示实时健康状态。"
+#: templates/admin/views/overview.php:409
+msgid "尚未配置模型服务商"
+msgstr "尚未配置模型服务商"
 
-#: templates/admin/views/overview.php:413
-msgid "去配置"
-msgstr "去配置"
+#: templates/admin/views/overview.php:410
+msgid "开启文派心思官方算力或添加服务商 API Key 后，这里会显示实时健康状态。"
+msgstr "开启文派心思官方算力或添加服务商 API Key 后，这里会显示实时健康状态。"
 
 #. translators: 1: balance, 2: unit
-#: templates/admin/views/overview.php:429
+#: templates/admin/views/overview.php:427
 #, php-format
 msgid "剩余 %1$s %2$s · 免密钥调用"
 msgstr "剩余 %1$s %2$s · 免密钥调用"
 
-#: templates/admin/views/overview.php:433
+#: templates/admin/views/overview.php:431
 msgid "站点已绑定 · 等待首次同步余额"
 msgstr "站点已绑定 · 等待首次同步余额"
 
-#: templates/admin/views/overview.php:434
+#: templates/admin/views/overview.php:432
 msgid "尚未绑定文派通行证"
 msgstr "尚未绑定文派通行证"
 
 #. translators: %s: recovery time
-#: templates/admin/views/overview.php:469
+#: templates/admin/views/overview.php:467
 #, php-format
 msgid "%s 后恢复测试"
 msgstr "%s 后恢复测试"
 
-#: templates/admin/views/overview.php:473
+#: templates/admin/views/overview.php:471
 msgid "默认路由首选"
 msgstr "默认路由首选"
 
 #. translators: %d: health score percentage
-#: templates/admin/views/overview.php:477
+#: templates/admin/views/overview.php:475
 #, php-format
 msgid "健康分 %d%%"
 msgstr "健康分 %d%%"
 
-#: templates/admin/views/overview.php:513
-#: templates/admin/views/overview.php:514
+#: templates/admin/views/overview.php:511
+#: templates/admin/views/overview.php:512
 msgid "未配置 API Key"
 msgstr "未配置 API Key"
 
-#: templates/admin/views/overview.php:518
-#: templates/admin/views/overview.php:644
+#: templates/admin/views/overview.php:516
+#: templates/admin/views/overview.php:642
 msgid "未启用"
 msgstr "未启用"
 
-#: templates/admin/views/overview.php:536
+#: templates/admin/views/overview.php:534
 msgid "最近活动"
 msgstr "最近活动"
 
-#: templates/admin/views/overview.php:537
+#: templates/admin/views/overview.php:535
 msgid "查看全部"
 msgstr "查看全部"
 
-#: templates/admin/views/overview.php:541
+#: templates/admin/views/overview.php:539
 msgid "还没有 API 调用记录，使用 AI 功能后显示在这里。"
 msgstr "还没有 API 调用记录，使用 AI 功能后显示在这里。"
 
-#: templates/admin/views/overview.php:546
+#: templates/admin/views/overview.php:544
 msgid "前"
 msgstr "前"
 
-#: templates/admin/views/overview.php:573
+#: templates/admin/views/overview.php:571
 msgid "图像"
 msgstr "图像"
 
-#: templates/admin/views/overview.php:579
+#: templates/admin/views/overview.php:577
 msgid "失败 · "
 msgstr "失败 · "
 
-#: templates/admin/views/overview.php:589
+#: templates/admin/views/overview.php:587
 msgid "cache 命中"
 msgstr "cache 命中"
 
-#: templates/admin/views/overview.php:631
+#: templates/admin/views/overview.php:629
 msgid "核心"
 msgstr "核心"
 
-#: templates/admin/views/overview.php:654
+#: templates/admin/views/overview.php:652
 msgid "模块健康"
 msgstr "模块健康"
 
 #. translators: 1: active count, 2: total count
-#: templates/admin/views/overview.php:657
+#: templates/admin/views/overview.php:655
 #, php-format
 msgid "%1$d / %2$d 已启用 · 禁用可提升性能"
 msgstr "%1$d / %2$d 已启用 · 禁用可提升性能"
 
-#: templates/admin/views/overview.php:662
+#: templates/admin/views/overview.php:660
 msgid "模块开关在「模块」页。"
 msgstr "模块开关在「模块」页。"
 
-#: templates/admin/views/overview.php:665
+#: templates/admin/views/overview.php:663
 msgid "模块管理"
 msgstr "模块管理"
 
-#: templates/admin/views/overview.php:676
+#: templates/admin/views/overview.php:674
 msgid "文派素格"
 msgstr "文派素格"
 
-#: templates/admin/views/overview.php:677
+#: templates/admin/views/overview.php:675
 msgid "笔笙编辑器"
 msgstr "笔笙编辑器"
 
-#: templates/admin/views/overview.php:678
+#: templates/admin/views/overview.php:676
 msgid "文派备案"
 msgstr "文派备案"
 
-#: templates/admin/views/overview.php:679
+#: templates/admin/views/overview.php:677
 msgid "文派文档"
 msgstr "文派文档"
 
-#: templates/admin/views/overview.php:680
+#: templates/admin/views/overview.php:678
 msgid "文派智储"
 msgstr "文派智储"
 
-#: templates/admin/views/overview.php:681
+#: templates/admin/views/overview.php:679
 msgid "文派品注"
 msgstr "文派品注"
 
-#: templates/admin/views/overview.php:682
+#: templates/admin/views/overview.php:680
 msgid "外部 API 网关"
 msgstr "外部 API 网关"
 
-#: templates/admin/views/overview.php:683
+#: templates/admin/views/overview.php:681
 msgid "文派心思内置模块"
 msgstr "文派心思内置模块"
 
 #. translators: 1: credits count, 2: credits unit label
-#: templates/admin/views/overview.php:716
+#: templates/admin/views/overview.php:714
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. translators: %s: request count
-#: templates/admin/views/overview.php:729
+#: templates/admin/views/overview.php:727
 #, php-format
 msgid "%s 次"
 msgstr "%s 次"
 
-#: templates/admin/views/overview.php:741
+#: templates/admin/views/overview.php:739
 msgid "生态插件调用"
 msgstr "生态插件调用"
 
 #. translators: 1: caller count, 2: total requests
-#: templates/admin/views/overview.php:744
+#: templates/admin/views/overview.php:742
 #, php-format
 msgid "%1$d 个来源 · 累计 %2$s 次"
 msgstr "%1$d 个来源 · 累计 %2$s 次"
 
-#: templates/admin/views/overview.php:749
+#: templates/admin/views/overview.php:747
 msgid "全站插件统一经文派心思公共接口调用，共用路由与预算。"
 msgstr "全站插件统一经文派心思公共接口调用，共用路由与预算。"
 
@@ -5991,3 +6166,9 @@ msgstr "原值"
 #: templates/admin/views/workflow.php:355
 msgid "建议值"
 msgstr "建议值"
+
+#~ msgid "开启官方算力或填入任意服务商 API Key 后，这里会显示实时健康状态。"
+#~ msgstr "开启官方算力或填入任意服务商 API Key 后，这里会显示实时健康状态。"
+
+#~ msgid "去配置"
+#~ msgstr "去配置"

@@ -406,14 +406,12 @@ use WPMind\Routing\IntelligentRouter;
 				if ( $unconfigured ) {
 					Wenpai_Admin_UI::empty_state(
 						[
-							'title'   => __( '还没有配置 AI 服务', 'wpmind' ),
-							'desc'    => __( '开启官方算力或填入任意服务商 API Key 后，这里会显示实时健康状态。', 'wpmind' ),
-							'actions' => [
-								[
-									'label'   => __( '去配置', 'wpmind' ),
-									'href'    => $cloud_url,
-									'variant' => 'primary',
-								],
+							'text'   => __( '尚未配置模型服务商', 'wpmind' ),
+							'meta'   => __( '开启文派心思官方算力或添加服务商 API Key 后，这里会显示实时健康状态。', 'wpmind' ),
+							'action' => [
+								'label'   => __( '配置 AI 服务', 'wpmind' ),
+								'href'    => $services_url,
+								'variant' => 'secondary',
 							],
 						]
 					);

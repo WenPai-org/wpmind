@@ -31,17 +31,29 @@ use WPMind\Modules\CostControl\UsageTracker;
 	$whitelabel        = SuiteIntegration::is_whitelabel_hidden();
 
 	$wpmind_module_switch = static function ( string $mod_id, array $mod ): string {
-		$locked  = empty( $mod['can_disable'] );
+		$locked = empty( $mod['can_disable'] );
+		if ( $locked ) {
+			return Wenpai_Admin_UI::pill_html(
+				[
+					'text'  => __( '核心常开', 'wpmind' ),
+					'state' => 'ok',
+					'class' => 'wpmind-module-core-badge',
+					'attrs' => [
+						'title'          => __( '核心模块不可禁用', 'wpmind' ),
+						'data-module-id' => $mod_id,
+					],
+				]
+			);
+		}
+
 		$checked = ! empty( $mod['enabled'] );
 		$name    = (string) ( $mod['name'] ?? $mod_id );
-		$title   = $locked ? ' title="' . esc_attr__( '核心模块不可禁用', 'wpmind' ) . '"' : '';
 
-		return '<span class="wenpai-switch"' . $title . '>'
+		return '<span class="wenpai-switch">'
 			. '<input type="checkbox" role="switch" class="wenpai-switch__input wpmind-module-switch"'
 			. ' data-module-id="' . esc_attr( $mod_id ) . '"'
 			. ' aria-label="' . esc_attr( $name ) . '"'
-			. ( $checked ? ' checked' : '' )
-			. ( $locked ? ' disabled' : '' ) . '>'
+			. ( $checked ? ' checked' : '' ) . '>'
 			. '<span class="wenpai-switch__track" aria-hidden="true"></span>'
 			. '</span>';
 	};

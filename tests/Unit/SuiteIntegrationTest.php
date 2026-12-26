@@ -433,4 +433,17 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertIsString( $boot );
 		$this->assertStringContainsString( "add_action( 'admin_menu', [ \$page, 'add_admin_menu' ], 5 );", $boot );
 	}
+
+	public function test_overview_empty_state_and_core_module_locked_badge(): void {
+		$overview = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/overview.php' );
+		$this->assertIsString( $overview );
+		$this->assertStringContainsString( "'text'   => __( '尚未配置模型服务商', 'wpmind' )", $overview );
+		$this->assertStringContainsString( "'action' => [", $overview );
+		$this->assertStringNotContainsString( "'label'   => __( '去配置', 'wpmind' )", $overview );
+
+		$modules = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/modules.php' );
+		$this->assertIsString( $modules );
+		$this->assertStringContainsString( "'text'  => __( '核心常开', 'wpmind' )", $modules );
+		$this->assertStringContainsString( 'wpmind-module-core-badge', $modules );
+	}
 }

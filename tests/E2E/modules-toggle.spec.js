@@ -20,25 +20,29 @@ test('新装站点：7 个模块卡片都渲染，默认状态与 manifest 一�
 		const c = card(page, id);
 		await expect(c, id).toHaveCount(1);
 		await expect(c, id).toHaveClass(DEFAULT_ENABLED[id] ? /\bis-enabled\b/ : /\bis-disabled\b/);
-		const sw = c.locator('input.wpmind-module-switch');
-		if (DEFAULT_ENABLED[id]) {
-			await expect(sw, id).toBeChecked();
+		if (id === 'cost-control') {
+			await expect(c.locator('.wpmind-module-core-badge'), id).toContainText('核心常开');
+			await expect(c.locator('input.wpmind-module-switch'), id).toHaveCount(0);
 		} else {
-			await expect(sw, id).not.toBeChecked();
+			const sw = c.locator('input.wpmind-module-switch');
+			if (DEFAULT_ENABLED[id]) {
+				await expect(sw, id).toBeChecked();
+			} else {
+				await expect(sw, id).not.toBeChecked();
+			}
 		}
 		// 「设置」入口跟随启用状态出现或隐藏（4.0 壳：模块设置在 ?tab=module&module=<id>）。
 		await expect(moduleLink(page, id), id).toHaveCount(DEFAULT_ENABLED[id] ? 1 : 0);
 	}
 });
 
-test('cost-control 是核心模块：「核心」徽章 + 禁用态开关，没有可点的开关', async ({ page }) => {
+test('cost-control 是核心模块：「核心常开」锁定徽章，没有可点的开关', async ({ page }) => {
 	await openModulesTab(page);
 	const c = card(page, 'cost-control');
 	await expect(c.locator('.wenpai-module-card__status')).toContainText('核心');
-	const sw = c.locator('input.wpmind-module-switch');
-	await expect(sw).toHaveCount(1);
-	await expect(sw).toBeChecked();
-	await expect(sw).toBeDisabled();
+	await expect(c.locator('.wpmind-module-core-badge')).toHaveCount(1);
+	await expect(c.locator('.wpmind-module-core-badge')).toContainText('核心常开');
+	await expect(c.locator('input.wpmind-module-switch')).toHaveCount(0);
 	await expect(c).toHaveClass(/\bis-enabled\b/);
 });
 

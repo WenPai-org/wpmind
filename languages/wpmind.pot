@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T20:23:34+08:00\n"
+"POT-Creation-Date: 2026-12-26T16:12:52+08:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmind\n"
@@ -54,7 +54,7 @@ msgid "测试中..."
 msgstr ""
 
 #: includes/Admin/AdminAssets.php:179
-#: templates/admin/views/overview.php:644
+#: templates/admin/views/overview.php:642
 msgid "已启用"
 msgstr ""
 
@@ -383,7 +383,7 @@ msgstr ""
 #: includes/Admin/SuiteIntegration/EcosystemCatalogTrait.php:369
 #: modules/api-gateway/templates/settings.php:318
 #: templates/admin/views/cloud.php:371
-#: templates/admin/views/modules.php:265
+#: templates/admin/views/modules.php:277
 msgid "已联动"
 msgstr ""
 
@@ -565,7 +565,7 @@ msgstr ""
 
 #: includes/Admin/SuiteIntegration/QuotaPanelTrait.php:105
 #: templates/admin/views/cloud.php:265
-#: templates/admin/views/overview.php:437
+#: templates/admin/views/overview.php:435
 msgid "待绑定"
 msgstr ""
 
@@ -658,8 +658,8 @@ msgid "使用自有密钥 · 未设月度预算上限"
 msgstr ""
 
 #: includes/Admin/SuiteIntegration/QuotaPanelTrait.php:306
-#: templates/admin/views/modules.php:127
-#: templates/admin/views/overview.php:752
+#: templates/admin/views/modules.php:139
+#: templates/admin/views/overview.php:750
 msgid "查看分析"
 msgstr ""
 
@@ -2323,7 +2323,7 @@ msgstr ""
 #: templates/admin/partials/analytics.php:386
 #: templates/admin/views/cloud.php:415
 #: templates/admin/views/module.php:33
-#: templates/admin/views/modules.php:97
+#: templates/admin/views/modules.php:109
 #: templates/admin/views/services.php:308
 #: templates/admin/views/services.php:335
 #: templates/admin/views/services.php:566
@@ -3984,7 +3984,7 @@ msgstr ""
 
 #: modules/media-intelligence/includes/AltTextGenerator.php:244
 #: modules/media-intelligence/includes/AltTextGenerator.php:268
-#: templates/admin/views/overview.php:580
+#: templates/admin/views/overview.php:578
 msgid "失败"
 msgstr ""
 
@@ -4151,7 +4151,7 @@ msgid "AI 服务"
 msgstr ""
 
 #: templates/admin/page.php:106
-#: templates/admin/views/modules.php:84
+#: templates/admin/views/modules.php:96
 msgid "模块"
 msgstr ""
 
@@ -4490,7 +4490,7 @@ msgstr ""
 
 #: templates/admin/views/cloud.php:202
 #: templates/admin/views/cloud.php:258
-#: templates/admin/views/overview.php:437
+#: templates/admin/views/overview.php:435
 msgid "已连接"
 msgstr ""
 
@@ -4585,7 +4585,7 @@ msgid "托管 AI 算力"
 msgstr ""
 
 #: templates/admin/views/cloud.php:393
-#: templates/admin/views/overview.php:443
+#: templates/admin/views/overview.php:441
 #: templates/admin/views/services.php:665
 #: templates/admin/views/services.php:697
 msgid "文派心思官方算力"
@@ -4783,7 +4783,7 @@ msgstr ""
 
 #. translators: %d: integrated ecosystem plugin count
 #: templates/admin/views/cloud.php:671
-#: templates/admin/views/modules.php:203
+#: templates/admin/views/modules.php:215
 #, php-format
 msgid "%d 个已联动"
 msgstr ""
@@ -4827,6 +4827,7 @@ msgid "帮助与支持"
 msgstr ""
 
 #: templates/admin/views/help.php:39
+#: templates/admin/views/overview.php:412
 #: templates/admin/views/routing.php:258
 msgid "配置 AI 服务"
 msgstr ""
@@ -4967,105 +4968,109 @@ msgstr ""
 msgid "返回模块列表"
 msgstr ""
 
-#: templates/admin/views/modules.php:37
+#: templates/admin/views/modules.php:38
+msgid "核心常开"
+msgstr ""
+
+#: templates/admin/views/modules.php:42
 msgid "核心模块不可禁用"
 msgstr ""
 
 #. translators: 1: enabled count, 2: total count
-#: templates/admin/views/modules.php:80
+#: templates/admin/views/modules.php:92
 #, php-format
 msgid "已开启 %1$d / %2$d 个内置模块，开关即点即存。"
 msgstr ""
 
-#: templates/admin/views/modules.php:97
+#: templates/admin/views/modules.php:109
 msgid "核心模块"
 msgstr ""
 
-#: templates/admin/views/modules.php:114
+#: templates/admin/views/modules.php:126
 msgid "配置"
 msgstr ""
 
-#: templates/admin/views/modules.php:123
+#: templates/admin/views/modules.php:135
 msgid "预算与用量"
 msgstr ""
 
-#: templates/admin/views/modules.php:141
+#: templates/admin/views/modules.php:153
 msgid "更多可用模块"
 msgstr ""
 
 #. translators: %d: inactive module count
-#: templates/admin/views/modules.php:147
+#: templates/admin/views/modules.php:159
 #, php-format
 msgid "%d 项未开启"
 msgstr ""
 
-#: templates/admin/views/modules.php:177
+#: templates/admin/views/modules.php:189
 msgid "按需启用可减少非必要加载，核心模块不可关闭。"
 msgstr ""
 
 #. translators: %d: detected ecosystem plugin count
-#: templates/admin/views/modules.php:196
+#: templates/admin/views/modules.php:208
 #, php-format
 msgid "%d 个已识别"
 msgstr ""
 
 #. translators: %d: detected ecosystem plugin count
-#: templates/admin/views/modules.php:210
+#: templates/admin/views/modules.php:222
 #, php-format
 msgid "%d 个已检测"
 msgstr ""
 
-#: templates/admin/views/modules.php:218
+#: templates/admin/views/modules.php:230
 msgid "智能联动插件"
 msgstr ""
 
-#: templates/admin/views/modules.php:232
+#: templates/admin/views/modules.php:244
 msgid "当前未检测到已启用的生态联动插件。"
 msgstr ""
 
-#: templates/admin/views/modules.php:233
+#: templates/admin/views/modules.php:245
 msgid "当前未检测到已启用的文派生态插件。启用文派叶子、文派小蜜蜂、笔笙编辑器、文派素格、文派备案、文派文档或文派智储后，会自动显示在此列表。"
 msgstr ""
 
 #. translators: 1: request count, 2: token count
-#: templates/admin/views/modules.php:257
+#: templates/admin/views/modules.php:269
 #, php-format
 msgid "累计 %1$s 次调用 · %2$s tok"
 msgstr ""
 
-#: templates/admin/views/modules.php:280
+#: templates/admin/views/modules.php:292
 msgid "设置"
 msgstr ""
 
-#: templates/admin/views/modules.php:309
+#: templates/admin/views/modules.php:321
 msgid "生态插件共用当前站点的服务商路由、预算与统一积分账本。"
 msgstr ""
 
-#: templates/admin/views/modules.php:326
+#: templates/admin/views/modules.php:338
 msgid "文派联属插件"
 msgstr ""
 
-#: templates/admin/views/modules.php:333
+#: templates/admin/views/modules.php:345
 msgid "将站点、WooCommerce 与心思治理能力安全接入 Claude、ChatGPT、Cursor 等外部 MCP 客户端（权限收敛、二次确认、30 天撤销）。"
 msgstr ""
 
-#: templates/admin/views/modules.php:334
+#: templates/admin/views/modules.php:346
 msgid "在笔笙前台实景编辑中直接复用心思大模型通道与文案改写。"
 msgstr ""
 
-#: templates/admin/views/modules.php:335
+#: templates/admin/views/modules.php:347
 msgid "文章、分类与媒体标题转英文别名时复用心思模型路由。"
 msgstr ""
 
-#: templates/admin/views/modules.php:336
+#: templates/admin/views/modules.php:348
 msgid "为站点知识库文档提供 AI 摘要与语义检索支持。"
 msgstr ""
 
-#: templates/admin/views/modules.php:337
+#: templates/admin/views/modules.php:349
 msgid "生成的图片与媒体素材自动同步至对象存储与 CDN。"
 msgstr ""
 
-#: templates/admin/views/modules.php:338
+#: templates/admin/views/modules.php:350
 msgid "复用心思模型辅助核验页面广告法合规提示。"
 msgstr ""
 
@@ -5081,7 +5086,6 @@ msgid "恢复中"
 msgstr ""
 
 #: templates/admin/views/overview.php:166
-#: templates/admin/views/overview.php:409
 msgid "还没有配置 AI 服务"
 msgstr ""
 
@@ -5113,7 +5117,7 @@ msgid "查看 AI 服务"
 msgstr ""
 
 #: templates/admin/views/overview.php:198
-#: templates/admin/views/overview.php:758
+#: templates/admin/views/overview.php:756
 msgid "任务记录"
 msgstr ""
 
@@ -5197,159 +5201,159 @@ msgstr ""
 msgid "模型服务商健康"
 msgstr ""
 
-#: templates/admin/views/overview.php:410
-msgid "开启官方算力或填入任意服务商 API Key 后，这里会显示实时健康状态。"
+#: templates/admin/views/overview.php:409
+msgid "尚未配置模型服务商"
 msgstr ""
 
-#: templates/admin/views/overview.php:413
-msgid "去配置"
+#: templates/admin/views/overview.php:410
+msgid "开启文派心思官方算力或添加服务商 API Key 后，这里会显示实时健康状态。"
 msgstr ""
 
 #. translators: 1: balance, 2: unit
-#: templates/admin/views/overview.php:429
+#: templates/admin/views/overview.php:427
 #, php-format
 msgid "剩余 %1$s %2$s · 免密钥调用"
 msgstr ""
 
-#: templates/admin/views/overview.php:433
+#: templates/admin/views/overview.php:431
 msgid "站点已绑定 · 等待首次同步余额"
 msgstr ""
 
-#: templates/admin/views/overview.php:434
+#: templates/admin/views/overview.php:432
 msgid "尚未绑定文派通行证"
 msgstr ""
 
 #. translators: %s: recovery time
-#: templates/admin/views/overview.php:469
+#: templates/admin/views/overview.php:467
 #, php-format
 msgid "%s 后恢复测试"
 msgstr ""
 
-#: templates/admin/views/overview.php:473
+#: templates/admin/views/overview.php:471
 msgid "默认路由首选"
 msgstr ""
 
 #. translators: %d: health score percentage
-#: templates/admin/views/overview.php:477
+#: templates/admin/views/overview.php:475
 #, php-format
 msgid "健康分 %d%%"
 msgstr ""
 
-#: templates/admin/views/overview.php:513
-#: templates/admin/views/overview.php:514
+#: templates/admin/views/overview.php:511
+#: templates/admin/views/overview.php:512
 msgid "未配置 API Key"
 msgstr ""
 
-#: templates/admin/views/overview.php:518
-#: templates/admin/views/overview.php:644
+#: templates/admin/views/overview.php:516
+#: templates/admin/views/overview.php:642
 msgid "未启用"
 msgstr ""
 
-#: templates/admin/views/overview.php:536
+#: templates/admin/views/overview.php:534
 msgid "最近活动"
 msgstr ""
 
-#: templates/admin/views/overview.php:537
+#: templates/admin/views/overview.php:535
 msgid "查看全部"
 msgstr ""
 
-#: templates/admin/views/overview.php:541
+#: templates/admin/views/overview.php:539
 msgid "还没有 API 调用记录，使用 AI 功能后显示在这里。"
 msgstr ""
 
-#: templates/admin/views/overview.php:546
+#: templates/admin/views/overview.php:544
 msgid "前"
 msgstr ""
 
-#: templates/admin/views/overview.php:573
+#: templates/admin/views/overview.php:571
 msgid "图像"
 msgstr ""
 
-#: templates/admin/views/overview.php:579
+#: templates/admin/views/overview.php:577
 msgid "失败 · "
 msgstr ""
 
-#: templates/admin/views/overview.php:589
+#: templates/admin/views/overview.php:587
 msgid "cache 命中"
 msgstr ""
 
-#: templates/admin/views/overview.php:631
+#: templates/admin/views/overview.php:629
 msgid "核心"
 msgstr ""
 
-#: templates/admin/views/overview.php:654
+#: templates/admin/views/overview.php:652
 msgid "模块健康"
 msgstr ""
 
 #. translators: 1: active count, 2: total count
-#: templates/admin/views/overview.php:657
+#: templates/admin/views/overview.php:655
 #, php-format
 msgid "%1$d / %2$d 已启用 · 禁用可提升性能"
 msgstr ""
 
-#: templates/admin/views/overview.php:662
+#: templates/admin/views/overview.php:660
 msgid "模块开关在「模块」页。"
 msgstr ""
 
-#: templates/admin/views/overview.php:665
+#: templates/admin/views/overview.php:663
 msgid "模块管理"
 msgstr ""
 
-#: templates/admin/views/overview.php:676
+#: templates/admin/views/overview.php:674
 msgid "文派素格"
 msgstr ""
 
-#: templates/admin/views/overview.php:677
+#: templates/admin/views/overview.php:675
 msgid "笔笙编辑器"
 msgstr ""
 
-#: templates/admin/views/overview.php:678
+#: templates/admin/views/overview.php:676
 msgid "文派备案"
 msgstr ""
 
-#: templates/admin/views/overview.php:679
+#: templates/admin/views/overview.php:677
 msgid "文派文档"
 msgstr ""
 
-#: templates/admin/views/overview.php:680
+#: templates/admin/views/overview.php:678
 msgid "文派智储"
 msgstr ""
 
-#: templates/admin/views/overview.php:681
+#: templates/admin/views/overview.php:679
 msgid "文派品注"
 msgstr ""
 
-#: templates/admin/views/overview.php:682
+#: templates/admin/views/overview.php:680
 msgid "外部 API 网关"
 msgstr ""
 
-#: templates/admin/views/overview.php:683
+#: templates/admin/views/overview.php:681
 msgid "文派心思内置模块"
 msgstr ""
 
 #. translators: 1: credits count, 2: credits unit label
-#: templates/admin/views/overview.php:716
+#: templates/admin/views/overview.php:714
 #, php-format
 msgid "%1$s %2$s"
 msgstr ""
 
 #. translators: %s: request count
-#: templates/admin/views/overview.php:729
+#: templates/admin/views/overview.php:727
 #, php-format
 msgid "%s 次"
 msgstr ""
 
-#: templates/admin/views/overview.php:741
+#: templates/admin/views/overview.php:739
 msgid "生态插件调用"
 msgstr ""
 
 #. translators: 1: caller count, 2: total requests
-#: templates/admin/views/overview.php:744
+#: templates/admin/views/overview.php:742
 #, php-format
 msgid "%1$d 个来源 · 累计 %2$s 次"
 msgstr ""
 
-#: templates/admin/views/overview.php:749
+#: templates/admin/views/overview.php:747
 msgid "全站插件统一经文派心思公共接口调用，共用路由与预算。"
 msgstr ""
 
