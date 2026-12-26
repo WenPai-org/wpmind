@@ -300,18 +300,18 @@
 }
 
 .wpmind-ov__avatar {
-	width: 30px;
-	height: 30px;
+	width: 20px;
+	height: 20px;
 	flex: none;
-	border-radius: var(--wenpai-radius);
-	background: var(--wenpai-accent-soft);
-	color: var(--wenpai-accent);
-	display: grid;
-	place-items: center;
+	background: transparent;
+	color: var(--wenpai-ico-muted);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .wpmind-ov__avatar:has(img) {
-	background: var(--wenpai-card);
+	background: transparent;
 }
 
 .wpmind-ov__avatar img,

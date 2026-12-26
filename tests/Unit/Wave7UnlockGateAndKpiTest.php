@@ -96,8 +96,19 @@ final class Wave7UnlockGateAndKpiTest extends TestCase {
 	}
 
 	public function test_cloud_kpi_three_tier_classes_for_text_empty_and_zero(): void {
+		// Unbound state progressively hides empty em-dash KPI strip and places unlock gate below form.
 		$GLOBALS['wpmind_test_filters']['wenpai_is_wp_china_yes_active'] = static fn(): bool => false;
-		$html                                                               = $this->renderCloudView();
+		$unbound_html                                                       = $this->renderCloudView();
+		$this->assertStringNotContainsString( 'wpmind-cloud-stat-site', $unbound_html );
+		$form_pos = strpos( $unbound_html, 'id="wpmind-cloud-settings-form"' );
+		$gate_pos = strpos( $unbound_html, 'data-wenpai-unlock-gate="wp-china-yes"' );
+		$this->assertIsInt( $form_pos );
+		$this->assertIsInt( $gate_pos );
+		$this->assertGreaterThan( $form_pos, $gate_pos, 'unlock_gate should render below main settings form' );
+
+		// Bound state renders KPI strip with text & zero classes and zero bare em-dash cells.
+		$GLOBALS['wpmind_test_options']['wpmind_cloud_token'] = 'wpm_test_token_123456';
+		$html                                                      = $this->renderCloudView();
 
 		// Gateway Chinese enum ("国内直连") is downgraded to 16px text class.
 		$this->assertMatchesRegularExpression(
@@ -105,9 +116,9 @@ final class Wave7UnlockGateAndKpiTest extends TestCase {
 			$html
 		);
 
-		// Unbound site passport renders quiet muted em-dash in main slot + 12px subtext "未绑定".
+		// Bound site passport renders semantic text without bare em-dash.
 		$this->assertMatchesRegularExpression(
-			'/<div class="wpmind-ov__stat-v is-empty"><span id="wpmind-cloud-stat-site">—<\/span><small id="wpmind-cloud-stat-site-unit">未绑定<\/small><\/div>/',
+			'/<div class="wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text"><span id="wpmind-cloud-stat-site">已连接<\/span>/',
 			$html
 		);
 

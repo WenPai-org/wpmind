@@ -110,11 +110,11 @@ use WPMind\Provider\WenpaiCloud;
 	$page_lede = ( ! $hide_wallet_ui && ! $cloud_bound && $starter_credits > 0 )
 		? sprintf(
 			/* translators: 1: starter credits count, 2: billing unit label */
-			__( '绑定站点即领 %1$s 体验%2$s，支持与自备 Key 混用。', 'wpmind' ),
+			__( '绑定站点即领 %1$s 体验%2$s，即开即用。', 'wpmind' ),
 			number_format_i18n( $starter_credits ),
 			$unit_label
 		)
-		: __( '免配多平台密钥，支持与自备 Key 混用。', 'wpmind' );
+		: __( '免配多平台密钥，一站式托管站内模型调用。', 'wpmind' );
 
 	wpmind_page_head(
 		__( '心思 AI', 'wpmind' ),
@@ -149,7 +149,7 @@ use WPMind\Provider\WenpaiCloud;
 	$has_breakdown = is_array( $wallet_breakdown ) && '' !== $breakdown_text;
 	$balance_val   = null !== $cloud['credits_balance']
 		? number_format_i18n( (int) $cloud['credits_balance'] )
-		: '—';
+		: ( $cloud_bound ? __( '待同步', 'wpmind' ) : __( '待开通', 'wpmind' ) );
 	if ( $has_breakdown ) {
 		$balance_label = __( '可用总积分', 'wpmind' );
 		$balance_sub   = __( '积分', 'wpmind' );
@@ -202,29 +202,26 @@ use WPMind\Provider\WenpaiCloud;
 		$site_val = __( '已连接', 'wpmind' );
 		$site_sub = __( '独立授权', 'wpmind' );
 	} elseif ( $wpcy_bound ) {
-		$site_empty = true;
-		$site_val   = '—';
+		$site_empty = false;
+		$site_val   = __( '待开通', 'wpmind' );
 		$site_sub   = '' !== $wpcy_account_label
-			? sprintf(
-				/* translators: %s: bound WenPai account label */
-				__( '待开通（%s）', 'wpmind' ),
-				$wpcy_account_label
-			)
-			: __( '待开通', 'wpmind' );
+		? $wpcy_account_label
+		: __( '文派叶子已绑定', 'wpmind' );
 	} else {
-		$site_empty = true;
-		$site_val   = '—';
-		$site_sub   = __( '未绑定', 'wpmind' );
+		$site_empty = false;
+		$site_val   = __( '未绑定', 'wpmind' );
+		$site_sub   = __( '文派通行证', 'wpmind' );
 	}
 
 	$stat_cells = [
 		[
-			'id'    => 'balance',
-			'icon'  => 'sparkle',
-			'label' => $balance_label,
-			'value' => $balance_val,
-			'unit'  => $balance_sub,
-			'empty' => null === $cloud['credits_balance'],
+			'id'         => 'balance',
+			'icon'       => 'sparkle',
+			'label'      => $balance_label,
+			'value'      => $balance_val,
+			'value_type' => null === $cloud['credits_balance'] ? 'text' : '',
+			'unit'       => $balance_sub,
+			'empty'      => false,
 		],
 		[
 			'id'    => 'used',
@@ -246,7 +243,7 @@ use WPMind\Provider\WenpaiCloud;
 			'icon'       => 'lock',
 			'label'      => __( '站点通行证', 'wpmind' ),
 			'value'      => $site_val,
-			'value_type' => $site_empty ? '' : 'text',
+			'value_type' => 'text',
 			'empty'      => $site_empty,
 			'unit'       => $site_sub,
 		],
@@ -294,8 +291,8 @@ use WPMind\Provider\WenpaiCloud;
 		}
 	}
 
-	// ---- 1. 顶部四格状态条（纯 BYOK 或白标未托管时隐藏积分余额条） ----
-	if ( ! $hide_wallet_ui ) :
+	// ---- 1. 顶部四格状态条（未绑定时按渐进披露隐藏空白指标条，绑定或待一键开通后展示） ----
+	if ( ! $hide_wallet_ui && ( $cloud_bound || $wpcy_bound ) ) :
 		Wenpai_Admin_UI::card_open();
 		?>
 		<?php
@@ -360,20 +357,6 @@ use WPMind\Provider\WenpaiCloud;
 			]
 		);
 		Wenpai_Admin_UI::card_close();
-	elseif ( ! SuiteIntegration::is_pure_byok_mode() ) :
-		$wpcy_manage_url = class_exists( 'Wenpai_Admin_Menu', false ) ? \Wenpai_Admin_Menu::url( 'wp-china-yes' ) : '';
-		Wenpai_Admin_UI::card_open( [ 'tight' => true ] );
-		Wenpai_Admin_UI::unlock_gate(
-			[
-				'requires_plugin'     => 'wp-china-yes',
-				'feature_title'       => __( '文派通行证托管与全套白标协同', 'wpmind' ),
-				'feature_desc'        => __( '启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置；自备 Key 与独立令牌始终免费可用。', 'wpmind' ),
-				'active_status_label' => __( '已联动', 'wpmind' ),
-				'manage_url'          => $wpcy_manage_url,
-				'whitelabel'          => $whitelabel_hidden,
-			]
-		);
-		Wenpai_Admin_UI::card_close();
 	endif;
 
 	// ---- 2. 主设置卡：开关 + 混用策略 ----
@@ -395,8 +378,7 @@ use WPMind\Provider\WenpaiCloud;
 			[
 				'title'             => $main_card_title,
 				'sub'               => __( '免海外信用卡，预付封顶不超扣，支持国内发票', 'wpmind' ),
-				'icon'              => 'sparkle',
-				'state'             => 'accent',
+				'tile'              => false,
 				'head_actions_html' => $status_pill,
 			]
 		);
@@ -418,7 +400,7 @@ use WPMind\Provider\WenpaiCloud;
 				);
 				echo $cloud_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped.
 				?>
-				<p class="wenpai-field__desc"><?php echo esc_html( $wpmind_cloud_ready ? __( '开启后免自配 Key 直接调用；自备 Key 永久免费。', 'wpmind' ) : __( '请先绑定站点或配置官方算力令牌后再开启；自备 Key 永久免费。', 'wpmind' ) ); ?></p>
+				<p class="wenpai-field__desc"><?php echo esc_html( $wpmind_cloud_ready ? __( '开启后无需单独配置各平台密钥即可直接调用。', 'wpmind' ) : __( '请先绑定站点或配置官方算力令牌后再开启。', 'wpmind' ) ); ?></p>
 			</div>
 		</div>
 
@@ -555,7 +537,7 @@ use WPMind\Provider\WenpaiCloud;
 		Wenpai_Admin_UI::card_foot(
 			[
 				'start'        => true,
-				'meta'         => __( '内容零留存、不用于训练 · 随时切回自备 Key', 'wpmind' ),
+				'meta'         => __( '内容零留存、不用于训练 · 自备 Key 永久免费', 'wpmind' ),
 				'actions_html' => $cloud_actions,
 			]
 		);
@@ -707,6 +689,22 @@ use WPMind\Provider\WenpaiCloud;
 					$eco_count
 				),
 				'body_html' => '<div>' . $eco_rows_html . '</div>',
+			]
+		);
+	endif;
+	?>
+	<?php
+	// ---- 5. 生态协同解锁门（规范底置，v0.18.9 独立卡片表面） ----
+	if ( ! $can_one_click_provision && ! SuiteIntegration::is_pure_byok_mode() ) :
+		$wpcy_manage_url = class_exists( 'Wenpai_Admin_Menu', false ) ? \Wenpai_Admin_Menu::url( 'wp-china-yes' ) : '';
+		Wenpai_Admin_UI::unlock_gate(
+			[
+				'requires_plugin'     => 'wp-china-yes',
+				'feature_title'       => __( '文派通行证托管与全套白标协同', 'wpmind' ),
+				'feature_desc'        => __( '启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置。', 'wpmind' ),
+				'active_status_label' => __( '已联动', 'wpmind' ),
+				'manage_url'          => $wpcy_manage_url,
+				'whitelabel'          => $whitelabel_hidden,
 			]
 		);
 	endif;

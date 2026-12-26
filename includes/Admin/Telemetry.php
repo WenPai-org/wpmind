@@ -292,15 +292,14 @@ final class Telemetry {
 		$nonce      = function_exists( 'wp_create_nonce' ) ? wp_create_nonce( self::NONCE_ACTION ) : '';
 
 		return [
-			'enabled'        => self::is_opted_in(),
-			'option_name'    => self::OPT_IN_OPTION,
-			'action_url'     => $action_url,
-			'ajax_action'    => self::POST_ACTION,
-			'nonce'          => $nonce,
-			'nonce_name'     => '_wpnonce',
-			'endpoint_label' => 'updates.wenpai.net',
-			'whitelabel'     => ! empty( $display['whitelabel'] ),
-			'hide_links'     => ! empty( $display['hide_links'] ) || ! empty( $display['whitelabel'] ),
+			'enabled'     => self::is_opted_in(),
+			'option_name' => self::OPT_IN_OPTION,
+			'action_url'  => $action_url,
+			'ajax_action' => self::POST_ACTION,
+			'nonce'       => $nonce,
+			'nonce_name'  => '_wpnonce',
+			'whitelabel'  => ! empty( $display['whitelabel'] ),
+			'hide_links'  => ! empty( $display['hide_links'] ) || ! empty( $display['whitelabel'] ),
 		];
 	}
 

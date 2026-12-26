@@ -211,7 +211,7 @@ final class GoldenTemplateMultisiteDemoTest extends TestCase {
 		// Help page config reflects default OFF and white-label suppression.
 		$cfg = Telemetry::help_page_config( [ 'whitelabel' => false ] );
 		$this->assertFalse( $cfg['enabled'] );
-		$this->assertSame( 'updates.wenpai.net', $cfg['endpoint_label'] );
+		$this->assertArrayNotHasKey( 'endpoint_label', $cfg );
 		$this->assertFalse( $cfg['whitelabel'] );
 
 		// Capability and nonce guard on POST save.

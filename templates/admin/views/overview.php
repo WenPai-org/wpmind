@@ -285,7 +285,7 @@ use WPMind\Routing\IntelligentRouter;
 		} else {
 			$fourth_icon  = 'database';
 			$fourth_label = __( '缓存命中率', 'wpmind' );
-			$fourth_value = $cache_enabled ? number_format_i18n( $cache_hit_rate, 1 ) . '%' : '—';
+			$fourth_value = $cache_enabled ? number_format_i18n( $cache_hit_rate, 1 ) . '%' : __( '未开启', 'wpmind' );
 			$fourth_unit  = $cache_enabled
 				? sprintf(
 					/* translators: 1: hit count, 2: total queries */
@@ -293,10 +293,10 @@ use WPMind\Routing\IntelligentRouter;
 					number_format_i18n( $cache_hits ),
 					number_format_i18n( $cache_total )
 				)
-				: __( '未开启', 'wpmind' );
+				: __( '精确缓存', 'wpmind' );
 		}
 
-		$fourth_empty = ! ( $cloud_on && null !== $cloud['credits_balance'] ) && ! $cache_enabled;
+		$fourth_empty = false;
 		$stat_cells   = [
 			[
 				'icon'  => 'trend-up',
@@ -317,11 +317,12 @@ use WPMind\Routing\IntelligentRouter;
 				'unit'  => $month_unit,
 			],
 			[
-				'icon'  => $fourth_icon,
-				'label' => $fourth_label,
-				'value' => $fourth_value,
-				'unit'  => $fourth_unit,
-				'empty' => $fourth_empty,
+				'icon'       => $fourth_icon,
+				'label'      => $fourth_label,
+				'value'      => $fourth_value,
+				'value_type' => ( $cloud_on && null !== $cloud['credits_balance'] ) || $cache_enabled ? '' : 'text',
+				'unit'       => $fourth_unit,
+				'empty'      => $fourth_empty,
 			],
 		];
 
