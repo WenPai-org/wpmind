@@ -160,7 +160,7 @@ final class MultisiteUI {
 			$args['locked_count']    = $summary['locked'];
 			$args['inherited_count'] = $summary['inherited'];
 			$args['network_url']     = self::network_settings_url();
-			$args['network_label']   = __( '前往网络设置', 'wpmind' );
+			$args['network_label']   = __( '网络设置', 'wpmind' );
 		}
 
 		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {

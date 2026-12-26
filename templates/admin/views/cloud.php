@@ -464,7 +464,7 @@ use WPMind\Provider\WenpaiCloud;
 						} elseif ( $hide_wallet_ui ) {
 							esc_html_e( '当前站点处于自有密钥模式；如需启用托管算力，请先开启上方开关并配置站点授权令牌。', 'wpmind' );
 						} else {
-							esc_html_e( '常规站点点击下方「前往文派通行证绑定」即可自动回写，安装文派叶子后会自动切换为套件托管。', 'wpmind' );
+							esc_html_e( '常规站点点击下方「绑定文派通行证」即可自动回写，安装文派叶子后会自动切换为套件托管。', 'wpmind' );
 						}
 						?>
 					</p>
@@ -488,8 +488,8 @@ use WPMind\Provider\WenpaiCloud;
 			$cloud_actions .= Wenpai_Admin_UI::button_html(
 				[
 					'label'   => $cloud_managed
-						? __( '前往文派叶子绑定', 'wpmind' )
-						: __( '前往文派通行证绑定', 'wpmind' ),
+						? __( '打开文派叶子绑定', 'wpmind' )
+						: __( '绑定文派通行证', 'wpmind' ),
 					'href'    => $bind_url,
 					'variant' => 'secondary',
 				]
@@ -701,9 +701,11 @@ use WPMind\Provider\WenpaiCloud;
 			[
 				'requires_plugin'     => 'wp-china-yes',
 				'feature_title'       => __( '文派通行证托管与全套白标协同', 'wpmind' ),
-				'feature_desc'        => __( '启用文派叶子后可一键复用站点身份开通托管算力，并自动继承全套白标设置。', 'wpmind' ),
+				'feature_desc'        => __( '启用文派叶子后解锁托管算力与全套白标。', 'wpmind' ),
+				'active_desc'         => __( '已联动文派叶子，托管算力与白标已就绪。', 'wpmind' ),
 				'active_status_label' => __( '已联动', 'wpmind' ),
 				'manage_url'          => $wpcy_manage_url,
+				'manage_label'        => __( '打开设置', 'wpmind' ),
 				'whitelabel'          => $whitelabel_hidden,
 			]
 		);

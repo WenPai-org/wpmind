@@ -71,7 +71,7 @@ use WPMind\Workflow\TaskRepository;
 				'text'   => __( '批量任务依赖的模块尚未开启', 'wpmind' ),
 				'meta'   => __( '开启「自动元数据」或「媒体智能」模块后，可在此创建并审核批量生成任务。', 'wpmind' ),
 				'action' => [
-					'label'   => __( '前往模块页开启', 'wpmind' ),
+					'label'   => __( '打开模块页', 'wpmind' ),
 					'href'    => AdminPage::url( [ 'tab' => 'modules' ] ),
 					'variant' => 'primary',
 				],

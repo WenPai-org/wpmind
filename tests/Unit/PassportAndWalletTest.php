@@ -526,8 +526,8 @@ final class PassportAndWalletTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wpmind-action="provision-from-wpcy"', $html_byok );
 		$this->assertStringNotContainsString( 'data-wpmind-action="redeem-card"', $html_byok );
 		$this->assertStringNotContainsString( '核销充值卡', $html_byok );
-		$this->assertStringNotContainsString( '前往文派通行证绑定', $html_byok );
-		$this->assertStringNotContainsString( '前往文派叶子绑定', $html_byok );
+		$this->assertStringNotContainsString( '绑定文派通行证', $html_byok );
+		$this->assertStringNotContainsString( '打开文派叶子绑定', $html_byok );
 		$this->assertStringNotContainsString( '生态共用与多站托管', $html_byok );
 		$this->assertStringNotContainsString( '全站文派生态插件共用', $html_byok );
 		$this->assertStringNotContainsString( '心思点数', $html_byok );
