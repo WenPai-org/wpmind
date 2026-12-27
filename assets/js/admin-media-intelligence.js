@@ -91,6 +91,7 @@
 				},
 				error: function() {
 					$button.removeClass( 'is-busy' ).text( '网络错误' );
+					Toast.error( '网络错误，保存失败' );
 					setTimeout( function() {
 						$button.html( originalHtml ).prop( 'disabled', false );
 					}, 2000 );
@@ -117,9 +118,9 @@
 
 						if ( self.missingCount > 0 ) {
 							$( '#wpmind-media-bulk-start' ).prop( 'disabled', false );
-							Toast.info( '发现 ' + self.missingCount + ' 张图片缺少 Alt Text' );
+							Toast.info( '发现 ' + self.missingCount + ' 张图片缺少替代文本（Alt）' );
 						} else {
-							Toast.success( '所有图片都已有 Alt Text' );
+							Toast.success( '所有图片都已有替代文本（Alt）' );
 						}
 					} else {
 						Toast.error( '扫描失败' );
@@ -141,6 +142,8 @@
 			this.totalProcessed = 0;
 
 			$( '#wpmind-media-bulk-start' ).prop( 'disabled', true );
+			$( '#wpmind-media-progressbar' ).removeClass( 'bad is-error' );
+			this.setProgress( 0, '0%' );
 			$( '.wpmind-media-progress' ).prop( 'hidden', false );
 
 			this.processBatch();
@@ -166,7 +169,8 @@
 				},
 				success: function( response ) {
 					if ( ! response.success ) {
-						self.finishBulk( '处理出错' );
+						var errMsg = ( response.data && response.data.message ) || '批量处理出错，请稍后重试';
+						self.finishBulk( errMsg, true );
 						return;
 					}
 
@@ -177,19 +181,28 @@
 					self.setProgress( pct, pct + '% (' + self.totalProcessed + '/' + total + ')' );
 
 					if ( response.data.done ) {
-						self.finishBulk( '批量处理完成，共处理 ' + self.totalProcessed + ' 张图片' );
+						self.finishBulk( '批量处理完成，共处理 ' + self.totalProcessed + ' 张图片', false );
 					} else {
 						self.processBatch();
 					}
 				},
 				error: function() {
-					self.finishBulk( '网络错误，已处理 ' + self.totalProcessed + ' 张' );
+					self.finishBulk( '网络错误，已处理 ' + self.totalProcessed + ' 张，请重试', true );
 				}
 			} );
 		},
 
-		finishBulk: function( message ) {
+		finishBulk: function( message, isError ) {
 			this.isProcessing = false;
+			var $bar = $( '#wpmind-media-progressbar' );
+			if ( isError ) {
+				$bar.addClass( 'bad is-error' );
+				Toast.error( message || '处理失败' );
+				$( '#wpmind-media-bulk-start' ).prop( 'disabled', false );
+				this.loadStats();
+				return;
+			}
+			$bar.removeClass( 'bad is-error' );
 			this.setProgress( 100, '100%' );
 			Toast.success( message );
 			this.loadStats();

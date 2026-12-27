@@ -41,6 +41,21 @@ use WPMind\Workflow\TaskRepository;
 		return 'meta_bulk' === $type ? __( 'Meta 批量', 'wpmind' ) : __( 'Alt 批量', 'wpmind' );
 	};
 
+	$wpmind_format_time = static function ( array $task ): string {
+		if ( ! empty( $task['created_at_local'] ) && is_string( $task['created_at_local'] ) ) {
+			return $task['created_at_local'];
+		}
+		$raw = (string) ( $task['created_at'] ?? '' );
+		if ( '' === $raw ) {
+			return '';
+		}
+		$ts = strtotime( $raw . ' UTC' );
+		if ( false === $ts ) {
+			return $raw;
+		}
+		return function_exists( 'wp_date' ) ? wp_date( 'Y-m-d H:i', $ts ) : gmdate( 'Y-m-d H:i', $ts );
+	};
+
 	// 0-based steps index for Wenpai_Admin_UI::steps().
 	$wpmind_step_index = static function ( ?array $task ): int {
 		if ( ! $task ) {
@@ -90,7 +105,7 @@ use WPMind\Workflow\TaskRepository;
 				__( '%1$s #%2$d · 创建于 %3$s', 'wpmind' ),
 				$wpmind_task_type_label( (string) $wpmind_current['type'] ),
 				(int) $wpmind_current['id'],
-				(string) ( $wpmind_current['created_at'] ?? '' )
+				$wpmind_format_time( $wpmind_current )
 			);
 			[ $sp_text, $sp_state ] = $wpmind_task_status_pill( (string) $wpmind_current['status'] );
 			$current_pill           = Wenpai_Admin_UI::pill_html(
@@ -273,7 +288,7 @@ use WPMind\Workflow\TaskRepository;
 						<th><?php esc_html_e( '类型', 'wpmind' ); ?></th>
 						<th><?php esc_html_e( '状态', 'wpmind' ); ?></th>
 						<th><?php esc_html_e( '进度', 'wpmind' ); ?></th>
-						<th><?php esc_html_e( '创建时间 (UTC)', 'wpmind' ); ?></th>
+						<th><?php esc_html_e( '创建时间', 'wpmind' ); ?></th>
 						<th><?php esc_html_e( '操作', 'wpmind' ); ?></th>
 					</tr>
 				</thead>
@@ -310,7 +325,7 @@ use WPMind\Workflow\TaskRepository;
 								?>
 								</td>
 								<td><?php echo esc_html( $wpmind_prog ); ?></td>
-								<td class="mono"><?php echo esc_html( (string) ( $wpmind_task['created_at'] ?? '' ) ); ?></td>
+								<td class="mono"><?php echo esc_html( $wpmind_format_time( $wpmind_task ) ); ?></td>
 								<td>
 									<?php
 									Wenpai_Admin_UI::button(
@@ -340,12 +355,34 @@ use WPMind\Workflow\TaskRepository;
 		Wenpai_Admin_UI::card_close();
 
 		// ---- 卡 3：任务项明细（JS 载入后取消 hidden） ----
+		$items_head_actions = '<span class="wenpai-actions">'
+			. Wenpai_Admin_UI::button_html(
+				[
+					'label'    => __( '全部批准', 'wpmind' ),
+					'variant'  => 'secondary',
+					'size'     => 'sm',
+					'disabled' => true,
+					'attrs'    => [ 'id' => 'wpmind-workflow-approve-all' ],
+				]
+			)
+			. Wenpai_Admin_UI::button_html(
+				[
+					'label'    => __( '全部驳回', 'wpmind' ),
+					'variant'  => 'ghost',
+					'size'     => 'sm',
+					'disabled' => true,
+					'attrs'    => [ 'id' => 'wpmind-workflow-reject-all' ],
+				]
+			)
+			. '</span>';
+
 		Wenpai_Admin_UI::card_open(
 			[
-				'title' => __( '任务项明细', 'wpmind' ),
-				'sub'   => __( '对照原值、建议值与已写入值，逐条批准或驳回。', 'wpmind' ),
-				'tile'  => false,
-				'attrs' => [
+				'title'             => __( '任务项明细', 'wpmind' ),
+				'sub'               => __( '对照原值、建议值与已写入值，可批量或逐条批准、驳回。', 'wpmind' ),
+				'tile'              => false,
+				'head_control_html' => $items_head_actions,
+				'attrs'             => [
 					'id'     => 'wpmind-workflow-items',
 					'hidden' => 'hidden',
 				],

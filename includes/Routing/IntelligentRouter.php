@@ -104,19 +104,75 @@ class IntelligentRouter {
 	 */
 	private function load_settings(): void {
 		$settings = get_option( 'wpmind_routing_settings', array() );
-		$strategy = $settings['strategy'] ?? 'balanced';
+		if ( ! is_array( $settings ) ) {
+			$settings = array();
+		}
+		$strategy = isset( $settings['strategy'] ) && is_string( $settings['strategy'] ) ? $settings['strategy'] : '';
 
-		// 验证策略是否存在，否则回退到默认
-		if ( ! isset( $this->strategies[ $strategy ] ) ) {
-			$strategy = 'balanced';
-			// 自动修复无效配置
-			if ( isset( $settings['strategy'] ) ) {
-				$settings['strategy'] = 'balanced';
-				update_option( 'wpmind_routing_settings', $settings );
+		if ( class_exists( '\\WPMind\\Multisite\\MultisiteStore' ) ) {
+			if ( \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_routing_strategy' ) || '' === $strategy ) {
+				$effective = \WPMind\Multisite\MultisiteStore::read_effective_option( 'wpmind_routing_strategy', 'balanced' );
+				if ( is_string( $effective ) && '' !== $effective ) {
+					$strategy = $effective;
+				}
 			}
 		}
 
-		$this->activeStrategy = $strategy;
+		$normalized = self::map_legacy_strategy( $strategy );
+		// 验证策略是否存在，否则回退到默认
+		if ( ! isset( $this->strategies[ $normalized ] ) ) {
+			$normalized = 'balanced';
+		}
+		if ( isset( $settings['strategy'] ) && $settings['strategy'] !== $normalized ) {
+			$settings['strategy'] = $normalized;
+			update_option( 'wpmind_routing_settings', $settings );
+		}
+
+		$this->activeStrategy = $normalized;
+	}
+
+	/**
+	 * 获取全部已注册路由策略的「键值 => 中文显示名」映射（供多站点与后台统一复用）。
+	 *
+	 * @return array<string, string>
+	 */
+	public static function get_strategies(): array {
+		$strategies = self::instance()->get_available_strategies();
+		$out        = [];
+		foreach ( $strategies as $key => $info ) {
+			$out[ (string) $key ] = (string) $info['display_name'];
+		}
+		return $out;
+	}
+
+	/**
+	 * 将历史遗留路由策略键名平滑映射到当前合法策略键。
+	 *
+	 * @param string $strategy Raw strategy key.
+	 * @return string
+	 */
+	public static function map_legacy_strategy( string $strategy ): string {
+		$key = sanitize_key( $strategy );
+		$map = [
+			'cost'         => 'economic',
+			'latency'      => 'performance',
+			'composite'    => 'balanced',
+			'availability' => 'balanced',
+			'manual'       => 'balanced',
+		];
+		return $map[ $key ] ?? $key;
+	}
+
+	/**
+	 * 规范化并校验路由策略键值，非法值统一回退到 balanced。
+	 *
+	 * @param string $strategy Candidate strategy key.
+	 * @return string
+	 */
+	public static function normalize_strategy( string $strategy ): string {
+		$mapped = self::map_legacy_strategy( $strategy );
+		$valid  = self::get_strategies();
+		return isset( $valid[ $mapped ] ) ? $mapped : 'balanced';
 	}
 
 	/**

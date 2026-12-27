@@ -69,7 +69,7 @@ final class MultisiteStore {
 		return [
 			'wpmind_default_provider'         => '',
 			'wpmind_request_timeout'          => 60,
-			'wpmind_routing_strategy'         => 'cost',
+			'wpmind_routing_strategy'         => 'balanced',
 			'wpmind_cloud_mode'               => 'primary',
 			'wpmind_exact_cache_enabled'      => '1',
 			'wpmind_exact_cache_default_ttl'  => 900,
@@ -326,7 +326,9 @@ final class MultisiteStore {
 				$clean[ $key ] = in_array( $mode, [ 'primary', 'fallback', 'capability' ], true ) ? $mode : 'primary';
 			} elseif ( 'wpmind_routing_strategy' === $key ) {
 				$strat         = sanitize_key( (string) $val );
-				$clean[ $key ] = in_array( $strat, [ 'cost', 'latency', 'composite', 'availability', 'manual' ], true ) ? $strat : 'cost';
+				$clean[ $key ] = class_exists( '\\WPMind\\Routing\\IntelligentRouter' )
+					? \WPMind\Routing\IntelligentRouter::normalize_strategy( $strat )
+					: ( in_array( $strat, [ 'balanced', 'performance', 'economic', 'load_balanced' ], true ) ? $strat : 'balanced' );
 			} elseif ( 'wpmind_budget_enforcement_mode' === $key ) {
 				$mode          = sanitize_key( (string) $val );
 				$clean[ $key ] = in_array( $mode, [ 'alert', 'disable', 'downgrade' ], true ) ? $mode : 'alert';
@@ -421,11 +423,11 @@ final class MultisiteStore {
 		}
 		if ( self::is_key_locked( 'wpmind_routing_strategy' ) ) {
 			$old_arr = is_array( $old_value ) ? $old_value : [];
-			$net_val = self::read_effective_option( 'wpmind_routing_strategy', 'cost' );
+			$net_val = self::read_effective_option( 'wpmind_routing_strategy', 'balanced' );
 			if ( isset( $old_arr['strategy'] ) && is_string( $old_arr['strategy'] ) && '' !== $old_arr['strategy'] ) {
 				$new_value['strategy'] = $old_arr['strategy'];
 			} else {
-				$new_value['strategy'] = is_string( $net_val ) ? $net_val : 'cost';
+				$new_value['strategy'] = is_string( $net_val ) ? $net_val : 'balanced';
 			}
 		} elseif ( isset( $new_value['strategy'] ) && is_string( $new_value['strategy'] ) ) {
 			$store = self::store();

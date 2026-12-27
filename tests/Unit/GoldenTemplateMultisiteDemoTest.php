@@ -93,7 +93,7 @@ final class GoldenTemplateMultisiteDemoTest extends TestCase {
 				'ms_defaults'                 => [
 					'wpmind_default_provider'         => 'deepseek',
 					'wpmind_request_timeout'          => 45,
-					'wpmind_routing_strategy'         => 'composite',
+					'wpmind_routing_strategy'         => 'economic',
 					'wpmind_budget_enforcement_mode'  => 'downgrade',
 					'wpmind_budget_monthly_limit_cny' => 250.5,
 				],
@@ -120,10 +120,10 @@ final class GoldenTemplateMultisiteDemoTest extends TestCase {
 			MultisiteStore::enforce_subsite_option_save( 120, 45, 'wpmind_request_timeout' )
 		);
 		$routing_guarded = MultisiteStore::enforce_subsite_routing_save(
-			[ 'strategy' => 'manual' ],
-			[ 'strategy' => 'composite' ]
+			[ 'strategy' => 'performance' ],
+			[ 'strategy' => 'economic' ]
 		);
-		$this->assertSame( 'composite', $routing_guarded['strategy'] );
+		$this->assertSame( 'economic', $routing_guarded['strategy'] );
 
 		$budget_guarded = MultisiteStore::enforce_subsite_budget_save(
 			[

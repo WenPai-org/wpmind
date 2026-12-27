@@ -16,6 +16,7 @@ use WPMind\Modules\Analytics\AnalyticsManager;
 use WPMind\Modules\CostControl\BudgetChecker;
 use WPMind\Modules\CostControl\BudgetManager;
 use WPMind\Modules\CostControl\UsageTracker;
+use WPMind\Provider\EndpointRepository;
 use WPMind\Provider\Secrets;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,24 +40,45 @@ trait HealthAndCostAjaxTrait {
 			wp_send_json_error( [ 'message' => __( '权限不足', 'wpmind' ) ] );
 		}
 
-		$provider = sanitize_text_field( $_POST['provider'] ?? '' );
+		$provider   = sanitize_key( wp_unslash( (string) ( $_POST['provider'] ?? '' ) ) );
+		$posted_key = trim( sanitize_text_field( wp_unslash( (string) ( $_POST['api_key'] ?? '' ) ) ) );
+		$posted_url = trim( (string) wp_unslash( $_POST['custom_url'] ?? '' ) );
 
-		if ( empty( $provider ) ) {
+		if ( '' === $provider ) {
 			wp_send_json_error( [ 'message' => __( '缺少服务标识', 'wpmind' ) ] );
 		}
 
-		// 获取图像端点配置.
+		// 获取已保存的图像端点配置，支持未保存新密钥提前测试连接并保持 B13 SSRF 防护.
 		$image_endpoints = get_option( 'wpmind_image_endpoints', [] );
+		$saved_config    = ( is_array( $image_endpoints ) && isset( $image_endpoints[ $provider ] ) && is_array( $image_endpoints[ $provider ] ) )
+			? $image_endpoints[ $provider ]
+			: [];
+		$saved_key       = isset( $saved_config['api_key'] ) && is_string( $saved_config['api_key'] ) ? trim( $saved_config['api_key'] ) : '';
+		$saved_url       = isset( $saved_config['custom_base_url'] ) && is_string( $saved_config['custom_base_url'] ) ? trim( $saved_config['custom_base_url'] ) : '';
 
-		if ( ! isset( $image_endpoints[ $provider ] ) ) {
-			wp_send_json_error( [ 'message' => __( '服务未配置', 'wpmind' ) ] );
+		$effective_key = '' !== $posted_key ? $posted_key : $saved_key;
+		if ( '' === $effective_key ) {
+			wp_send_json_error( [ 'message' => __( '请先填写或保存 API Key', 'wpmind' ) ] );
 		}
 
-		$config = $image_endpoints[ $provider ];
-
-		if ( empty( $config['api_key'] ) ) {
-			wp_send_json_error( [ 'message' => __( '请先配置 API Key', 'wpmind' ) ] );
+		$effective_url = $saved_url;
+		if ( '' !== $posted_url ) {
+			$normalized_posted = rtrim( $posted_url, '/\\' );
+			$normalized_saved  = rtrim( $saved_url, '/\\' );
+			if ( '' === $posted_key && $normalized_posted !== $normalized_saved ) {
+				wp_send_json_error( [ 'message' => __( '安全限制：使用已保存密钥时仅可测试已保存接口地址，请先保存设置或重新填入密钥后再测试。', 'wpmind' ) ] );
+			}
+			$valid_url = EndpointRepository::validate_base_url( $posted_url, $provider, true );
+			if ( '' === $valid_url ) {
+				wp_send_json_error( [ 'message' => __( '自定义接口地址无效：仅允许公网 HTTPS 地址，且不能包含账号、查询参数或内网地址。', 'wpmind' ) ] );
+			}
+			$effective_url = $valid_url;
 		}
+
+		$config = [
+			'api_key'         => $effective_key,
+			'custom_base_url' => $effective_url,
+		];
 
 		// 根据不同的服务商进行测试.
 		$result = $this->test_image_provider_connection( $provider, $config );
@@ -70,7 +92,7 @@ trait HealthAndCostAjaxTrait {
 		} else {
 			wp_send_json_error(
 				[
-					'message' => $result['message'] ?? __( '连接失败', 'wpmind' ),
+					'message' => Secrets::redact( (string) ( $result['message'] ?? __( '连接失败', 'wpmind' ) ), [ $effective_key ] ),
 				]
 			);
 		}
@@ -116,10 +138,10 @@ trait HealthAndCostAjaxTrait {
 
 		if ( empty( $provider ) || 'all' === $provider ) {
 			$failover->reset_all();
-			wp_send_json_success( [ 'message' => __( '所有熔断器已重置', 'wpmind' ) ] );
+			wp_send_json_success( [ 'message' => __( '所有通道状态已重置', 'wpmind' ) ] );
 		} else {
 			$failover->reset_provider( $provider );
-			wp_send_json_success( [ 'message' => __( '熔断器已重置', 'wpmind' ) ] );
+			wp_send_json_success( [ 'message' => __( '通道状态已重置', 'wpmind' ) ] );
 		}
 	}
 
@@ -324,13 +346,14 @@ trait HealthAndCostAjaxTrait {
 			unset( $headers['Authorization'] );
 		}
 
-		$response = wp_remote_get(
-			$test_url,
-			[
-				'headers' => $headers,
-				'timeout' => 30,
-			]
-		);
+		$req_args = [
+			'headers'            => $headers,
+			'timeout'            => 30,
+			'reject_unsafe_urls' => true,
+		];
+		$response = function_exists( 'wp_safe_remote_get' )
+			? wp_safe_remote_get( $test_url, $req_args )
+			: wp_remote_get( $test_url, $req_args );
 
 		if ( is_wp_error( $response ) ) {
 			return [

@@ -313,7 +313,9 @@ use WPMind\Modules\ApiGateway\Auth\ApiKeyRepository;
 				[
 					'icon'       => 'server',
 					'title'      => __( 'MCP 远程运维协同', 'wpmind' ),
-					'desc'       => __( '已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与文派心思治理能力。', 'wpmind' ),
+					'desc'       => $whitelabel
+						? __( '已接入 MCP 桥接插件，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与 AI 治理能力。', 'wpmind' )
+						: __( '已接入文派小蜜蜂，外部 AI 客户端可通过 MCP 安全管理站点内容、商品与文派心思治理能力。', 'wpmind' ),
 					'pill'       => [
 						'text'  => __( '已联动', 'wpmind' ),
 						'state' => 'ok',

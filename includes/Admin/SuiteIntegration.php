@@ -284,6 +284,68 @@ final class SuiteIntegration {
 
 
 	/**
+	 * Unified white-label-aware brand copy map for admin views and multisite pages.
+	 *
+	 * Standard mode returns canonical WenPai Chinese brand names; white-label mode
+	 * (`is_whitelabel_hidden()`) neutralizes all vendor names so zero WenPai brand
+	 * leaks into white-labeled client sites.
+	 *
+	 * @return array{
+	 *     whitelabel: bool,
+	 *     brand: string,
+	 *     cloud_tab: string,
+	 *     cloud_service: string,
+	 *     passport: string,
+	 *     suite_host: string,
+	 *     network_menu: string,
+	 *     network_title: string,
+	 *     multisite_name: string,
+	 *     mcp_bridge: string
+	 * }
+	 */
+	public static function brand_copy(): array {
+		$display    = self::display();
+		$whitelabel = self::is_whitelabel_hidden();
+		$raw_brand  = trim( (string) $display['brand'] );
+		$brand      = $whitelabel
+			? ( '' !== $raw_brand && __( '文派心思', 'wpmind' ) !== $raw_brand ? $raw_brand : __( '站点 AI', 'wpmind' ) )
+			: __( '文派心思', 'wpmind' );
+
+		return [
+			'whitelabel'     => $whitelabel,
+			'brand'          => $brand,
+			'cloud_tab'      => $whitelabel ? __( '托管算力', 'wpmind' ) : __( '心思 AI', 'wpmind' ),
+			'cloud_service'  => $whitelabel
+				? ( __( '站点 AI', 'wpmind' ) !== $brand
+					? sprintf(
+						/* translators: %s: custom white-label brand name */
+						__( '%s 托管算力', 'wpmind' ),
+						$brand
+					)
+					: __( '托管 AI 算力', 'wpmind' ) )
+				: __( '文派心思官方算力', 'wpmind' ),
+			'passport'       => $whitelabel ? __( '托管账号', 'wpmind' ) : __( '文派通行证', 'wpmind' ),
+			'suite_host'     => $whitelabel ? __( '站点套件托管', 'wpmind' ) : __( '文派叶子托管', 'wpmind' ),
+			'network_menu'   => $whitelabel
+				? sprintf(
+					/* translators: %s: white-label brand name */
+					__( '%s多站点', 'wpmind' ),
+					$brand
+				)
+				: __( '文派心思多站点', 'wpmind' ),
+			'network_title'  => $whitelabel
+				? sprintf(
+					/* translators: %s: white-label brand name */
+					__( '%s · 多站点共享密钥池与额度账本', 'wpmind' ),
+					$brand
+				)
+				: __( '文派心思 · 文派多站点共享密钥池与额度账本', 'wpmind' ),
+			'multisite_name' => $whitelabel ? __( '多站点', 'wpmind' ) : __( '文派多站点', 'wpmind' ),
+			'mcp_bridge'     => $whitelabel ? __( 'MCP 桥接插件', 'wpmind' ) : __( '文派小蜜蜂', 'wpmind' ),
+		];
+	}
+
+	/**
 	 * Format an integer safely with or without WordPress i18n helper.
 	 *
 	 * @param int $number Integer to format.

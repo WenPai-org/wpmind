@@ -116,6 +116,8 @@ use WPMind\Admin\SuiteIntegration;
 			'items'   => $subnav_items,
 			'current' => $section,
 			'label'   => __( 'GEO 优化分区', 'wpmind' ),
+			'class'   => 'wpmind-geo-subnav',
+			'attrs'   => [ 'data-wpmind-geo-tabs' => '1' ],
 		]
 	);
 
@@ -138,7 +140,8 @@ use WPMind\Admin\SuiteIntegration;
 				( $standalone_feed || get_option( 'ai_experiments_markdown_feed_enabled', false ) )
 					? [
 						'label' => 'Markdown Feed',
-						'value' => __( '已开启', 'wpmind' ),
+						'value' => '2',
+						'unit'  => __( '个入口', 'wpmind' ),
 					]
 					: [
 						'label'      => 'Markdown Feed',
@@ -152,7 +155,7 @@ use WPMind\Admin\SuiteIntegration;
 	?>
 
 	<!-- ========== 基础设置 ========== -->
-	<div class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'basics', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div id="wpmind-geo-section-basics" class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'basics', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php
 		Wenpai_Admin_UI::card_open(
 			[
@@ -209,7 +212,7 @@ use WPMind\Admin\SuiteIntegration;
 	</div>
 
 	<!-- ========== 内容输出 ========== -->
-	<div class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'content', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div id="wpmind-geo-section-content" class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'content', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php
 		Wenpai_Admin_UI::card_open(
 			[
@@ -290,7 +293,7 @@ use WPMind\Admin\SuiteIntegration;
 				'tile'  => false,
 			]
 		);
-		$wpmind_switch( 'wpmind-ai-summary', 'wpmind_ai_summary_enabled', $ai_summary_enabled, __( 'AI 摘要', 'wpmind' ), __( '主动提供面向 AI 的文章摘要描述，输出为 meta 标签与 Schema abstract。', 'wpmind' ) );
+		$wpmind_switch( 'wpmind-ai-summary', 'wpmind_ai_summary_enabled', $ai_summary_enabled, __( 'AI 摘要', 'wpmind' ), __( '主动提供面向 AI 的文章摘要描述，输出为页面元数据与结构化摘要。', 'wpmind' ) );
 		?>
 		<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_ai_summary_enabled" data-wenpai-depends-value="1"<?php echo $ai_summary_enabled ? '' : ' hidden'; ?>>
 			<div class="field-label"><label class="wenpai-field__label" for="wpmind-ai-summary-fallback"><?php esc_html_e( '无摘要时回退', 'wpmind' ); ?></label></div>
@@ -305,7 +308,7 @@ use WPMind\Admin\SuiteIntegration;
 	</div>
 
 	<!-- ========== 结构化数据 ========== -->
-	<div class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'schema', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div id="wpmind-geo-section-schema" class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'schema', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php
 		Wenpai_Admin_UI::card_open(
 			[
@@ -327,87 +330,88 @@ use WPMind\Admin\SuiteIntegration;
 		<?php
 		Wenpai_Admin_UI::card_close();
 
-		if ( $schema_enabled ) :
-			$preview_brand_name = get_option( 'wpmind_brand_name', '' ) ?: get_bloginfo( 'name' );
-			$preview_brand_url  = get_option( 'wpmind_brand_url', '' ) ?: home_url( '/' );
-			$current_user       = function_exists( 'wp_get_current_user' ) ? wp_get_current_user() : null;
-			$author_name        = ( $current_user && ! empty( $current_user->display_name ) ) ? $current_user->display_name : 'Author';
-			$preview_json       = (string) wp_json_encode(
-				[
-					'@context'      => 'https://schema.org',
-					'@type'         => 'BlogPosting',
-					'headline'      => __( '示例文章标题', 'wpmind' ),
-					'author'        => [
-						'@type' => 'Person',
-						'name'  => $author_name,
-					],
-					'datePublished' => function_exists( 'wp_date' ) ? wp_date( 'c' ) : gmdate( 'c' ),
-					'publisher'     => [
-						'@type' => $brand_org_type,
-						'name'  => $preview_brand_name,
-						'url'   => $preview_brand_url,
-					],
-					'inLanguage'    => function_exists( 'get_locale' ) ? get_locale() : 'zh_CN',
+		$preview_brand_name = get_option( 'wpmind_brand_name', '' ) ?: get_bloginfo( 'name' );
+		$preview_brand_url  = get_option( 'wpmind_brand_url', '' ) ?: home_url( '/' );
+		$current_user       = function_exists( 'wp_get_current_user' ) ? wp_get_current_user() : null;
+		$author_name        = ( $current_user && ! empty( $current_user->display_name ) ) ? $current_user->display_name : 'Author';
+		$preview_json       = (string) wp_json_encode(
+			[
+				'@context'      => 'https://schema.org',
+				'@type'         => 'BlogPosting',
+				'headline'      => __( '示例文章标题', 'wpmind' ),
+				'author'        => [
+					'@type' => 'Person',
+					'name'  => $author_name,
 				],
-				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
-			);
-			$preview_bc_json    = (string) wp_json_encode(
-				[
-					'@context'        => 'https://schema.org',
-					'@type'           => 'BreadcrumbList',
-					'itemListElement' => [
-						[
-							'@type'    => 'ListItem',
-							'position' => 1,
-							'name'     => get_bloginfo( 'name' ),
-							'item'     => home_url( '/' ),
-						],
-						[
-							'@type'    => 'ListItem',
-							'position' => 2,
-							'name'     => __( '示例文章标题', 'wpmind' ),
-						],
+				'datePublished' => function_exists( 'wp_date' ) ? wp_date( 'c' ) : gmdate( 'c' ),
+				'publisher'     => [
+					'@type' => $brand_org_type,
+					'name'  => $preview_brand_name,
+					'url'   => $preview_brand_url,
+				],
+				'inLanguage'    => function_exists( 'get_locale' ) ? get_locale() : 'zh_CN',
+			],
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
+		);
+		$preview_bc_json    = (string) wp_json_encode(
+			[
+				'@context'        => 'https://schema.org',
+				'@type'           => 'BreadcrumbList',
+				'itemListElement' => [
+					[
+						'@type'    => 'ListItem',
+						'position' => 1,
+						'name'     => get_bloginfo( 'name' ),
+						'item'     => home_url( '/' ),
+					],
+					[
+						'@type'    => 'ListItem',
+						'position' => 2,
+						'name'     => __( '示例文章标题', 'wpmind' ),
 					],
 				],
-				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
-			);
-			$preview_site_json  = (string) wp_json_encode(
-				[
-					'@context'        => 'https://schema.org',
-					'@type'           => 'WebSite',
-					'name'            => $preview_brand_name,
-					'url'             => home_url( '/' ),
-					'potentialAction' => [
-						'@type'       => 'SearchAction',
-						'target'      => home_url( '/?s={search_term_string}' ),
-						'query-input' => 'required name=search_term_string',
-					],
+			],
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
+		);
+		$preview_site_json  = (string) wp_json_encode(
+			[
+				'@context'        => 'https://schema.org',
+				'@type'           => 'WebSite',
+				'name'            => $preview_brand_name,
+				'url'             => home_url( '/' ),
+				'potentialAction' => [
+					'@type'       => 'SearchAction',
+					'target'      => home_url( '/?s={search_term_string}' ),
+					'query-input' => 'required name=search_term_string',
 				],
-				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
-			);
+			],
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
+		);
 
-			$schema_tabs = Wenpai_Admin_UI::view_tabs_html(
-				[
-					'group'      => 'wpmind-geo-schema',
-					'aria_label' => __( 'JSON-LD 预览类型', 'wpmind' ),
-					'items'      => [
-						[
-							'id'     => 'article',
-							'label'  => 'Article',
-							'active' => true,
-						],
-						[
-							'id'    => 'breadcrumb',
-							'label' => 'Breadcrumb',
-						],
-						[
-							'id'    => 'website',
-							'label' => 'WebSite',
-						],
+		$schema_tabs = Wenpai_Admin_UI::view_tabs_html(
+			[
+				'group'      => 'wpmind-geo-schema',
+				'aria_label' => __( 'JSON-LD 预览类型', 'wpmind' ),
+				'items'      => [
+					[
+						'id'     => 'article',
+						'label'  => 'Article',
+						'active' => true,
 					],
-				]
-			);
-
+					[
+						'id'    => 'breadcrumb',
+						'label' => 'Breadcrumb',
+					],
+					[
+						'id'    => 'website',
+						'label' => 'WebSite',
+					],
+				],
+			]
+		);
+		?>
+		<div data-wenpai-depends-on="wpmind_schema_enabled" data-wenpai-depends-value="1"<?php echo $schema_enabled ? '' : ' hidden'; ?>>
+			<?php
 			Wenpai_Admin_UI::card_open(
 				[
 					'title'             => __( 'JSON-LD 预览', 'wpmind' ),
@@ -451,12 +455,12 @@ use WPMind\Admin\SuiteIntegration;
 				]
 			);
 			Wenpai_Admin_UI::card_close();
-		endif;
-		?>
+			?>
+		</div>
 	</div>
 
 	<!-- ========== AI 索引 ========== -->
-	<div class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'control', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div id="wpmind-geo-section-control" class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'control', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php
 		Wenpai_Admin_UI::card_open(
 			[
@@ -509,7 +513,7 @@ use WPMind\Admin\SuiteIntegration;
 	</div>
 
 	<!-- ========== 爬虫管理 ========== -->
-	<div class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'crawlers', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div id="wpmind-geo-section-crawlers" class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'crawlers', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php
 		Wenpai_Admin_UI::card_open(
 			[
@@ -517,9 +521,9 @@ use WPMind\Admin\SuiteIntegration;
 				'tile'  => false,
 			]
 		);
-		$wpmind_switch( 'wpmind-robots-ai', 'wpmind_robots_ai_enabled', $robots_ai_enabled, __( 'robots.txt 管理', 'wpmind' ), __( '按爬虫动态注入 Allow 或 Disallow 规则，不修改物理 robots.txt 文件。', 'wpmind' ) );
-		if ( $robots_ai_enabled ) :
-			?>
+		$wpmind_switch( 'wpmind-robots-ai', 'wpmind_robots_ai_enabled', $robots_ai_enabled, __( 'robots.txt 管理', 'wpmind' ), __( '按爬虫动态注入允许抓取或禁止抓取规则，不修改物理 robots.txt 文件。', 'wpmind' ) );
+		?>
+		<div data-wenpai-depends-on="wpmind_robots_ai_enabled" data-wenpai-depends-value="1"<?php echo $robots_ai_enabled ? '' : ' hidden'; ?>>
 			<div class="wenpai-table-wrap">
 				<table class="tbl">
 					<thead>
@@ -540,8 +544,8 @@ use WPMind\Admin\SuiteIntegration;
 								<td>
 									<select name="wpmind_robots_ai_rules[<?php echo esc_attr( $bot ); ?>]" class="wpmind-num">
 										<option value="" <?php selected( $robots_ai_rules[ $bot ] ?? '', '' ); ?>><?php esc_html_e( '不管理', 'wpmind' ); ?></option>
-										<option value="allow" <?php selected( $robots_ai_rules[ $bot ] ?? '', 'allow' ); ?>>Allow</option>
-										<option value="disallow" <?php selected( $robots_ai_rules[ $bot ] ?? '', 'disallow' ); ?>>Disallow</option>
+										<option value="allow" <?php selected( $robots_ai_rules[ $bot ] ?? '', 'allow' ); ?>><?php esc_html_e( '允许抓取', 'wpmind' ); ?></option>
+										<option value="disallow" <?php selected( $robots_ai_rules[ $bot ] ?? '', 'disallow' ); ?>><?php esc_html_e( '禁止抓取', 'wpmind' ); ?></option>
 									</select>
 								</td>
 							</tr>
@@ -550,14 +554,14 @@ use WPMind\Admin\SuiteIntegration;
 				</table>
 			</div>
 			<p class="wenpai-field__desc"><?php esc_html_e( '预览地址：', 'wpmind' ); ?> <?php echo wpmind_code_inline_html( [ 'code' => home_url( '/robots.txt' ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-			<?php
-		endif;
+		</div>
+		<?php
 		Wenpai_Admin_UI::card_close();
 		?>
 	</div>
 
 	<!-- ========== 品牌实体 ========== -->
-	<div class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'brand', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div id="wpmind-geo-section-brand" class="wenpai-stack"<?php echo Wenpai_Admin_UI::group_attrs( 'brand', $section ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php
 		Wenpai_Admin_UI::card_open(
 			[
@@ -565,18 +569,18 @@ use WPMind\Admin\SuiteIntegration;
 				'tile'  => false,
 			]
 		);
-		$wpmind_switch( 'wpmind-brand-entity', 'wpmind_brand_entity_enabled', $brand_entity_enabled, __( '品牌实体', 'wpmind' ), __( '增强 publisher Schema 并在首页输出 Organization JSON-LD、社交主页与知识图谱链接。', 'wpmind' ) );
+		$wpmind_switch( 'wpmind-brand-entity', 'wpmind_brand_entity_enabled', $brand_entity_enabled, __( '品牌实体', 'wpmind' ), __( '在首页输出组织与品牌结构化信息、社交主页与权威百科链接。', 'wpmind' ) );
 		?>
 		<div data-wenpai-depends-on="wpmind_brand_entity_enabled" data-wenpai-depends-value="1"<?php echo $brand_entity_enabled ? '' : ' hidden'; ?>>
 			<div class="wenpai-field wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind-brand-org-type"><?php esc_html_e( '组织类型', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
 					<select id="wpmind-brand-org-type" name="wpmind_brand_org_type">
-						<option value="Organization" <?php selected( $brand_org_type, 'Organization' ); ?>>Organization</option>
-						<option value="Corporation" <?php selected( $brand_org_type, 'Corporation' ); ?>>Corporation</option>
-						<option value="LocalBusiness" <?php selected( $brand_org_type, 'LocalBusiness' ); ?>>LocalBusiness</option>
-						<option value="OnlineBusiness" <?php selected( $brand_org_type, 'OnlineBusiness' ); ?>>OnlineBusiness</option>
-						<option value="NewsMediaOrganization" <?php selected( $brand_org_type, 'NewsMediaOrganization' ); ?>>NewsMediaOrganization</option>
+						<option value="Organization" <?php selected( $brand_org_type, 'Organization' ); ?>><?php esc_html_e( '通用组织', 'wpmind' ); ?></option>
+						<option value="Corporation" <?php selected( $brand_org_type, 'Corporation' ); ?>><?php esc_html_e( '企业公司', 'wpmind' ); ?></option>
+						<option value="LocalBusiness" <?php selected( $brand_org_type, 'LocalBusiness' ); ?>><?php esc_html_e( '本地商户', 'wpmind' ); ?></option>
+						<option value="OnlineBusiness" <?php selected( $brand_org_type, 'OnlineBusiness' ); ?>><?php esc_html_e( '在线企业', 'wpmind' ); ?></option>
+						<option value="NewsMediaOrganization" <?php selected( $brand_org_type, 'NewsMediaOrganization' ); ?>><?php esc_html_e( '新闻媒体', 'wpmind' ); ?></option>
 					</select>
 				</div>
 			</div>
@@ -630,7 +634,7 @@ use WPMind\Admin\SuiteIntegration;
 			<div class="wenpai-field wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind-brand-contact-email"><?php esc_html_e( '联系邮箱', 'wpmind' ); ?></label></div>
 				<div class="field-ctl">
-					<input type="email" id="wpmind-brand-contact-email" name="wpmind_brand_contact_email" value="<?php echo esc_attr( (string) get_option( 'wpmind_brand_contact_email', '' ) ); ?>" placeholder="hello@wenpai.org">
+					<input type="email" id="wpmind-brand-contact-email" name="wpmind_brand_contact_email" value="<?php echo esc_attr( (string) get_option( 'wpmind_brand_contact_email', '' ) ); ?>" placeholder="<?php esc_attr_e( '填写联系邮箱', 'wpmind' ); ?>">
 				</div>
 			</div>
 			<div class="wenpai-field wenpai-field--row field">
@@ -651,7 +655,7 @@ use WPMind\Admin\SuiteIntegration;
 					<input type="url" id="wpmind-brand-wikipedia" name="wpmind_brand_wikipedia_url" value="<?php echo esc_attr( (string) get_option( 'wpmind_brand_wikipedia_url', '' ) ); ?>" placeholder="https://en.wikipedia.org/wiki/...">
 				</div>
 			</div>
-			<?php $wpmind_switch( 'wpmind-entity-linker', 'wpmind_entity_linker_enabled', $entity_linker_enabled, __( '文章实体关联', 'wpmind' ), __( '在编辑器关联 Wikidata 实体输出 about.sameAs。', 'wpmind' ) ); ?>
+			<?php $wpmind_switch( 'wpmind-entity-linker', 'wpmind_entity_linker_enabled', $entity_linker_enabled, __( '文章实体关联', 'wpmind' ), __( '在编辑器中关联百科词条身份，帮助搜索引擎准确识别主题。', 'wpmind' ) ); ?>
 		</div>
 		<?php Wenpai_Admin_UI::card_close(); ?>
 	</div>
@@ -721,7 +725,7 @@ use WPMind\Admin\SuiteIntegration;
 				],
 				[
 					'label' => __( '品牌实体联动', 'wpmind' ),
-					'value' => __( '开启「品牌实体」后自动丰富 publisher 组织权威信息。', 'wpmind' ),
+					'value' => __( '开启「品牌实体」后自动补全发布方组织权威信息。', 'wpmind' ),
 				],
 			],
 		],
@@ -764,38 +768,44 @@ use WPMind\Admin\SuiteIntegration;
 				],
 				[
 					'label' => __( '跨平台关联', 'wpmind' ),
-					'value' => __( '通过 sameAs 关联百科、维基数据与官方社媒主页，减少品牌张冠李戴。', 'wpmind' ),
+					'value' => __( '关联百科词条、维基数据与官方社媒主页，减少品牌张冠李戴。', 'wpmind' ),
 				],
 			],
 		],
 	];
 
-	$cur_guide     = $geo_guides[ $section ] ?? $geo_guides['basics'];
 	$is_whitelabel = ! empty( $display['whitelabel'] );
-	$guide_args    = [
-		'icon'      => 'sparkle',
-		'title'     => $is_whitelabel ? __( 'GEO 使用指南', 'wpmind' ) : __( '寻鹿 GEO 指南', 'wpmind' ),
-		'meta'      => $cur_guide['meta'],
-		'open'      => 'basics' === $section,
-		'body_html' => Wenpai_Admin_UI::status_list_html(
-			[
-				'items' => $cur_guide['items'],
-			]
-		),
-	];
-	if ( ! $is_whitelabel ) {
-		$guide_args['note']         = __( '本模块 GEO 规范与观测能力由寻鹿 GEO 提供，可在寻鹿 GEO 平台开展多站 AI 搜索监测与内容治理。', 'wpmind' );
-		$guide_args['control_html'] = Wenpai_Admin_UI::button_html(
-			[
-				'label'   => __( '了解寻鹿 GEO', 'wpmind' ),
-				'href'    => 'https://xunlu.cn/geo',
-				'variant' => 'secondary',
-				'size'    => 'sm',
-				'target'  => '_blank',
-			]
-		);
+	foreach ( $geo_guides as $guide_key => $guide_item ) {
+		$guide_attrs = [ 'data-geo-guide' => $guide_key ];
+		if ( $guide_key !== $section ) {
+			$guide_attrs['hidden'] = 'hidden';
+		}
+		$guide_args = [
+			'icon'      => 'sparkle',
+			'title'     => $is_whitelabel ? __( 'GEO 使用指南', 'wpmind' ) : __( '寻鹿 GEO 指南', 'wpmind' ),
+			'meta'      => $guide_item['meta'],
+			'open'      => 'basics' === $guide_key && 'basics' === $section,
+			'attrs'     => $guide_attrs,
+			'body_html' => Wenpai_Admin_UI::status_list_html(
+				[
+					'items' => $guide_item['items'],
+				]
+			),
+		];
+		if ( ! $is_whitelabel ) {
+			$guide_args['note']         = __( '本模块 GEO 规范与观测能力由寻鹿 GEO 提供，可在寻鹿 GEO 平台开展多站 AI 搜索监测与内容治理。', 'wpmind' );
+			$guide_args['control_html'] = Wenpai_Admin_UI::button_html(
+				[
+					'label'   => __( '了解寻鹿 GEO', 'wpmind' ),
+					'href'    => 'https://xunlu.cn/geo',
+					'variant' => 'secondary',
+					'size'    => 'sm',
+					'target'  => '_blank',
+				]
+			);
+		}
+		Wenpai_Admin_UI::disclosure( $guide_args );
 	}
-	Wenpai_Admin_UI::disclosure( $guide_args );
 	?>
 </div>
 	<?php

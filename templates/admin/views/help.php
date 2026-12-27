@@ -16,7 +16,8 @@ use WPMind\Failover\FailoverManager;
 
 ( static function (): void {
 	$wpmind_display = SuiteIntegration::display();
-	$whitelabel     = ! empty( $wpmind_display['whitelabel'] );
+	$brand_copy     = SuiteIntegration::brand_copy();
+	$whitelabel     = ! empty( $brand_copy['whitelabel'] );
 
 	$tools_btn = Wenpai_Admin_UI::button_html(
 		[
@@ -70,16 +71,26 @@ use WPMind\Failover\FailoverManager;
 			'open'  => true,
 			'steps' => [
 				[
-					'title' => __( '官方算力与自有 API Key 可以同时启用吗？', 'wpmind' ),
-					'body'  => __( '可以。启用后两者会一起参与智能路由，可在「AI 服务 → 心思 AI」选择混用策略，或在「智能路由」页固定优先顺序。', 'wpmind' ),
+					'title' => $whitelabel
+						? __( '托管算力与自有 API Key 可以同时启用吗？', 'wpmind' )
+						: __( '官方算力与自有 API Key 可以同时启用吗？', 'wpmind' ),
+					'body'  => sprintf(
+						/* translators: %s: cloud service tab label */
+						__( '可以。启用后两者会一起参与智能路由，可在「AI 服务 → %s」选择混用策略，或在「智能路由」页固定优先顺序。', 'wpmind' ),
+						$brand_copy['cloud_tab']
+					),
 				],
 				[
 					'title' => __( '如何按需启用能力模块？', 'wpmind' ),
 					'body'  => __( '进入「模块」页按需开关 GEO 优化、精确缓存、API 网关等内置模块，开关即点即存；核心模块常驻运行。', 'wpmind' ),
 				],
 				[
-					'title' => __( '如何联动全站文派生态插件？', 'wpmind' ),
-					'body'  => __( '在文派素格、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动经文派心思统一路由与记账。', 'wpmind' ),
+					'title' => $whitelabel
+						? __( '如何联动全站其他已安装插件？', 'wpmind' )
+						: __( '如何联动全站文派生态插件？', 'wpmind' ),
+					'body'  => $whitelabel
+						? __( '在支持站内 AI 联动的插件中开启 AI 能力后，会自动经当前网关统一路由与记账。', 'wpmind' )
+						: __( '在文派素格、笔笙编辑器、文派备案、文派文档或文派智储中开启 AI 能力后，会自动经文派心思统一路由与记账。', 'wpmind' ),
 				],
 			],
 		],
@@ -104,8 +115,8 @@ use WPMind\Failover\FailoverManager;
 			'open'  => false,
 			'steps' => [
 				[
-					'title' => __( '如何排查某项模型服务熔断或连接失败？', 'wpmind' ),
-					'body'  => __( '在「AI 服务 → 模型服务商」页展开对应端点点击「测试连接」，或到「工具」页导出脱敏诊断包提交支持。', 'wpmind' ),
+					'title' => __( '如何排查某项模型服务暂停或连接失败？', 'wpmind' ),
+					'body'  => __( '在「AI 服务 → 文本服务商」页展开对应端点点击「测试连接」，或到「工具」页导出脱敏诊断包提交支持。', 'wpmind' ),
 				],
 				[
 					'title' => __( '批量生成任务会直接覆盖已有内容吗？', 'wpmind' ),

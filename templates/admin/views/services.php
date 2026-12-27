@@ -1,6 +1,6 @@
 <?php
 /**
- * AI 服务视图：官方算力卡 + 文本 Provider fold_list + 图像 Provider fold_list + savebar。
+ * AI 服务视图：文本服务商与图像生成分栏视图（单视图单表单 + 单 savebar）。
  *
  * @package WPMind
  */
@@ -16,6 +16,14 @@ use WPMind\Admin\SuiteIntegration;
 	$endpoints        = $wpmind_instance->get_custom_endpoints();
 	$default_provider = (string) get_option( 'wpmind_default_provider', '' );
 	$mode             = class_exists( 'Wenpai_Admin_UI', false ) ? Wenpai_Admin_UI::mode() : 'simple';
+	$brand_copy       = SuiteIntegration::brand_copy();
+	$whitelabel       = ! empty( $brand_copy['whitelabel'] );
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sub-view routing.
+	$raw_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'services';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sub-view routing.
+	$raw_sub = isset( $_GET['sub'] ) ? sanitize_key( wp_unslash( $_GET['sub'] ) ) : ( 'images' === $raw_tab ? 'image' : 'text' );
+	$sub     = 'image' === $raw_sub ? 'image' : 'text';
 
 	$image_endpoints = get_option( 'wpmind_image_endpoints', [] );
 	if ( ! is_array( $image_endpoints ) ) {
@@ -100,11 +108,18 @@ use WPMind\Admin\SuiteIntegration;
 
 	$wpmind_state_labels = [
 		'closed'          => __( '正常', 'wpmind' ),
-		'open'            => __( '熔断中', 'wpmind' ),
-		'half_open'       => __( '恢复探测', 'wpmind' ),
+		'open'            => __( '已暂停', 'wpmind' ),
+		'half_open'       => __( '自动重测中', 'wpmind' ),
 		'needs_attention' => __( '需要处理', 'wpmind' ),
 		'quota_exhausted' => __( '额度不足', 'wpmind' ),
 	];
+
+	$mode_query_base = 'image' === $sub
+		? [
+			'tab' => 'services',
+			'sub' => 'image',
+		]
+		: [ 'tab' => 'services' ];
 
 	$wpmind_mode_switch = Wenpai_Admin_UI::mode_switch_html(
 		[
@@ -113,22 +128,12 @@ use WPMind\Admin\SuiteIntegration;
 			'items' => [
 				[
 					'label'   => __( '简单', 'wpmind' ),
-					'href'    => AdminPage::url(
-						[
-							'tab'  => 'services',
-							'mode' => 'simple',
-						]
-					),
+					'href'    => AdminPage::url( array_merge( $mode_query_base, [ 'mode' => 'simple' ] ) ),
 					'current' => 'simple' === $mode,
 				],
 				[
 					'label'   => __( '高级', 'wpmind' ),
-					'href'    => AdminPage::url(
-						[
-							'tab'  => 'services',
-							'mode' => 'advanced',
-						]
-					),
+					'href'    => AdminPage::url( array_merge( $mode_query_base, [ 'mode' => 'advanced' ] ) ),
 					'current' => 'advanced' === $mode,
 				],
 			],
@@ -137,7 +142,9 @@ use WPMind\Admin\SuiteIntegration;
 
 	wpmind_page_head(
 		__( 'AI 服务', 'wpmind' ),
-		__( '配置文本与图像模型服务商，支持简单与高级视图切换。', 'wpmind' ),
+		'image' === $sub
+			? __( '配置自有图像生成服务商密钥，支持简单与高级视图切换。', 'wpmind' )
+			: __( '配置自有文本模型服务商密钥，支持简单与高级视图切换。', 'wpmind' ),
 		$wpmind_mode_switch
 	);
 
@@ -146,19 +153,30 @@ use WPMind\Admin\SuiteIntegration;
 			'label' => __( 'AI 服务子导航', 'wpmind' ),
 			'items' => [
 				[
-					'label'   => __( '心思 AI', 'wpmind' ),
+					'label'   => $brand_copy['cloud_tab'],
 					'href'    => AdminPage::url( [ 'tab' => 'cloud' ] ),
 					'current' => false,
 				],
 				[
-					'label'   => __( '模型服务商', 'wpmind' ),
+					'label'   => __( '文本服务商', 'wpmind' ),
 					'href'    => AdminPage::url(
 						[
 							'tab'  => 'services',
 							'mode' => $mode,
 						]
 					),
-					'current' => true,
+					'current' => 'text' === $sub,
+				],
+				[
+					'label'   => __( '图像生成', 'wpmind' ),
+					'href'    => AdminPage::url(
+						[
+							'tab'  => 'services',
+							'sub'  => 'image',
+							'mode' => $mode,
+						]
+					),
+					'current' => 'image' === $sub,
 				],
 				[
 					'label'   => __( '智能路由', 'wpmind' ),
@@ -168,9 +186,57 @@ use WPMind\Admin\SuiteIntegration;
 			],
 		]
 	);
+
+	$render_unconfigured_drawer = static function ( string $drawer_id, string $title, array $items, string $icon_key ): void {
+		if ( empty( $items ) ) {
+			return;
+		}
+		$names   = array_map( static fn( array $it ): string => (string) ( $it['title'] ?? '' ), $items );
+		$preview = implode( '、', array_slice( $names, 0, 4 ) );
+		if ( count( $names ) > 4 ) {
+			$preview .= sprintf(
+				/* translators: %d: remaining provider count */
+				__( ' 等 %d 个服务', 'wpmind' ),
+				count( $names )
+			);
+		}
+		$chevron   = class_exists( 'Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
+			? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' )
+			: '';
+		$pill      = Wenpai_Admin_UI::pill_html(
+			[
+				'text'  => sprintf(
+					/* translators: %d: unconfigured provider count */
+					__( '%d 个未配置', 'wpmind' ),
+					count( $items )
+				),
+				'state' => 'mute',
+			]
+		);
+		$lead_icon = '<span class="wenpai-row-ico" aria-hidden="true">' . AdminIcons::svg( $icon_key ) . '</span>';
+		?>
+		<div class="wenpai-folds">
+			<details class="wenpai-fold wenpai-fold--bare" id="<?php echo esc_attr( $drawer_id ); ?>">
+				<summary>
+					<?php echo $lead_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+					<span class="wenpai-fold__text">
+						<span class="wenpai-fold__title"><?php echo esc_html( $title ); ?></span>
+						<span class="wenpai-fold__desc"><?php echo esc_html( $preview ); ?></span>
+					</span>
+					<span class="wenpai-fold__side"><?php echo $pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped. ?></span>
+					<?php echo $chevron; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?>
+				</summary>
+				<div class="wenpai-fold__body">
+					<?php Wenpai_Admin_UI::fold_list( [ 'items' => $items ] ); ?>
+				</div>
+			</details>
+		</div>
+		<?php
+	};
 	?>
 
 <div class="wenpai-stack" data-wenpai-mode-scope="<?php echo esc_attr( $mode ); ?>">
+	<?php if ( 'text' === $sub ) : ?>
 	<form method="post" action="options.php" id="wpmind-settings-form">
 		<?php settings_fields( 'wpmind_settings' ); ?>
 
@@ -183,145 +249,98 @@ use WPMind\Admin\SuiteIntegration;
 				ARRAY_FILTER_USE_BOTH
 			);
 
-			$render_unconfigured_drawer = static function ( string $drawer_id, string $title, array $items, string $icon_key ): void {
-				if ( empty( $items ) ) {
-					return;
-				}
-				$names   = array_map( static fn( array $it ): string => (string) ( $it['title'] ?? '' ), $items );
-				$preview = implode( '、', array_slice( $names, 0, 4 ) );
-				if ( count( $names ) > 4 ) {
-					$preview .= sprintf(
-						/* translators: %d: remaining provider count */
-						__( ' 等 %d 个服务', 'wpmind' ),
-						count( $names )
-					);
-				}
-				$chevron = class_exists( 'Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
-					? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' )
-					: '';
-				$pill    = Wenpai_Admin_UI::pill_html(
-					[
-						'text'  => sprintf(
-							/* translators: %d: unconfigured provider count */
-							__( '%d 个未配置', 'wpmind' ),
-							count( $items )
-						),
-						'state' => 'mute',
-					]
-				);
-				$lead_icon = '<span class="wenpai-row-ico" aria-hidden="true">' . AdminIcons::svg( $icon_key ) . '</span>';
-				?>
-				<div class="wenpai-folds">
-					<details class="wenpai-fold wenpai-fold--bare" id="<?php echo esc_attr( $drawer_id ); ?>">
-						<summary>
-							<?php echo $lead_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-							<span class="wenpai-fold__text">
-								<span class="wenpai-fold__title"><?php echo esc_html( $title ); ?></span>
-								<span class="wenpai-fold__desc"><?php echo esc_html( $preview ); ?></span>
-							</span>
-							<span class="wenpai-fold__side"><?php echo $pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped. ?></span>
-							<?php echo $chevron; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?>
-						</summary>
-						<div class="wenpai-fold__body">
-							<?php Wenpai_Admin_UI::fold_list( [ 'items' => $items ] ); ?>
-						</div>
-					</details>
-				</div>
-				<?php
-			};
-
 			$configured_text_items   = [];
 			$unconfigured_text_items = [];
 			$endpoint_repo           = new \WPMind\Provider\EndpointRepository();
 			$has_wp_connectors       = class_exists( 'WP_Connector_Registry' );
-	foreach ( $byok_endpoints as $key => $endpoint ) {
-		$key                = (string) $key;
-		$has_api_key        = $wpmind_instance->has_api_key( $key );
-		$enabled            = ! empty( $endpoint['enabled'] );
-		$is_locked          = SuiteIntegration::is_provider_locked( $key );
-		$is_default         = $default_provider === $key;
-		$key_source         = $endpoint_repo->key_source( $key );
-		$from_wp_connectors = 'wp_connectors' === $key_source;
+			foreach ( $byok_endpoints as $key => $endpoint ) {
+				$key                = (string) $key;
+				$has_api_key        = $wpmind_instance->has_api_key( $key );
+				$enabled            = ! empty( $endpoint['enabled'] );
+				$is_locked          = SuiteIntegration::is_provider_locked( $key );
+				$is_default         = $default_provider === $key;
+				$key_source         = $endpoint_repo->key_source( $key );
+				$from_wp_connectors = 'wp_connectors' === $key_source;
 
-		$cb_state   = '';
-		$cb_details = [];
-		if ( class_exists( '\WPMind\Failover\FailoverManager' ) ) {
-			$breaker = \WPMind\Failover\FailoverManager::instance()->get_circuit_breaker( $key );
-			if ( $breaker ) {
-				$cb_state   = $breaker->get_state();
-				$cb_details = $breaker->get_status_details();
-			}
-		}
-
-		$needs_attention = ! empty( $endpoint['needs_reconfigure'] ) || ( '' !== $cb_state && 'closed' !== $cb_state );
-		$is_configured   = $enabled || $has_api_key || $is_locked || $needs_attention;
-		// 仅在有异常需处理时默认展开，正常配置项保持单行折叠摘要，点按展开.
-		$open = $needs_attention;
-
-		$key_meta = is_array( $endpoint['key_meta'] ?? null ) ? $endpoint['key_meta'] : [];
-		if ( $has_api_key && ! $is_locked && empty( $key_meta['fingerprint'] ) && class_exists( '\WPMind\Provider\KeyRotation' ) ) {
-			$key_meta = \WPMind\Provider\KeyRotation::ensure_key_meta( $key );
-		}
-		$fp     = is_string( $key_meta['fingerprint'] ?? null ) ? (string) $key_meta['fingerprint'] : '';
-		$set_at = isset( $key_meta['set_at'] ) ? (int) $key_meta['set_at'] : 0;
-
-		$recovery  = '';
-		$err_time  = '';
-		$err_label = '';
-		$reason    = is_string( $cb_details['reason'] ?? null ) ? (string) $cb_details['reason'] : '';
-		$since     = isset( $cb_details['since'] ) ? (int) $cb_details['since'] : ( isset( $cb_details['last_failure'] ) ? (int) $cb_details['last_failure'] : 0 );
-		if ( '' !== $reason && class_exists( '\WPMind\Provider\Health\ErrorClass' ) && class_exists( '\WPMind\Provider\Health\ErrorCatalog' ) ) {
-			try {
-				$ec        = \WPMind\Provider\Health\ErrorClass::from( $reason );
-				$cat       = \WPMind\Provider\Health\ErrorCatalog::entry( $ec, $key );
-				$err_label = $cat['label'];
-				$recovery  = $cat['recovery'];
-				if ( '' !== $cat['credentials_url'] ) {
-					$recovery .= ' ' . $cat['credentials_url'];
+				$cb_state   = '';
+				$cb_details = [];
+				if ( class_exists( '\WPMind\Failover\FailoverManager' ) ) {
+					$breaker = \WPMind\Failover\FailoverManager::instance()->get_circuit_breaker( $key );
+					if ( $breaker ) {
+						$cb_state   = $breaker->get_state();
+						$cb_details = $breaker->get_status_details();
+					}
 				}
-			} catch ( \ValueError $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
-				$err_label = $reason;
-			}
-		}
-		if ( $since > 0 && class_exists( '\WPMind\Provider\Diagnostics' ) ) {
-			$err_time = \WPMind\Provider\Diagnostics::format_shanghai( $since );
-		}
 
-		// 折叠行摘要胶囊.
-		if ( $is_locked ) {
-			$fold_pill = [
-				'text'  => __( '已由站点配置锁定', 'wpmind' ),
-				'state' => 'ok',
-			];
-		} elseif ( '' !== $cb_state && 'closed' !== $cb_state ) {
-			$fold_pill = [
-				'text'  => $wpmind_state_labels[ $cb_state ] ?? $cb_state,
-				'state' => 'warn',
-			];
-		} elseif ( ! empty( $endpoint['needs_reconfigure'] ) ) {
-			$fold_pill = [
-				'text'  => __( '需要重新配置', 'wpmind' ),
-				'state' => 'warn',
-			];
-		} elseif ( $enabled && $has_api_key ) {
-			$fold_pill = [
-				'text'  => $is_default ? __( '已开启 · 默认', 'wpmind' ) : __( '已开启', 'wpmind' ),
-				'state' => 'ok',
-			];
-		} elseif ( $has_api_key ) {
-			$fold_pill = [
-				'text'  => __( 'Key 已配置', 'wpmind' ),
-				'state' => 'mute',
-			];
-		} else {
-			$fold_pill = [
-				'text'  => __( '未开启', 'wpmind' ),
-				'state' => 'mute',
-			];
-		}
+				$needs_attention = ! empty( $endpoint['needs_reconfigure'] ) || ( '' !== $cb_state && 'closed' !== $cb_state );
+				$is_configured   = $enabled || $has_api_key || $is_locked || $needs_attention;
+				// 仅在有异常需处理时默认展开，正常配置项保持单行折叠摘要，点按展开.
+				$open = $needs_attention;
 
-		ob_start();
-		?>
+				$key_meta = is_array( $endpoint['key_meta'] ?? null ) ? $endpoint['key_meta'] : [];
+				if ( $has_api_key && ! $is_locked && empty( $key_meta['fingerprint'] ) && class_exists( '\WPMind\Provider\KeyRotation' ) ) {
+					$key_meta = \WPMind\Provider\KeyRotation::ensure_key_meta( $key );
+				}
+				$fp     = is_string( $key_meta['fingerprint'] ?? null ) ? (string) $key_meta['fingerprint'] : '';
+				$set_at = isset( $key_meta['set_at'] ) ? (int) $key_meta['set_at'] : 0;
+
+				$recovery  = '';
+				$err_time  = '';
+				$err_label = '';
+				$reason    = is_string( $cb_details['reason'] ?? null ) ? (string) $cb_details['reason'] : '';
+				$since     = isset( $cb_details['since'] ) ? (int) $cb_details['since'] : ( isset( $cb_details['last_failure'] ) ? (int) $cb_details['last_failure'] : 0 );
+				if ( '' !== $reason && class_exists( '\WPMind\Provider\Health\ErrorClass' ) && class_exists( '\WPMind\Provider\Health\ErrorCatalog' ) ) {
+					try {
+						$ec        = \WPMind\Provider\Health\ErrorClass::from( $reason );
+						$cat       = \WPMind\Provider\Health\ErrorCatalog::entry( $ec, $key );
+						$err_label = $cat['label'];
+						$recovery  = $cat['recovery'];
+						if ( '' !== $cat['credentials_url'] ) {
+							$recovery .= ' ' . $cat['credentials_url'];
+						}
+					} catch ( \ValueError $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+						$err_label = $reason;
+					}
+				}
+				if ( $since > 0 && class_exists( '\WPMind\Provider\Diagnostics' ) ) {
+					$err_time = \WPMind\Provider\Diagnostics::format_shanghai( $since );
+				}
+
+				// 折叠行摘要胶囊.
+				if ( $is_locked ) {
+					$fold_pill = [
+						'text'  => __( '已由站点配置锁定', 'wpmind' ),
+						'state' => 'ok',
+					];
+				} elseif ( '' !== $cb_state && 'closed' !== $cb_state ) {
+					$fold_pill = [
+						'text'  => $wpmind_state_labels[ $cb_state ] ?? $cb_state,
+						'state' => 'warn',
+					];
+				} elseif ( ! empty( $endpoint['needs_reconfigure'] ) ) {
+					$fold_pill = [
+						'text'  => __( '需要重新配置', 'wpmind' ),
+						'state' => 'warn',
+					];
+				} elseif ( $enabled && $has_api_key ) {
+					$fold_pill = [
+						'text'  => $is_default ? __( '已开启 · 默认', 'wpmind' ) : __( '已开启', 'wpmind' ),
+						'state' => 'ok',
+					];
+				} elseif ( $has_api_key ) {
+					$fold_pill = [
+						'text'  => __( 'Key 已配置', 'wpmind' ),
+						'state' => 'mute',
+					];
+				} else {
+					$fold_pill = [
+						'text'  => __( '未开启', 'wpmind' ),
+						'state' => 'mute',
+					];
+				}
+
+				ob_start();
+				?>
 				<div class="wpmind-endpoint-card" data-provider="<?php echo esc_attr( $key ); ?>">
 					<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
 						<div class="field-label"><label class="wenpai-field__label" for="wpmind-sw-<?php echo esc_attr( $key ); ?>"><?php esc_html_e( '启用', 'wpmind' ); ?></label></div>
@@ -336,7 +355,7 @@ use WPMind\Admin\SuiteIntegration;
 							'off'     => __( '未开启', 'wpmind' ),
 						]
 					);
-					echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					?>
 						</div>
 					</div>
@@ -364,7 +383,7 @@ use WPMind\Admin\SuiteIntegration;
 							<?php else : ?>
 								<div class="wpmind-key">
 									<input type="password" data-wenpai-secret="1" id="api_key_<?php echo esc_attr( $key ); ?>" name="wpmind_custom_endpoints[<?php echo esc_attr( $key ); ?>][api_key]" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo $has_api_key ? '••••••••••••••••' : esc_attr__( '请输入 API Key', 'wpmind' ); ?>">
-									<button type="button" class="btn btn-sm btn-ghost wpmind-toggle-key" data-target="api_key_<?php echo esc_attr( $key ); ?>" aria-label="<?php esc_attr_e( '切换密码显示', 'wpmind' ); ?>">
+									<button type="button" class="btn btn-sm btn-ghost wpmind-toggle-key" data-target="api_key_<?php echo esc_attr( $key ); ?>" aria-pressed="false" aria-label="<?php esc_attr_e( '显示密钥', 'wpmind' ); ?>">
 										<span class="wpmind-key__eye-on"><?php echo AdminIcons::svg( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 										<span class="wpmind-key__eye-off" hidden><?php echo AdminIcons::svg( 'eye-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 									</button>
@@ -418,7 +437,7 @@ use WPMind\Admin\SuiteIntegration;
 						</div>
 					</div>
 
-					<?php if ( '' !== $err_label || '' !== $recovery ) : ?>
+							<?php if ( '' !== $err_label || '' !== $recovery ) : ?>
 						<div class="wenpai-field wenpai-field--row field">
 							<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '最近错误', 'wpmind' ); ?></span></div>
 							<div class="field-ctl">
@@ -462,29 +481,29 @@ use WPMind\Admin\SuiteIntegration;
 						</div>
 					</div>
 				</div>
-				<?php
-				$body_html = (string) ob_get_clean();
+						<?php
+						$body_html = (string) ob_get_clean();
 
-				$fold_desc = (string) ( $endpoint['display_name'] ?? $key );
-				if ( $from_wp_connectors ) {
-					$fold_desc .= ' · ' . __( '来源：WordPress 连接器', 'wpmind' );
-				}
+						$fold_desc = (string) ( $endpoint['display_name'] ?? $key );
+						if ( $from_wp_connectors ) {
+							$fold_desc .= ' · ' . __( '来源：WordPress 连接器', 'wpmind' );
+						}
 
-				$fold_entry = [
-					'id'        => 'endpoint-' . $key,
-					'logo_html' => $wpmind_mark( $key ),
-					'title'     => (string) $endpoint['name'],
-					'desc'      => $fold_desc,
-					'pill'      => $fold_pill,
-					'open'      => $open,
-					'body_html' => $body_html,
-				];
-				if ( $is_configured ) {
-					$configured_text_items[] = $fold_entry;
-				} else {
-					$unconfigured_text_items[] = $fold_entry;
-				}
-	}
+						$fold_entry = [
+							'id'        => 'endpoint-' . $key,
+							'logo_html' => $wpmind_mark( $key ),
+							'title'     => (string) $endpoint['name'],
+							'desc'      => $fold_desc,
+							'pill'      => $fold_pill,
+							'open'      => $open,
+							'body_html' => $body_html,
+						];
+						if ( $is_configured ) {
+							$configured_text_items[] = $fold_entry;
+						} else {
+							$unconfigured_text_items[] = $fold_entry;
+						}
+			}
 
 			$text_head_actions = Wenpai_Admin_UI::pill_html(
 				[
@@ -492,16 +511,16 @@ use WPMind\Admin\SuiteIntegration;
 					'state' => 'mute',
 				]
 			);
-	if ( $has_wp_connectors ) {
-		$text_head_actions = Wenpai_Admin_UI::button_html(
-			[
-				'label'   => __( '管理 WordPress 连接器', 'wpmind' ),
-				'href'    => admin_url( 'options-connectors.php' ),
-				'variant' => 'ghost',
-				'size'    => 'sm',
-			]
-		) . ' ' . $text_head_actions;
-	}
+		if ( $has_wp_connectors ) {
+			$text_head_actions = Wenpai_Admin_UI::button_html(
+				[
+					'label'   => __( '管理 WordPress 连接器', 'wpmind' ),
+					'href'    => admin_url( 'options-connectors.php' ),
+					'variant' => 'ghost',
+					'size'    => 'sm',
+				]
+			) . ' ' . $text_head_actions;
+		}
 
 			Wenpai_Admin_UI::card_open(
 				[
@@ -519,9 +538,9 @@ use WPMind\Admin\SuiteIntegration;
 					'head_actions_html' => $text_head_actions,
 				]
 			);
-	if ( ! empty( $configured_text_items ) ) {
-		Wenpai_Admin_UI::fold_list( [ 'items' => $configured_text_items ] );
-	}
+		if ( ! empty( $configured_text_items ) ) {
+			Wenpai_Admin_UI::fold_list( [ 'items' => $configured_text_items ] );
+		}
 			$render_unconfigured_drawer(
 				'wpmind-unconfigured-text',
 				empty( $configured_text_items )
@@ -546,22 +565,31 @@ use WPMind\Admin\SuiteIntegration;
 				]
 			);
 			Wenpai_Admin_UI::card_close();
-	?>
+		?>
 		</div>
 	</form>
+		<?php
+		Wenpai_Admin_UI::savebar(
+			[
+				'form'         => 'wpmind-settings-form',
+				'message'      => __( '有未保存的服务配置更改', 'wpmind' ),
+				'submit_label' => __( '保存服务设置', 'wpmind' ),
+			]
+		);
+		?>
+	<?php else : ?>
+		<?php
+		// ---- 图像服务 Provider 卡（独立分栏视图，单表单单 savebar） ----
+		$configured_image_items   = [];
+		$unconfigured_image_items = [];
+		foreach ( $available_image_providers as $key => $provider ) {
+			$saved_config  = isset( $image_endpoints[ $key ] ) && is_array( $image_endpoints[ $key ] ) ? $image_endpoints[ $key ] : [];
+			$is_enabled    = ! empty( $saved_config['enabled'] );
+			$has_api_key   = ! empty( $saved_config['api_key'] );
+			$is_default    = $default_image_provider === $key;
+			$is_configured = $is_enabled || $has_api_key;
 
-	<?php
-	// ---- 图像服务 Provider 卡（渐进式披露：已配置置顶，未配置默认折叠收纳） ----
-	$configured_image_items   = [];
-	$unconfigured_image_items = [];
-	foreach ( $available_image_providers as $key => $provider ) {
-		$saved_config  = isset( $image_endpoints[ $key ] ) && is_array( $image_endpoints[ $key ] ) ? $image_endpoints[ $key ] : [];
-		$is_enabled    = ! empty( $saved_config['enabled'] );
-		$has_api_key   = ! empty( $saved_config['api_key'] );
-		$is_default    = $default_image_provider === $key;
-		$is_configured = $is_enabled || $has_api_key;
-
-		$img_pill = ( $is_enabled && $has_api_key )
+			$img_pill = ( $is_enabled && $has_api_key )
 			? [
 				'text'  => $is_default ? __( '已开启 · 默认', 'wpmind' ) : __( '已开启', 'wpmind' ),
 				'state' => 'ok',
@@ -576,8 +604,8 @@ use WPMind\Admin\SuiteIntegration;
 					'state' => 'mute',
 				] );
 
-		ob_start();
-		?>
+			ob_start();
+			?>
 		<div class="wpmind-endpoint-card" data-provider="<?php echo esc_attr( $key ); ?>">
 			<div class="wenpai-field wenpai-field--toggle wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind-img-sw-<?php echo esc_attr( $key ); ?>"><?php esc_html_e( '启用', 'wpmind' ); ?></label></div>
@@ -592,7 +620,7 @@ use WPMind\Admin\SuiteIntegration;
 							'off'     => __( '未开启', 'wpmind' ),
 						]
 					);
-					echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						echo $wpmind_sw; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					?>
 					<p class="wenpai-field__desc"><?php echo esc_html( (string) $provider['description'] ); ?></p>
 				</div>
@@ -603,7 +631,7 @@ use WPMind\Admin\SuiteIntegration;
 				<div class="field-ctl">
 					<div class="wpmind-key">
 						<input type="password" data-wenpai-secret="1" id="image_api_key_<?php echo esc_attr( $key ); ?>" name="wpmind_image_endpoints[<?php echo esc_attr( $key ); ?>][api_key]" value="" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" placeholder="<?php echo $has_api_key ? '••••••••••••••••' : esc_attr__( '请输入 API Key', 'wpmind' ); ?>">
-						<button type="button" class="btn btn-sm btn-ghost wpmind-toggle-key" data-target="image_api_key_<?php echo esc_attr( $key ); ?>" aria-label="<?php esc_attr_e( '切换密码显示', 'wpmind' ); ?>">
+						<button type="button" class="btn btn-sm btn-ghost wpmind-toggle-key" data-target="image_api_key_<?php echo esc_attr( $key ); ?>" aria-pressed="false" aria-label="<?php esc_attr_e( '显示密钥', 'wpmind' ); ?>">
 							<span class="wpmind-key__eye-on"><?php echo AdminIcons::svg( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 							<span class="wpmind-key__eye-off" hidden><?php echo AdminIcons::svg( 'eye-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						</button>
@@ -637,36 +665,41 @@ use WPMind\Admin\SuiteIntegration;
 				</div>
 			</div>
 		</div>
-		<?php
-		$img_body  = (string) ob_get_clean();
-		$img_entry = [
-			'id'        => 'image-endpoint-' . $key,
-			'logo_html' => $wpmind_mark( $key ),
-			'title'     => (string) $provider['name'],
-			'desc'      => (string) $provider['display_name'],
-			'pill'      => $img_pill,
-			'open'      => false,
-			'body_html' => $img_body,
-		];
-		if ( $is_configured ) {
-			$configured_image_items[] = $img_entry;
-		} else {
-			$unconfigured_image_items[] = $img_entry;
+			<?php
+			$img_body  = (string) ob_get_clean();
+			$img_entry = [
+				'id'        => 'image-endpoint-' . $key,
+				'logo_html' => $wpmind_mark( $key ),
+				'title'     => (string) $provider['name'],
+				'desc'      => (string) $provider['display_name'],
+				'pill'      => $img_pill,
+				'open'      => false,
+				'body_html' => $img_body,
+			];
+			if ( $is_configured ) {
+				$configured_image_items[] = $img_entry;
+			} else {
+				$unconfigured_image_items[] = $img_entry;
+			}
 		}
-	}
-	?>
+		?>
 	<form method="post" action="options.php" id="wpmind-image-settings-form">
 		<?php settings_fields( 'wpmind_image_settings' ); ?>
 
 		<?php
 		$cloud_image_ready = class_exists( '\WPMind\Provider\WenpaiCloud' ) && \WPMind\Provider\WenpaiCloud::is_available();
+		$cloud_label       = $brand_copy['cloud_service'];
 		$default_img_label = __( '未设置', 'wpmind' );
 		if ( 'wenpai_cloud' === $default_image_provider ) {
-			$default_img_label = __( '文派心思官方算力', 'wpmind' );
+			$default_img_label = $cloud_label;
 		} elseif ( '' !== $default_image_provider && isset( $available_image_providers[ $default_image_provider ] ) ) {
 			$default_img_label = (string) $available_image_providers[ $default_image_provider ]['name'];
 		} elseif ( $cloud_image_ready ) {
-			$default_img_label = __( '文派心思官方算力（自动）', 'wpmind' );
+			$default_img_label = sprintf(
+				/* translators: %s: managed compute service label */
+				__( '%s（自动）', 'wpmind' ),
+				$cloud_label
+			);
 		}
 		Wenpai_Admin_UI::card_open(
 			[
@@ -693,8 +726,8 @@ use WPMind\Admin\SuiteIntegration;
 			<div class="field-ctl">
 				<select id="wpmind_default_image_provider" name="wpmind_default_image_provider">
 					<option value=""><?php esc_html_e( '自动按路由选择', 'wpmind' ); ?></option>
-					<?php if ( $cloud_image_ready || 'wenpai_cloud' === $default_image_provider ) : ?>
-						<option value="wenpai_cloud" <?php selected( $default_image_provider, 'wenpai_cloud' ); ?>><?php esc_html_e( '文派心思官方算力', 'wpmind' ); ?></option>
+					<?php if ( ( ! $whitelabel && $cloud_image_ready ) || 'wenpai_cloud' === $default_image_provider ) : ?>
+						<option value="wenpai_cloud" <?php selected( $default_image_provider, 'wenpai_cloud' ); ?>><?php echo esc_html( $cloud_label ); ?></option>
 					<?php endif; ?>
 					<?php
 					foreach ( $available_image_providers as $key => $provider ) :
@@ -732,7 +765,7 @@ use WPMind\Admin\SuiteIntegration;
 						'label'   => __( '保存图像设置', 'wpmind' ),
 						'type'    => 'submit',
 						'name'    => 'submit',
-						'variant' => 'secondary',
+						'variant' => 'primary',
 					],
 				],
 			]
@@ -741,22 +774,16 @@ use WPMind\Admin\SuiteIntegration;
 		?>
 	</form>
 
-	<?php
-	Wenpai_Admin_UI::savebar(
-		[
-			'form'         => 'wpmind-settings-form',
-			'message'      => __( '有未保存的服务配置更改', 'wpmind' ),
-			'submit_label' => __( '保存服务设置', 'wpmind' ),
-		]
-	);
-	Wenpai_Admin_UI::savebar(
-		[
-			'form'         => 'wpmind-image-settings-form',
-			'message'      => __( '有未保存的图像服务更改', 'wpmind' ),
-			'submit_label' => __( '保存图像设置', 'wpmind' ),
-		]
-	);
-	?>
+		<?php
+		Wenpai_Admin_UI::savebar(
+			[
+				'form'         => 'wpmind-image-settings-form',
+				'message'      => __( '有未保存的图像服务更改', 'wpmind' ),
+				'submit_label' => __( '保存图像设置', 'wpmind' ),
+			]
+		);
+		?>
+	<?php endif; ?>
 </div>
 	<?php
 } )();

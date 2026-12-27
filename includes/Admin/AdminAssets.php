@@ -151,7 +151,7 @@ final class AdminAssets {
 			);
 		}
 
-		if ( 'analytics' === $view ) {
+		if ( 'analytics' === $view || ( 'module' === $view && 'analytics' === $module ) ) {
 			wp_enqueue_script(
 				'wpmind-admin-analytics',
 				WPMIND_PLUGIN_URL . 'assets/js/admin-analytics.js',
@@ -163,7 +163,7 @@ final class AdminAssets {
 			wp_enqueue_script( 'chartjs' );
 		}
 
-		if ( 'analytics' === $view || ( 'module' === $view && 'cost-control' === $module ) ) {
+		if ( 'analytics' === $view || ( 'module' === $view && in_array( $module, [ 'cost-control', 'analytics' ], true ) ) ) {
 			wp_enqueue_script(
 				'wpmind-admin-budget',
 				WPMIND_PLUGIN_URL . 'assets/js/admin-budget.js',

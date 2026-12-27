@@ -52,10 +52,17 @@ final class NetworkAdminPage {
 			return;
 		}
 
+		$copy = class_exists( '\\WPMind\\Admin\\SuiteIntegration' )
+			? \WPMind\Admin\SuiteIntegration::brand_copy()
+			: [
+				'network_title' => __( '文派心思 · 文派多站点共享密钥池与额度账本', 'wpmind' ),
+				'network_menu'  => __( '文派心思多站点', 'wpmind' ),
+			];
+
 		add_submenu_page(
 			'settings.php',
-			__( '文派心思 · 文派多站点共享密钥池与额度账本', 'wpmind' ),
-			__( '文派心思多站点', 'wpmind' ),
+			$copy['network_title'],
+			$copy['network_menu'],
 			'manage_network_options',
 			self::MENU_SLUG,
 			[ self::class, 'render_page' ]
@@ -210,7 +217,14 @@ final class NetworkAdminPage {
 				'feedback_url' => '',
 				'whitelabel'   => false,
 			];
-		$whitelabel  = ! empty( $display['whitelabel'] );
+		$whitelabel  = ! empty( $display['whitelabel'] )
+			|| ( class_exists( '\WPMind\Admin\SuiteIntegration', false ) && \WPMind\Admin\SuiteIntegration::is_whitelabel_hidden() );
+		$brand_copy  = class_exists( '\WPMind\Admin\SuiteIntegration', false )
+			? \WPMind\Admin\SuiteIntegration::brand_copy()
+			: [
+				'multisite_name' => $whitelabel ? __( '多站点', 'wpmind' ) : __( '文派多站点', 'wpmind' ),
+				'passport'       => $whitelabel ? __( '托管账号', 'wpmind' ) : __( '文派通行证', 'wpmind' ),
+			];
 		$icon_svg    = static function ( string $name ): string {
 			return class_exists( 'Wenpai_Admin_Icons', false ) ? \Wenpai_Admin_Icons::svg( $name ) : '';
 		};
@@ -242,7 +256,11 @@ final class NetworkAdminPage {
 			}
 			\Wenpai_Admin_Shell::open( $shell_args );
 			\Wenpai_Admin_Shell::page_head(
-				__( '文派多站点策略', 'wpmind' ),
+				sprintf(
+					/* translators: %s: multisite label */
+					__( '%s策略', 'wpmind' ),
+					$brand_copy['multisite_name']
+				),
 				__( '统一管理共享密钥池、默认路由参数与子站月度额度。', 'wpmind' )
 			);
 		} else {
@@ -308,7 +326,17 @@ final class NetworkAdminPage {
 			);
 		}
 		self::render_switch_row( 'wpmind-net-allow-subsite', 'policy[allow_subsite_keys]', __( '允许子站自备密钥', 'wpmind' ), ! empty( $policy['allow_subsite_keys'] ), __( '仅适用于未锁定的服务商。', 'wpmind' ) );
-		self::render_switch_row( 'wpmind-net-subsite-header', 'policy[send_subsite_header]', __( '传递子站归因标识', 'wpmind' ), ! empty( $policy['send_subsite_header'] ), __( '向文派通行证算力通道附带子站归因标识，便于按子站统计消耗。', 'wpmind' ) );
+		self::render_switch_row(
+			'wpmind-net-subsite-header',
+			'policy[send_subsite_header]',
+			__( '传递子站归因标识', 'wpmind' ),
+			! empty( $policy['send_subsite_header'] ),
+			sprintf(
+				/* translators: %s: passport or hosted account label */
+				__( '向%s算力通道附带子站归因标识，便于按子站统计消耗。', 'wpmind' ),
+				$brand_copy['passport']
+			)
+		);
 		self::render_switch_row( 'wpmind-net-prevent-core', 'policy[prevent_core_prompt_on_exceeded]', __( '超额时拦截核心 AI 客户端', 'wpmind' ), ! empty( $policy['prevent_core_prompt_on_exceeded'] ), __( '触发超额阻断时同步拦截 WordPress 核心 AI 客户端调用。', 'wpmind' ) );
 		self::render_number_row( 'policy[network_monthly_limit_usd]', __( '全网月度总上限（USD）', 'wpmind' ), (float) $policy['network_monthly_limit_usd'], __( '填 0 表示不限制。', 'wpmind' ) );
 		self::render_number_row( 'policy[network_monthly_limit_cny]', __( '全网月度总上限（CNY）', 'wpmind' ), (float) $policy['network_monthly_limit_cny'], __( '填 0 表示不限制。', 'wpmind' ) );
@@ -337,7 +365,7 @@ final class NetworkAdminPage {
 				[
 					'title' => __( '网络共享密钥池', 'wpmind' ),
 					'tip'   => __( '密钥加密存储，子站只使用服务端通道且不可读取明文；留空表示保留原值。', 'wpmind' ),
-					'icon'  => 'key',
+					'icon'  => 'shield-check',
 				]
 			);
 		}

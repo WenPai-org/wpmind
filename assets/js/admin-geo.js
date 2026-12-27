@@ -21,7 +21,74 @@
 	 */
 	var GeoManager = {
 		init: function() {
+			this.initSectionTabs();
 			this.bindEvents();
+		},
+
+		parseSectionFromHref: function( href ) {
+			try {
+				var parsed = new URL( href, window.location.href );
+				return parsed.searchParams.get( 'section' ) || 'basics';
+			} catch ( err ) {
+				var m = String( href || '' ).match( /[?&]section=([^&#]+)/ );
+				return m ? decodeURIComponent( m[ 1 ] ) : 'basics';
+			}
+		},
+
+		initSectionTabs: function() {
+			var self = this;
+			var $links = $( '.wpmind-geo-panel .wpmind-geo-subnav a' );
+			if ( ! $links.length ) {
+				return;
+			}
+			$links.each( function() {
+				var $link = $( this );
+				var sec = self.parseSectionFromHref( $link.attr( 'href' ) || '' );
+				$link.attr( 'data-geo-section', sec );
+				$link.attr( 'aria-controls', 'wpmind-geo-section-' + sec );
+			} );
+			$links.on( 'click', function( e ) {
+				if ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || ( e.which && e.which > 1 ) ) {
+					return;
+				}
+				e.preventDefault();
+				var $link = $( this );
+				var sec = $link.attr( 'data-geo-section' ) || self.parseSectionFromHref( $link.attr( 'href' ) || '' );
+				self.switchSection( sec, $link.attr( 'href' ) || '' );
+			} );
+		},
+
+		switchSection: function( section, href ) {
+			var $panel = $( '.wpmind-geo-panel' );
+			$panel.find( '.wpmind-geo-subnav a' ).each( function() {
+				var $a = $( this );
+				var active = $a.attr( 'data-geo-section' ) === section;
+				$a.toggleClass( 'on', active );
+				if ( active ) {
+					$a.attr( 'aria-current', 'page' );
+				} else {
+					$a.removeAttr( 'aria-current' );
+				}
+			} );
+
+			$panel.children( '[data-wenpai-group]' ).each( function() {
+				var el = this;
+				var match = el.getAttribute( 'data-wenpai-group' ) === section;
+				el.hidden = ! match;
+				if ( match ) {
+					el.removeAttribute( 'data-wenpai-view-hidden' );
+				} else {
+					el.setAttribute( 'data-wenpai-view-hidden', '' );
+				}
+			} );
+
+			$panel.find( '[data-geo-guide]' ).each( function() {
+				this.hidden = this.getAttribute( 'data-geo-guide' ) !== section;
+			} );
+
+			if ( href && window.history && 'function' === typeof window.history.replaceState ) {
+				window.history.replaceState( null, '', href );
+			}
 		},
 
 		bindEvents: function() {
@@ -94,6 +161,11 @@
 				}
 			} );
 
+			if ( 'undefined' === typeof wpmindData ) {
+				Toast.error( '配置错误，请刷新页面后重试' );
+				return;
+			}
+
 			var geoOriginalHtml = $button.html();
 			$button.addClass( 'is-busy' ).text( '保存中…' ).prop( 'disabled', true );
 
@@ -111,8 +183,7 @@
 						Toast.success( 'GEO 设置已保存' );
 						setTimeout( function() {
 							$button.html( geoOriginalHtml ).prop( 'disabled', false );
-							location.reload();
-						}, 1000 );
+						}, 1200 );
 					} else {
 						$button.removeClass( 'is-busy' ).text( '保存失败' );
 						Toast.error( ( response.data && response.data.message ) || '保存失败' );

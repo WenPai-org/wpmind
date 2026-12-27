@@ -11,10 +11,13 @@ function card(page, id) {
 }
 
 /**
- * 模块卡片里的「设置」入口：只在模块启用且有 settings_tab 时渲染，
- * href 指向 ?page=wpmind&tab=module&module=<id>（templates/admin/views/modules.php）。
+ * 模块卡片里的「设置」入口：只在模块启用且有 settings_tab 时渲染。
+ * analytics 与 cost-control 统一指向 ?tab=analytics，其余指向 ?tab=module&module=<id>。
  */
 function moduleLink(page, id) {
+	if (id === 'analytics' || id === 'cost-control') {
+		return card(page, id).locator('a[href*="tab=analytics"]');
+	}
 	return card(page, id).locator(`a[href*="module=${id}"]`);
 }
 

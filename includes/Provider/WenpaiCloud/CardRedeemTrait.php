@@ -127,7 +127,7 @@ trait CardRedeemTrait {
 		if ( '' === $normalized ) {
 			return new \WP_Error(
 				'wpmind_invalid_card_code',
-				__( '卡密格式无效，请检查 WP-CASH / WP-GIFT / WP-PROMO 及 12 位 Crockford Base32 编码（不含字母 U）。', 'wpmind' )
+				__( '卡密格式无效，请检查前缀（WP-CASH / WP-GIFT / WP-PROMO），卡密应为 12 位数字和字母（不含字母 U）。', 'wpmind' )
 			);
 		}
 

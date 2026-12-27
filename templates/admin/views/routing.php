@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit();
 
 use WPMind\Admin\AdminIcons;
 use WPMind\Admin\AdminPage;
+use WPMind\Admin\SuiteIntegration;
 use WPMind\Failover\FailoverManager;
 use WPMind\Modules\CostControl\UsageTracker;
 use WPMind\Multisite\MultisiteStore;
@@ -65,17 +66,20 @@ use WPMind\Provider\EndpointRepository;
 		$recommended_model = '' !== $ep->default_model ? $ep->default_model : (string) ( $ep->models[0] ?? '' );
 	}
 
-	$strategy_items = [];
-	$strategy_desc  = '';
+	$brand_copy        = SuiteIntegration::brand_copy();
+	$strategy_items    = [];
+	$strategy_desc_map = [];
+	$strategy_desc     = '';
 	foreach ( $available_strategies as $strategy_name => $strategy_info ) {
-		$sname                    = (string) $strategy_name;
-		$strategy_items[ $sname ] = (string) ( $strategy_info['display_name'] ?? $sname );
+		$sname                       = (string) $strategy_name;
+		$strategy_items[ $sname ]    = (string) ( $strategy_info['display_name'] ?? $sname );
+		$strategy_desc_map[ $sname ] = (string) $strategy_info['description'];
 		if ( $sname === $current_strategy && ! empty( $strategy_info['description'] ) ) {
 			$strategy_desc = (string) $strategy_info['description'];
 		}
 	}
 	if ( '' === $strategy_desc ) {
-		$strategy_desc = __( '按当前策略自动计算权重；熔断中的服务会自动跳过。', 'wpmind' );
+		$strategy_desc = __( '按当前策略自动计算权重；异常暂停的服务会自动跳过。', 'wpmind' );
 	}
 
 	$status_pill = Wenpai_Admin_UI::pill_html(
@@ -87,7 +91,7 @@ use WPMind\Provider\EndpointRepository;
 
 	wpmind_page_head(
 		__( '智能路由', 'wpmind' ),
-		__( '策略、优先级与故障转移统一管理，熔断服务商自动跳过。', 'wpmind' ),
+		__( '策略、优先级与故障转移统一管理，异常暂停的服务商会自动跳过。', 'wpmind' ),
 		$status_pill
 	);
 
@@ -96,13 +100,23 @@ use WPMind\Provider\EndpointRepository;
 			'label' => __( 'AI 服务子导航', 'wpmind' ),
 			'items' => [
 				[
-					'label'   => __( '心思 AI', 'wpmind' ),
+					'label'   => $brand_copy['cloud_tab'],
 					'href'    => AdminPage::url( [ 'tab' => 'cloud' ] ),
 					'current' => false,
 				],
 				[
-					'label'   => __( '模型服务商', 'wpmind' ),
+					'label'   => __( '文本服务商', 'wpmind' ),
 					'href'    => AdminPage::url( [ 'tab' => 'services' ] ),
+					'current' => false,
+				],
+				[
+					'label'   => __( '图像生成', 'wpmind' ),
+					'href'    => AdminPage::url(
+						[
+							'tab' => 'services',
+							'sub' => 'image',
+						]
+					),
 					'current' => false,
 				],
 				[
@@ -147,7 +161,7 @@ use WPMind\Provider\EndpointRepository;
 					<?php
 					Wenpai_Admin_UI::seg_radio(
 						[
-							'name'     => 'routing_strategy',
+							'name'     => 'wpmind_routing_settings[strategy]',
 							'value'    => $current_strategy,
 							'items'    => $strategy_items,
 							'label'    => __( '路由策略', 'wpmind' ),
@@ -155,9 +169,11 @@ use WPMind\Provider\EndpointRepository;
 						]
 					);
 					?>
-					<p class="wenpai-field__desc"><?php echo esc_html( $strategy_desc ); ?></p>
+					<p class="wenpai-field__desc" id="wpmind-strategy-desc" data-strategy-descs="<?php echo esc_attr( (string) wp_json_encode( $strategy_desc_map ) ); ?>"><?php echo esc_html( $strategy_desc ); ?></p>
 				</div>
 			</div>
+			<input type="hidden" id="wpmind-routing-priority-dirty" name="wpmind_routing_settings[manual_priority_dirty]" value="0">
+			<input type="hidden" id="wpmind-routing-priority-csv" name="wpmind_routing_settings[manual_priority_csv]" value="">
 
 			<div class="wenpai-field wenpai-field--row field">
 				<div class="field-label"><label class="wenpai-field__label" for="wpmind_request_timeout"><?php esc_html_e( '请求超时', 'wpmind' ); ?></label><?php echo MultisiteUI::provenance_badge_html( 'wpmind_request_timeout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
@@ -190,7 +206,7 @@ use WPMind\Provider\EndpointRepository;
 			Wenpai_Admin_UI::card_foot(
 				[
 					'start'        => true,
-					'meta'         => __( '熔断器阈值：连续失败 5 次 / 恢复探测 60 秒。', 'wpmind' ),
+					'meta'         => __( '自动保护：连续报错 5 次后暂停该通道，将在 60 秒后自动重测。', 'wpmind' ),
 					'actions_html' => '<span class="wenpai-actions">'
 						. Wenpai_Admin_UI::button_html(
 							[
@@ -276,14 +292,14 @@ use WPMind\Provider\EndpointRepository;
 					if ( 'open' === $cb_state ) {
 						$side_str = Wenpai_Admin_UI::pill_html(
 							[
-								'text'  => __( '熔断中', 'wpmind' ),
+								'text'  => __( '已暂停', 'wpmind' ),
 								'state' => 'bad',
 							]
 						);
 					} elseif ( 'half_open' === $cb_state ) {
 						$side_str = Wenpai_Admin_UI::pill_html(
 							[
-								'text'  => __( '恢复中', 'wpmind' ),
+								'text'  => __( '自动重测中', 'wpmind' ),
 								'state' => 'warn',
 							]
 						);
@@ -311,7 +327,7 @@ use WPMind\Provider\EndpointRepository;
 		Wenpai_Admin_UI::card_foot(
 			[
 				'start' => true,
-				'meta'  => __( '熔断中的服务商会自动从转移链跳过，恢复后自动回切。', 'wpmind' ),
+				'meta'  => __( '已暂停的异常服务商会自动从转移链跳过，重测通过后自动恢复。', 'wpmind' ),
 			]
 		);
 		Wenpai_Admin_UI::card_close();
@@ -414,8 +430,8 @@ use WPMind\Provider\EndpointRepository;
 	}
 		$priority_foot_actions .= Wenpai_Admin_UI::button_html(
 			[
-				'label'   => __( '保存设置', 'wpmind' ),
-				'variant' => 'primary',
+				'label'   => __( '保存排序', 'wpmind' ),
+				'variant' => 'secondary',
 				'class'   => 'wpmind-save-priority',
 			]
 		);
@@ -424,11 +440,19 @@ use WPMind\Provider\EndpointRepository;
 		Wenpai_Admin_UI::card_foot(
 			[
 				'start'        => true,
-				'meta'         => __( '未配置 Key 的服务商不参与排序。', 'wpmind' ),
+				'meta'         => __( '未配置 Key 的服务商不参与排序；拖动后可点「保存排序」即时生效，或随上方参数一并保存。', 'wpmind' ),
 				'actions_html' => $priority_foot_actions,
 			]
 		);
 		Wenpai_Admin_UI::card_close();
+
+		Wenpai_Admin_UI::savebar(
+			[
+				'form'         => 'wpmind-routing-params-form',
+				'message'      => __( '有未保存的路由参数更改', 'wpmind' ),
+				'submit_label' => __( '保存参数', 'wpmind' ),
+			]
+		);
 	?>
 	</div>
 </div>

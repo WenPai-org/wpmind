@@ -30,9 +30,14 @@
 		bindEvents: function() {
 			var self = this;
 
-			// 策略选择（kit seg_radio 的 radio change 事件）
-			$( document ).on( 'change', 'input[name="routing_strategy"]', function() {
-				self.setStrategy( $( this ).val() );
+			// 策略段选与主表单统一保存，不再即时发 AJAX；切换时仅实时更新策略说明文本。
+			$( document ).on( 'change', 'input[name="wpmind_routing_settings[strategy]"]', function() {
+				self.updateStrategyDesc( $( this ).val() );
+			} );
+
+			// 监听排序列表变化，同步到路由参数表单隐藏域并通知 savebar，避免点击主保存丢失排序改动。
+			$( document ).on( 'change', '#wpmind-priority-order', function() {
+				self.syncPriorityIntoForm( true );
 			} );
 
 			// 刷新路由状态
@@ -56,6 +61,44 @@
 				e.preventDefault();
 				self.clearPriority();
 			} );
+		},
+
+		updateStrategyDesc: function( strategy ) {
+			var $desc = $( '#wpmind-strategy-desc' );
+			if ( ! $desc.length ) {
+				return;
+			}
+			var raw = $desc.attr( 'data-strategy-descs' );
+			if ( ! raw ) {
+				return;
+			}
+			try {
+				var map = JSON.parse( raw );
+				if ( map && map[ strategy ] ) {
+					$desc.text( String( map[ strategy ] ) );
+				}
+			} catch ( err ) {
+				// Ignore malformed JSON attribute.
+			}
+		},
+
+		syncPriorityIntoForm: function( dirty ) {
+			var $dirty = $( '#wpmind-routing-priority-dirty' );
+			var $csv = $( '#wpmind-routing-priority-csv' );
+			if ( ! $dirty.length || ! $csv.length ) {
+				return;
+			}
+			if ( dirty ) {
+				$dirty.val( '1' );
+				$csv.val( this.getPriorityOrder().join( ',' ) );
+			} else {
+				$dirty.val( '0' );
+				$csv.val( '' );
+			}
+			var el = $csv.get( 0 );
+			if ( el && 'function' === typeof Event ) {
+				el.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
 		},
 
 		getPriorityOrder: function() {
@@ -101,6 +144,7 @@
 				},
 				success: function( response ) {
 					if ( response.success ) {
+						self.syncPriorityIntoForm( false );
 						Toast.success( '优先级已保存' );
 						if ( ! $( '.wpmind-clear-priority' ).length ) {
 							var $clear = $( '<button type="button" class="btn btn-sm btn-ghost wpmind-clear-priority">清除优先级</button>' );
@@ -150,6 +194,7 @@
 				},
 				success: function( response ) {
 					if ( response.success ) {
+						self.syncPriorityIntoForm( false );
 						Toast.success( '手动优先级已清除' );
 						$( '.wpmind-clear-priority' ).remove();
 						$( '.wpmind-priority-badge' ).remove();

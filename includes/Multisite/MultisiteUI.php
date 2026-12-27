@@ -27,6 +27,9 @@ final class MultisiteUI {
 	 * @return array<string, array{label: string, group: string}>
 	 */
 	public static function lock_catalog(): array {
+		$copy = class_exists( '\\WPMind\\Admin\\SuiteIntegration' )
+			? \WPMind\Admin\SuiteIntegration::brand_copy()
+			: [ 'cloud_tab' => __( '心思 AI', 'wpmind' ) ];
 		return [
 			'wpmind_default_provider'         => [
 				'label' => __( '默认模型服务商', 'wpmind' ),
@@ -41,7 +44,11 @@ final class MultisiteUI {
 				'group' => __( '模型与路由', 'wpmind' ),
 			],
 			'wpmind_cloud_mode'               => [
-				'label' => __( '心思 AI 混用策略', 'wpmind' ),
+				'label' => sprintf(
+					/* translators: %s: cloud service tab label */
+					__( '%s 混用策略', 'wpmind' ),
+					$copy['cloud_tab']
+				),
 				'group' => __( '模型与路由', 'wpmind' ),
 			],
 			'wpmind_exact_cache_enabled'      => [
@@ -148,15 +155,26 @@ final class MultisiteUI {
 		if ( ! $is_network && ! NetworkPool::is_multisite_enabled() ) {
 			return;
 		}
+		$copy = class_exists( '\\WPMind\\Admin\\SuiteIntegration' )
+			? \WPMind\Admin\SuiteIntegration::brand_copy()
+			: [ 'multisite_name' => __( '文派多站点', 'wpmind' ) ];
 		$args = [
 			'scope' => $is_network ? 'network' : 'site',
 		];
 		if ( $is_network ) {
-			$args['title'] = __( '文派多站点全网默认策略', 'wpmind' );
-			$args['desc']  = __( '此处保存作为全网默认策略；勾选「锁定全网」的字段将禁止子站修改。', 'wpmind' );
+			$args['title'] = sprintf(
+				/* translators: %s: multisite label */
+				__( '%s全网默认策略', 'wpmind' ),
+				$copy['multisite_name']
+			);
+			$args['desc'] = __( '此处保存作为全网默认策略；勾选「锁定全网」的字段将禁止子站修改。', 'wpmind' );
 		} else {
-			$summary                 = self::provenance_summary( $keys );
-			$args['title']           = __( '当前子站配置（文派多站点）', 'wpmind' );
+			$summary       = self::provenance_summary( $keys );
+			$args['title'] = sprintf(
+				/* translators: %s: multisite label */
+				__( '当前子站配置（%s）', 'wpmind' ),
+				$copy['multisite_name']
+			);
 			$args['locked_count']    = $summary['locked'];
 			$args['inherited_count'] = $summary['inherited'];
 			$args['network_url']     = self::network_settings_url();
@@ -219,12 +237,26 @@ final class MultisiteUI {
 	 */
 	public static function render_hide_subsite_menu_row(): void {
 		$hidden = MultisiteStore::is_subsite_menu_hidden();
+		$copy   = class_exists( '\\WPMind\\Admin\\SuiteIntegration' )
+			? \WPMind\Admin\SuiteIntegration::brand_copy()
+			: [
+				'brand'          => __( '文派心思', 'wpmind' ),
+				'multisite_name' => __( '文派多站点', 'wpmind' ),
+			];
 		$args   = [
 			'name'    => '_wenpai_hide_subsite_menu',
 			'id'      => 'wpmind-hide-subsite-menu',
 			'checked' => $hidden,
-			'title'   => __( '对子站管理员隐藏文派心思后台菜单', 'wpmind' ),
-			'desc'    => __( '开启后子站管理员无法看到本插件菜单，文派多站点超级管理员仍可正常访问。', 'wpmind' ),
+			'title'   => sprintf(
+				/* translators: %s: brand name */
+				__( '对子站管理员隐藏%s后台菜单', 'wpmind' ),
+				$copy['brand']
+			),
+			'desc'    => sprintf(
+				/* translators: %s: multisite label */
+				__( '开启后子站管理员无法看到本插件菜单，%s超级管理员仍可正常访问。', 'wpmind' ),
+				$copy['multisite_name']
+			),
 		];
 
 		if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
@@ -253,7 +285,7 @@ final class MultisiteUI {
 				[
 					'title' => __( '全网默认参数与字段锁定', 'wpmind' ),
 					'tip'   => __( '勾选「锁定全网」后，子站后台对应字段将变为只读并继承此处设定。', 'wpmind' ),
-					'icon'  => 'sliders',
+					'icon'  => 'equalizer',
 				]
 			);
 		}
@@ -270,17 +302,22 @@ final class MultisiteUI {
 		}
 		echo '</select>' . self::lock_toggle_html( 'wpmind_default_provider' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
-		$strategy = (string) ( $net_raw['wpmind_routing_strategy'] ?? 'cost' );
+		$strategy_options = class_exists( '\\WPMind\\Routing\\IntelligentRouter' )
+			? \WPMind\Routing\IntelligentRouter::get_strategies()
+			: [
+				'balanced'      => __( '平衡策略', 'wpmind' ),
+				'performance'   => __( '性能优先', 'wpmind' ),
+				'economic'      => __( '经济策略', 'wpmind' ),
+				'load_balanced' => __( '负载均衡', 'wpmind' ),
+			];
+		$raw_strategy     = (string) ( $net_raw['wpmind_routing_strategy'] ?? 'balanced' );
+		$strategy         = class_exists( '\\WPMind\\Routing\\IntelligentRouter' )
+			? \WPMind\Routing\IntelligentRouter::normalize_strategy( $raw_strategy )
+			: ( isset( $strategy_options[ $raw_strategy ] ) ? $raw_strategy : 'balanced' );
 		echo '<div class="wenpai-field wenpai-field--row wenpai-field--center field"><div class="field-label"><label class="wenpai-field__label" for="wpmind-ms-strategy">' . esc_html__( '智能路由策略', 'wpmind' ) . '</label></div><div class="field-ctl"><div class="wenpai-row wenpai-row--tight"><select id="wpmind-ms-strategy" name="ms_defaults[wpmind_routing_strategy]">';
-		foreach ( [
-			'cost'         => __( '成本优先', 'wpmind' ),
-			'latency'      => __( '低延迟优先', 'wpmind' ),
-			'composite'    => __( '综合评分', 'wpmind' ),
-			'availability' => __( '高可用优先', 'wpmind' ),
-			'manual'       => __( '手动排序', 'wpmind' ),
-		] as $val => $label ) {
-			$sel = ( $strategy === $val ) ? ' selected="selected"' : '';
-			echo '<option value="' . esc_attr( $val ) . '"' . $sel . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		foreach ( $strategy_options as $val => $label ) {
+			$sel = ( $strategy === (string) $val ) ? ' selected="selected"' : '';
+			echo '<option value="' . esc_attr( (string) $val ) . '"' . $sel . '>' . esc_html( (string) $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</select>' . self::lock_toggle_html( 'wpmind_routing_strategy' ) . '</div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 

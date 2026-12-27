@@ -324,7 +324,7 @@ final class SuiteIntegrationTest extends TestCase {
 		}
 
 		$this->assertArrayHasKey( 'wp-china-yes', $by_slug );
-		$this->assertSame( '文派叶子（WPCY.COM）', $by_slug['wp-china-yes']['name'] );
+		$this->assertSame( '文派叶子', $by_slug['wp-china-yes']['name'] );
 		$this->assertSame( 'wpcy', $by_slug['wp-china-yes']['icon'] );
 		$this->assertSame( '已联动', $by_slug['wp-china-yes']['status'] );
 		$this->assertSame( 'ok', $by_slug['wp-china-yes']['status_tone'] );
@@ -419,7 +419,7 @@ final class SuiteIntegrationTest extends TestCase {
 		$this->assertIsString( $src );
 		$this->assertStringContainsString( "\$menu_url( 'wpcomments-settings' )", $src );
 		$this->assertStringNotContainsString( "\$menu_url( 'wpcomments' )", $src );
-		$this->assertStringContainsString( '文派品注（WPComments）', $src );
+		$this->assertStringContainsString( "'文派品注'", $src );
 		$this->assertStringNotContainsString( '文派评论', $src );
 
 		$overview = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/overview.php' );
@@ -437,8 +437,9 @@ final class SuiteIntegrationTest extends TestCase {
 	public function test_overview_empty_state_and_core_module_locked_badge(): void {
 		$overview = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/overview.php' );
 		$this->assertIsString( $overview );
-		$this->assertStringContainsString( "'text'   => __( '尚未配置模型服务商', 'wpmind' )", $overview );
-		$this->assertStringContainsString( "'action' => [", $overview );
+		$this->assertStringContainsString( "__( '开始配置 AI 服务', 'wpmind' )", $overview );
+		$this->assertStringContainsString( "'state'   => 'info'", $overview );
+		$this->assertStringNotContainsString( "'icon' => 'alert'", $overview );
 		$this->assertStringNotContainsString( "'label'   => __( '去配置', 'wpmind' )", $overview );
 
 		$modules = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/modules.php' );

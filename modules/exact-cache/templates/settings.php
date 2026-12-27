@@ -121,12 +121,12 @@ defined( 'ABSPATH' ) || exit;
 	<?php $wpmind_ec_ttl_locked = class_exists( '\WPMind\Multisite\MultisiteStore' ) && \WPMind\Multisite\MultisiteStore::is_key_locked( 'wpmind_exact_cache_default_ttl' ); ?>
 <div class="wenpai-field wenpai-field--row field<?php echo $wpmind_ec_ttl_locked ? ' is-disabled' : ''; ?>">
 	<div class="field-label">
-		<label class="wenpai-field__label" for="wpmind-cache-ttl"><?php esc_html_e( '默认 TTL（秒）', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_exact_cache_default_ttl' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		<label class="wenpai-field__label" for="wpmind-cache-ttl"><?php esc_html_e( '缓存保留时长（秒）', 'wpmind' ); ?></label><?php echo class_exists( '\WPMind\Multisite\MultisiteUI' ) ? \WPMind\Multisite\MultisiteUI::provenance_badge_html( 'wpmind_exact_cache_default_ttl' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php
 		$wpmind_ttl_tip = Wenpai_Admin_UI::tip_html(
 			[
 				'text'  => __( '0 表示永不过期，上限 86400 秒。', 'wpmind' ),
-				'label' => __( '查看「默认 TTL」说明', 'wpmind' ),
+				'label' => __( '查看「缓存保留时长」说明', 'wpmind' ),
 			]
 		);
 		echo $wpmind_ttl_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit.
@@ -143,7 +143,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php
 		$wpmind_max_tip = Wenpai_Admin_UI::tip_html(
 			[
-				'text'  => __( '超限时按 LRU 自动淘汰，范围 10–5000。', 'wpmind' ),
+				'text'  => __( '超出上限时优先清理最久未命中的缓存，范围 10–5000。', 'wpmind' ),
 				'label' => __( '查看「最大条目数」说明', 'wpmind' ),
 			]
 		);

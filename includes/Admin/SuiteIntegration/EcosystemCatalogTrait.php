@@ -88,7 +88,7 @@ trait EcosystemCatalogTrait {
 			] );
 			$items['wp-china-yes'] = [
 				'slug'         => 'wp-china-yes',
-				'name'         => __( '文派叶子（WPCY.COM）', 'wpmind' ),
+				'name'         => __( '文派叶子', 'wpmind' ),
 				'desc'         => __( '共享站点通行证、服务健康汇总与官方算力托管通道。', 'wpmind' ),
 				'feature'      => __( '生态中枢 / 积分托管', 'wpmind' ),
 				'icon'         => 'wpcy',
@@ -296,7 +296,7 @@ trait EcosystemCatalogTrait {
 			$icp_ok         = $icp_ai || $icp_stats['requests'] > 0;
 			$items['wpicp'] = [
 				'slug'         => 'wpicp',
-				'name'         => __( '文派备案（WPICP）', 'wpmind' ),
+				'name'         => __( '文派备案', 'wpmind' ),
 				'desc'         => $icp_ok
 					? __( '广告法极限词与合规复核已启用文派心思语义判定。', 'wpmind' )
 					: __( '已安装文派备案，开启合规语义复核后自动接入文派心思。', 'wpmind' ),
@@ -327,7 +327,7 @@ trait EcosystemCatalogTrait {
 			$cmt_ok              = ! empty( $cmt_opts['ai_enabled'] ) || $cmt_stats['requests'] > 0;
 			$items['wpcomments'] = [
 				'slug'         => 'wpcomments',
-				'name'         => __( '文派品注（WPComments）', 'wpmind' ),
+				'name'         => __( '文派品注', 'wpmind' ),
 				'desc'         => $cmt_ok
 					? __( '评论辅助回复与内容过滤已接入文派心思。', 'wpmind' )
 					: __( '已安装文派品注，开启评论 AI 辅助后自动接入文派心思。', 'wpmind' ),

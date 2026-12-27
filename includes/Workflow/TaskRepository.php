@@ -142,15 +142,22 @@ final class TaskRepository {
 		$summary = $this->decode_array( get_post_meta( $task_id, self::META_SUMMARY, true ) );
 		$items   = $this->normalize_items( $this->decode_list( get_post_meta( $task_id, self::META_ITEMS, true ) ) );
 
+		$created_gmt   = (string) $post->post_date_gmt;
+		$created_ts    = '' !== $created_gmt ? strtotime( $created_gmt . ' UTC' ) : false;
+		$created_local = false !== $created_ts
+			? ( function_exists( 'wp_date' ) ? wp_date( 'Y-m-d H:i', $created_ts ) : gmdate( 'Y-m-d H:i', $created_ts ) )
+			: $created_gmt;
+
 		return array(
-			'id'         => $task_id,
-			'type'       => '' !== $type ? $type : self::TYPE_ALT_BULK,
-			'status'     => '' !== $status ? $status : self::STATUS_DRAFT,
-			'created_at' => (string) $post->post_date_gmt,
-			'updated_at' => (string) ( $post->post_modified_gmt ?: $post->post_date_gmt ),
-			'created_by' => (int) $post->post_author,
-			'summary'    => $this->normalize_summary( $summary, $items ),
-			'items'      => $items,
+			'id'               => $task_id,
+			'type'             => '' !== $type ? $type : self::TYPE_ALT_BULK,
+			'status'           => '' !== $status ? $status : self::STATUS_DRAFT,
+			'created_at'       => $created_gmt,
+			'created_at_local' => $created_local,
+			'updated_at'       => (string) ( $post->post_modified_gmt ?: $post->post_date_gmt ),
+			'created_by'       => (int) $post->post_author,
+			'summary'          => $this->normalize_summary( $summary, $items ),
+			'items'            => $items,
 		);
 	}
 

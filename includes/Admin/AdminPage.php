@@ -291,7 +291,17 @@ final class AdminPage {
 			]
 		);
 
-		// 智能路由独立参数表单（仅保存超时与默认服务，避免覆盖端点列表）.
+		// 智能路由独立参数表单（统一保存策略、超时与默认服务，避免覆盖端点列表与手动排序）.
+		register_setting(
+			'wpmind_routing_settings',
+			'wpmind_routing_settings',
+			[
+				'type'              => 'array',
+				'sanitize_callback' => [ $this, 'sanitize_routing_settings' ],
+				'default'           => [ 'strategy' => 'balanced' ],
+			]
+		);
+
 		register_setting(
 			'wpmind_routing_settings',
 			'wpmind_request_timeout',
@@ -608,6 +618,51 @@ final class AdminPage {
 	}
 
 	/**
+	 * 清理智能路由设置（统一保存策略，保留既有 provider_priority 等字段，遵循多站点锁项）.
+	 *
+	 * @param mixed $input 提交数据.
+	 * @return array<string, mixed>
+	 */
+	public function sanitize_routing_settings( $input ): array {
+		$existing = get_option( 'wpmind_routing_settings', [] );
+		$merged   = is_array( $existing ) ? $existing : [];
+
+		if ( ! is_array( $input ) ) {
+			return $merged;
+		}
+
+		if ( isset( $input['strategy'] ) && is_scalar( $input['strategy'] ) ) {
+			$locked = class_exists( MultisiteStore::class ) && MultisiteStore::is_key_locked( 'wpmind_routing_strategy' );
+			if ( ! $locked ) {
+				$raw                = sanitize_key( (string) $input['strategy'] );
+				$merged['strategy'] = class_exists( '\\WPMind\\Routing\\IntelligentRouter' )
+					? \WPMind\Routing\IntelligentRouter::normalize_strategy( $raw )
+					: ( in_array( $raw, [ 'balanced', 'performance', 'economic', 'load_balanced' ], true ) ? $raw : 'balanced' );
+			}
+		}
+
+		// 若用户在同页同时拖动了优先级排序，随主表单一并提交以免整页刷新丢失排序。
+		if ( ! empty( $input['manual_priority_dirty'] ) && isset( $input['manual_priority_csv'] ) && is_string( $input['manual_priority_csv'] ) ) {
+			$items = array_values(
+				array_filter(
+					array_map( 'sanitize_key', explode( ',', $input['manual_priority_csv'] ) ),
+					static fn( string $id ): bool => '' !== $id
+				)
+			);
+			if ( [] !== $items ) {
+				$allowed = array_merge( [ WenpaiCloud::PROVIDER_ID ], ProviderDefinitions::ids() );
+				$clean   = array_values( array_intersect( $items, $allowed ) );
+				if ( [] !== $clean ) {
+					$merged['provider_priority'] = $clean;
+					update_option( 'wpmind_failover_order', $clean, false );
+				}
+			}
+		}
+
+		return $merged;
+	}
+
+	/**
 	 * 清理超时设置
 	 *
 	 * @param mixed $input 输入值
@@ -857,7 +912,7 @@ final class AdminPage {
 			return;
 		}
 
-		// 显示保存成功消息
+		// 显示保存成功消息.
 		settings_errors( 'wpmind_messages' );
 
 		$view = self::current_view();

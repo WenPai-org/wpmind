@@ -73,10 +73,10 @@ final class DemoCatalog {
 		$now   = time();
 
 		$presets = [
-			'empty'     => [ 0.0, 0, false, 0.0, 'alert', 'cost', '', 60, 'primary', 900, 0, 0, '', '' ],
-			'error'     => [ 188.40, 2940, true, 200.0, 'downgrade', 'availability', 'deepseek', 30, 'fallback', 600, 312, 198, 'warn', __( '演示故障态：主力模型通道触发熔断并自动降级，月度预算已达 94%（纯本地合成数据，无外部请求）。', 'wpmind' ) ],
-			'multisite' => [ 64.20, 1860, true, 300.0, 'downgrade', 'composite', 'deepseek', 45, 'primary', 900, 840, 210, '', '' ],
-			'demo'      => [ 38.40, 1420, true, 200.0, 'alert', 'cost', 'deepseek', 60, 'primary', 900, 612, 188, '', '' ],
+			'empty'     => [ 0.0, 0, false, 0.0, 'alert', 'balanced', '', 60, 'primary', 900, 0, 0, '', '' ],
+			'error'     => [ 188.40, 2940, true, 200.0, 'downgrade', 'performance', 'deepseek', 30, 'fallback', 600, 312, 198, 'warn', __( '演示故障态：主力模型通道因连续报错暂停并自动降级，月度预算已达 94%（纯本地合成数据，无外部请求）。', 'wpmind' ) ],
+			'multisite' => [ 64.20, 1860, true, 300.0, 'downgrade', 'balanced', 'deepseek', 45, 'primary', 900, 840, 210, '', '' ],
+			'demo'      => [ 38.40, 1420, true, 200.0, 'alert', 'economic', 'deepseek', 60, 'primary', 900, 612, 188, '', '' ],
 		];
 		$key     = isset( $presets[ $state ] ) ? $state : 'demo';
 		$p       = $presets[ $key ];
@@ -120,7 +120,7 @@ final class DemoCatalog {
 				[
 					'wpmind_default_provider'         => 'deepseek',
 					'wpmind_request_timeout'          => 45,
-					'wpmind_routing_strategy'         => 'composite',
+					'wpmind_routing_strategy'         => 'balanced',
 					'wpmind_budget_enforcement_mode'  => 'downgrade',
 					'wpmind_budget_monthly_limit_cny' => 300.0,
 				]

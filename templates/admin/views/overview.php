@@ -30,6 +30,8 @@ use WPMind\Routing\IntelligentRouter;
 	$month = class_exists( UsageTracker::class ) ? UsageTracker::get_month_stats() : [];
 
 	$cloud       = SuiteIntegration::cloud_status();
+	$brand_copy  = SuiteIntegration::brand_copy();
+	$whitelabel  = ! empty( $brand_copy['whitelabel'] );
 	$cloud_on    = ! empty( $cloud['enabled'] );
 	$cloud_bound = ! empty( $cloud['bound'] );
 	$cloud_ready = $cloud_on && $cloud_bound;
@@ -149,45 +151,49 @@ use WPMind\Routing\IntelligentRouter;
 		$map = [
 			'healthy'   => [ __( '正常', 'wpmind' ), 'ok' ],
 			'closed'    => [ __( '正常', 'wpmind' ), 'ok' ],
-			'half_open' => [ __( '恢复中', 'wpmind' ), 'warn' ],
-			'open'      => [ __( '熔断中', 'wpmind' ), 'bad' ],
+			'half_open' => [ __( '自动重测中', 'wpmind' ), 'warn' ],
+			'open'      => [ __( '已暂停', 'wpmind' ), 'bad' ],
 		];
 		return $map[ $state ] ?? [ $state, 'mute' ];
 	};
 
 	$unconfigured = 0 === $total_providers && ! $cloud_on;
 
-	// ---- next 提示条：仅异常或未配置时出现 ----
+	// ---- next 提示条：0 配置用中性引导，异常时给清晰说明 ----
 	$next = null;
 	if ( $unconfigured ) {
 		$next = [
-			'state'   => 'bad',
-			'icon'    => 'alert',
-			'title'   => __( '还没有配置 AI 服务', 'wpmind' ),
-			'desc'    => __( '开启文派心思官方算力（统一积分）或填入任意服务商 API Key 后即可使用。', 'wpmind' ),
+			'state'   => 'info',
+			'icon'    => 'sparkle',
+			'title'   => __( '开始配置 AI 服务', 'wpmind' ),
+			'desc'    => $whitelabel
+				? __( '接入托管算力或填写自有服务商 API Key 后，全站 AI 功能即可使用。', 'wpmind' )
+				: __( '连接文派通行证即可直接使用官方统一积分算力，也可填写自有服务商 API Key。', 'wpmind' ),
 			'actions' => [
 				[
-					'label'   => __( '开启心思 AI', 'wpmind' ),
+					'label'   => $whitelabel
+						? __( '配置托管算力', 'wpmind' )
+						: __( '连接文派通行证', 'wpmind' ),
 					'href'    => $cloud_url,
 					'variant' => 'primary',
 				],
 				[
-					'label'   => __( '自备 Key', 'wpmind' ),
+					'label'   => __( '填写自有 API Key', 'wpmind' ),
 					'href'    => $services_url,
-					'variant' => 'ghost',
+					'variant' => 'secondary',
 				],
 			],
 		];
 	} elseif ( $down > 0 ) {
 		$next = [
 			'state'   => 'bad',
-			'icon'    => 'alert',
+			'icon'    => 'error',
 			'title'   => sprintf(
-				/* translators: %d: open circuit breakers */
-				__( '%d 个 AI 服务熔断器已打开', 'wpmind' ),
+				/* translators: %d: paused channels */
+				__( '%d 个 AI 服务通道已暂停', 'wpmind' ),
 				$down
 			),
-			'desc'    => __( '路由已自动切换到可用备选，待冷却后自动进入恢复测试。', 'wpmind' ),
+			'desc'    => __( '部分通道因连续报错已暂停，将在 60 秒后自动重测；期间请求已自动切换到其他可用服务商。', 'wpmind' ),
 			'actions' => [
 				[
 					'label'   => __( '查看 AI 服务', 'wpmind' ),
@@ -206,11 +212,11 @@ use WPMind\Routing\IntelligentRouter;
 			'state'   => 'warn',
 			'icon'    => 'refresh',
 			'title'   => sprintf(
-				/* translators: %d: half-open circuit breakers */
-				__( '%d 个 AI 服务恢复探测中', 'wpmind' ),
+				/* translators: %d: recovering channels */
+				__( '%d 个 AI 服务通道正在自动重测', 'wpmind' ),
 				$testing
 			),
-			'desc'    => __( '熔断器半开状态：正在试探性请求恢复，成功后自动闭合。', 'wpmind' ),
+			'desc'    => __( '系统正在对暂停通道发起恢复重测，连通后将自动恢复正常路由。', 'wpmind' ),
 			'actions' => [
 				[
 					'label'   => __( '查看 AI 服务', 'wpmind' ),
@@ -239,109 +245,108 @@ use WPMind\Routing\IntelligentRouter;
 			Wenpai_Admin_UI::next( $next );
 		}
 
-		// ---- 1. 顶部四格带蓝图标统计条（内缩分隔线，1:1 还原 2026-11-16 原型） ----
-		$today_tokens   = (int) ( $today['input_tokens'] ?? 0 ) + (int) ( $today['output_tokens'] ?? 0 );
-		$today_tok_s    = class_exists( UsageTracker::class )
-			? UsageTracker::format_tokens( $today_tokens ) . ' tok'
-			: number_format_i18n( $today_tokens ) . ' tok';
-		$today_cost_usd = (float) ( $today['cost_usd'] ?? 0 );
-		$today_cost_cny = (float) ( $today['cost_cny'] ?? 0 );
-		if ( ( $today_cost_usd > 0 || $today_cost_cny > 0 ) && class_exists( UsageTracker::class ) ) {
-			$today_tok_s .= ' · ' . UsageTracker::format_cost_by_currency( $today_cost_usd, $today_cost_cny );
-		}
+		// ---- 1. 顶部四格带蓝图标统计条与 AI 服务动态（0 配置态隐藏空指标与空动态卡，保持首屏清爽） ----
+		if ( ! $unconfigured ) :
+			$today_tokens   = (int) ( $today['input_tokens'] ?? 0 ) + (int) ( $today['output_tokens'] ?? 0 );
+			$today_tok_s    = ( class_exists( UsageTracker::class )
+				? UsageTracker::format_tokens( $today_tokens )
+				: number_format_i18n( $today_tokens ) ) . ' ' . __( '词元', 'wpmind' );
+			$today_cost_usd = (float) ( $today['cost_usd'] ?? 0 );
+			$today_cost_cny = (float) ( $today['cost_cny'] ?? 0 );
+			if ( ( $today_cost_usd > 0 || $today_cost_cny > 0 ) && class_exists( UsageTracker::class ) ) {
+				$today_tok_s .= ' · ' . UsageTracker::format_cost_by_currency( $today_cost_usd, $today_cost_cny );
+			}
 
-		$health_total = $total_providers + ( $cloud_on ? 1 : 0 );
-		$health_ok    = $healthy + ( $cloud_ready ? 1 : 0 );
-		$health_unit  = $unconfigured
-			? __( '待配置', 'wpmind' )
-			: ( $down > 0
+			$health_total = $total_providers + ( $cloud_on ? 1 : 0 );
+			$health_ok    = $healthy + ( $cloud_ready ? 1 : 0 );
+			$health_unit  = $down > 0
 				? sprintf(
-					/* translators: %d: breaker count */
-					__( '在线 · %d 熔断', 'wpmind' ),
+					/* translators: %d: paused channel count */
+					__( '在线 · %d 已暂停', 'wpmind' ),
 					$down
 				)
-				: __( '全部在线', 'wpmind' ) );
+				: __( '全部在线', 'wpmind' );
 
-		$month_cost = class_exists( UsageTracker::class )
-			? UsageTracker::format_cost_by_currency( (float) ( $month['cost_usd'] ?? 0 ), (float) ( $month['cost_cny'] ?? 0 ) )
-			: '¥0.00';
-		$month_unit = '' !== $budget_pct_label
-			? $budget_pct_label
-			: sprintf(
-				/* translators: %s: monthly requests */
-				__( '%s 次调用', 'wpmind' ),
-				number_format_i18n( (int) ( $month['requests'] ?? 0 ) )
-			);
+			$month_cost = class_exists( UsageTracker::class )
+				? UsageTracker::format_cost_by_currency( (float) ( $month['cost_usd'] ?? 0 ), (float) ( $month['cost_cny'] ?? 0 ) )
+				: '¥0.00';
+			$month_unit = '' !== $budget_pct_label
+				? $budget_pct_label
+				: sprintf(
+					/* translators: %s: monthly requests */
+					__( '%s 次调用', 'wpmind' ),
+					number_format_i18n( (int) ( $month['requests'] ?? 0 ) )
+				);
 
-		if ( $cloud_on && null !== $cloud['credits_balance'] ) {
-			$fourth_icon  = 'sparkle';
-			$fourth_label = $unit_label;
-			$fourth_value = number_format_i18n( (int) $cloud['credits_balance'] );
-			$fourth_unit  = sprintf(
-				/* translators: %s: used credits this month */
-				__( '本月已用 %s', 'wpmind' ),
-				number_format_i18n( (int) ( $cloud['credits_used_month'] ?? 0 ) )
-			);
-		} else {
-			$fourth_icon  = 'database';
-			$fourth_label = __( '缓存命中率', 'wpmind' );
-			$fourth_value = $cache_enabled ? number_format_i18n( $cache_hit_rate, 1 ) . '%' : __( '未开启', 'wpmind' );
-			$fourth_unit  = $cache_enabled
-				? sprintf(
-					/* translators: 1: hit count, 2: total queries */
-					__( '%1$s / %2$s 查询', 'wpmind' ),
-					number_format_i18n( $cache_hits ),
-					number_format_i18n( $cache_total )
-				)
-				: __( '精确缓存', 'wpmind' );
-		}
-
-		$fourth_empty = false;
-		$stat_cells   = [
-			[
-				'icon'  => 'trend-up',
-				'label' => __( '今日请求', 'wpmind' ),
-				'value' => number_format_i18n( (int) ( $today['requests'] ?? 0 ) ),
-				'unit'  => $today_tok_s,
-			],
-			[
-				'icon'  => 'pulse',
-				'label' => __( 'AI 服务健康度', 'wpmind' ),
-				'value' => $health_ok . '/' . $health_total,
-				'unit'  => $health_unit,
-			],
-			[
-				'icon'  => 'dollar',
-				'label' => __( '本月费用', 'wpmind' ),
-				'value' => $month_cost,
-				'unit'  => $month_unit,
-			],
-			[
-				'icon'       => $fourth_icon,
-				'label'      => $fourth_label,
-				'value'      => $fourth_value,
-				'value_type' => ( $cloud_on && null !== $cloud['credits_balance'] ) || $cache_enabled ? '' : 'text',
-				'unit'       => $fourth_unit,
-				'empty'      => $fourth_empty,
-			],
-		];
-
-		$classify_ov_stat = static function ( array $cell ): array {
-			$raw = trim( (string) ( $cell['value'] ?? '' ) );
-			if ( ! empty( $cell['empty'] ) || '' === $raw || in_array( $raw, [ '—', '-', '--', '–' ], true ) ) {
-				return [ 'wpmind-ov__stat-v is-empty', '—' ];
+			$fourth_empty = false;
+			if ( $cloud_on && null !== $cloud['credits_balance'] ) {
+				$fourth_icon  = 'sparkle';
+				$fourth_label = $unit_label;
+				$fourth_value = number_format_i18n( (int) $cloud['credits_balance'] );
+				$fourth_unit  = sprintf(
+					/* translators: %s: used credits this month */
+					__( '本月已用 %s', 'wpmind' ),
+					number_format_i18n( (int) ( $cloud['credits_used_month'] ?? 0 ) )
+				);
+			} else {
+				$fourth_icon  = 'database';
+				$fourth_label = __( '缓存命中率', 'wpmind' );
+				$fourth_empty = ! $cache_enabled;
+				$fourth_value = $cache_enabled ? number_format_i18n( $cache_hit_rate, 1 ) . '%' : '—';
+				$fourth_unit  = $cache_enabled
+					? sprintf(
+						/* translators: 1: hit count, 2: total queries */
+						__( '%1$s / %2$s 查询', 'wpmind' ),
+						number_format_i18n( $cache_hits ),
+						number_format_i18n( $cache_total )
+					)
+					: __( '精确缓存未开启', 'wpmind' );
 			}
-			if ( 'text' === ( $cell['value_type'] ?? '' ) || 1 === preg_match( '/\p{Han}/u', $raw ) ) {
-				return [ 'wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text', $raw ];
-			}
-			if ( 1 === preg_match( '/^[+-]?0+(?:\.0+)?(?:\s*%|\s*ms|\s*s|\s*px)?$/i', $raw ) ) {
-				return [ 'wpmind-ov__stat-v is-zero', $raw ];
-			}
-			return [ 'wpmind-ov__stat-v', $raw ];
-		};
 
-		Wenpai_Admin_UI::card_open();
-	?>
+			$stat_cells = [
+				[
+					'icon'  => 'trend-up',
+					'label' => __( '今日请求', 'wpmind' ),
+					'value' => number_format_i18n( (int) ( $today['requests'] ?? 0 ) ),
+					'unit'  => $today_tok_s,
+				],
+				[
+					'icon'  => 'pulse',
+					'label' => __( 'AI 服务健康度', 'wpmind' ),
+					'value' => $health_ok . '/' . $health_total,
+					'unit'  => $health_unit,
+				],
+				[
+					'icon'  => 'dollar',
+					'label' => __( '本月费用', 'wpmind' ),
+					'value' => $month_cost,
+					'unit'  => $month_unit,
+				],
+				[
+					'icon'  => $fourth_icon,
+					'label' => $fourth_label,
+					'value' => $fourth_value,
+					'unit'  => $fourth_unit,
+					'empty' => $fourth_empty,
+				],
+			];
+
+			$classify_ov_stat = static function ( array $cell ): array {
+				$raw = trim( (string) ( $cell['value'] ?? '' ) );
+				if ( ! empty( $cell['empty'] ) || '' === $raw || in_array( $raw, [ '—', '-', '--', '–' ], true ) ) {
+					return [ 'wpmind-ov__stat-v is-empty', '—' ];
+				}
+				if ( 'text' === ( $cell['value_type'] ?? '' ) || 1 === preg_match( '/\p{Han}/u', $raw ) ) {
+					return [ 'wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text', $raw ];
+				}
+				if ( 1 === preg_match( '/^[+-]?0+(?:\.0+)?(?:\s*%|\s*ms|\s*s|\s*px)?$/i', $raw ) ) {
+					return [ 'wpmind-ov__stat-v is-zero', $raw ];
+				}
+				return [ 'wpmind-ov__stat-v', $raw ];
+			};
+
+			Wenpai_Admin_UI::card_open();
+			?>
 		<div class="wpmind-ov__stats">
 			<?php foreach ( $stat_cells as $cell ) : ?>
 				<?php list( $stat_val_class, $stat_display_val ) = $classify_ov_stat( $cell ); ?>
@@ -354,74 +359,59 @@ use WPMind\Routing\IntelligentRouter;
 				</div>
 			<?php endforeach; ?>
 		</div>
-		<?php
-		Wenpai_Admin_UI::card_close();
+			<?php
+			Wenpai_Admin_UI::card_close();
 
-		// ---- 2. 主卡：AI 服务动态（蓝底 sparkle 图标 + 路由摘要 + 竖分隔双栏） ----
-		$sub_parts = [];
-		if ( '' !== $default_provider_name ) {
+			// ---- 2. 主卡：AI 服务动态（蓝底 sparkle 图标 + 路由摘要 + 竖分隔双栏） ----
+			$sub_parts = [];
+			if ( '' !== $default_provider_name ) {
+				$sub_parts[] = sprintf(
+					/* translators: %s: default provider name */
+					__( '默认：%s', 'wpmind' ),
+					$default_provider_name
+				);
+			}
+			if ( '' !== $strategy_label ) {
+				$sub_parts[] = sprintf(
+					/* translators: %s: routing strategy name */
+					__( '智能路由：%s', 'wpmind' ),
+					$strategy_label
+				);
+			}
 			$sub_parts[] = sprintf(
-				/* translators: %s: default provider name */
-				__( '默认：%s', 'wpmind' ),
-				$default_provider_name
+				/* translators: 1: healthy providers, 2: total providers */
+				__( '%1$d/%2$d 服务商在线', 'wpmind' ),
+				$health_ok,
+				$health_total
 			);
-		}
-		if ( '' !== $strategy_label ) {
-			$sub_parts[] = sprintf(
-				/* translators: %s: routing strategy name */
-				__( '智能路由：%s', 'wpmind' ),
-				$strategy_label
-			);
-		}
-		$sub_parts[] = sprintf(
-			/* translators: 1: healthy providers, 2: total providers */
-			__( '%1$d/%2$d 服务商在线', 'wpmind' ),
-			$health_ok,
-			$health_total
-		);
 
-		Wenpai_Admin_UI::card_open(
-			[
-				'class'             => 'wpmind-ov__card',
-				'title'             => __( 'AI 服务动态', 'wpmind' ),
-				'sub'               => implode( ' · ', $sub_parts ),
-				'icon'              => 'sparkle',
-				'state'             => 'accent',
-				'head_actions_html' => Wenpai_Admin_UI::button_html(
-					[
-						'label'   => __( '管理服务', 'wpmind' ),
-						'href'    => $services_url,
-						'variant' => 'ghost',
-					]
-				),
-			]
-		);
-		?>
+			Wenpai_Admin_UI::card_open(
+				[
+					'class'             => 'wpmind-ov__card',
+					'title'             => __( 'AI 服务动态', 'wpmind' ),
+					'sub'               => implode( ' · ', $sub_parts ),
+					'icon'              => 'sparkle',
+					'state'             => 'accent',
+					'head_actions_html' => Wenpai_Admin_UI::button_html(
+						[
+							'label'   => __( '管理服务', 'wpmind' ),
+							'href'    => $services_url,
+							'variant' => 'ghost',
+						]
+					),
+				]
+			);
+			?>
 		<div class="wpmind-ov__split">
 			<div class="wpmind-ov__col">
 				<div class="wpmind-ov__colhead">
 					<?php echo AdminIcons::svg( 'pulse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 					<span><?php esc_html_e( '模型服务商健康', 'wpmind' ); ?></span>
 				</div>
-				<?php
-				if ( $unconfigured ) {
-					Wenpai_Admin_UI::empty_state(
-						[
-							'text'   => __( '尚未配置模型服务商', 'wpmind' ),
-							'meta'   => __( '开启文派心思官方算力或添加服务商 API Key 后，这里会显示实时健康状态。', 'wpmind' ),
-							'action' => [
-								'label'   => __( '配置 AI 服务', 'wpmind' ),
-								'href'    => $services_url,
-								'variant' => 'secondary',
-							],
-						]
-					);
-				} else {
-					echo '<div class="wpmind-ov__health">';
-					$shown_pids = [];
+				<div class="wpmind-ov__health">
+					<?php
 					if ( $cloud_on ) {
-						$shown_pids[] = 'wenpai_cloud';
-						$cloud_desc   = $cloud_bound
+						$cloud_desc = $cloud_bound
 							? ( null !== $cloud['credits_balance']
 								? sprintf(
 									/* translators: 1: balance, 2: unit */
@@ -430,7 +420,11 @@ use WPMind\Routing\IntelligentRouter;
 									$unit_label
 								)
 								: __( '站点已绑定 · 等待首次同步余额', 'wpmind' ) )
-							: __( '尚未绑定文派通行证', 'wpmind' );
+							: sprintf(
+								/* translators: %s: passport or hosted account label */
+								__( '尚未绑定%s', 'wpmind' ),
+								$brand_copy['passport']
+							);
 						$cloud_pill = Wenpai_Admin_UI::pill_html(
 							[
 								'text'  => $cloud_bound ? __( '已连接', 'wpmind' ) : __( '待绑定', 'wpmind' ),
@@ -439,13 +433,12 @@ use WPMind\Routing\IntelligentRouter;
 						);
 						echo '<div class="wpmind-ov__hrow">';
 						echo '<span class="wpmind-ov__avatar">' . $provider_logo( 'wenpai_cloud', 16 ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped img/SVG.
-						echo '<div class="wpmind-ov__hmain"><div class="wpmind-ov__htitle">' . esc_html__( '文派心思官方算力', 'wpmind' ) . '</div><div class="wpmind-ov__hdesc">' . esc_html( $cloud_desc ) . '</div></div>';
+						echo '<div class="wpmind-ov__hmain"><div class="wpmind-ov__htitle">' . esc_html( $brand_copy['cloud_service'] ) . '</div><div class="wpmind-ov__hdesc">' . esc_html( $cloud_desc ) . '</div></div>';
 						echo $cloud_pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped.
 						echo '</div>';
 					}
 					foreach ( $providers as $pid => $p ) {
 						$pid                        = (string) $pid;
-						$shown_pids[]               = $pid;
 						$state                      = (string) ( $p['state'] ?? 'unknown' );
 						[ $pill_text, $pill_state ] = $state_pill( $state );
 
@@ -465,7 +458,7 @@ use WPMind\Routing\IntelligentRouter;
 						if ( ! empty( $p['recovery_in'] ) && ( 'half_open' === $state || 'open' === $state ) ) {
 							$desc_bits[] = sprintf(
 								/* translators: %s: recovery time */
-								__( '%s 后恢复测试', 'wpmind' ),
+								__( '%s 后自动重测', 'wpmind' ),
 								(string) $p['recovery_in']
 							);
 						} elseif ( $pid === $default_provider && ( 'healthy' === $state || 'closed' === $state ) ) {
@@ -494,40 +487,8 @@ use WPMind\Routing\IntelligentRouter;
 						echo $row_pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped.
 						echo '</div>';
 					}
-
-					// 已启用端点少于 4 个时，按 2026-11-16 原型补齐常用未启用备选行以平衡双栏高度.
-					if ( count( $shown_pids ) < 4 && ! empty( $endpoints_map ) ) {
-						$popular_order = [ 'deepseek', 'qwen', 'openai', 'zhipu', 'anthropic', 'google' ];
-						foreach ( $popular_order as $cand ) {
-							if ( count( $shown_pids ) >= 4 ) {
-								break;
-							}
-							if ( in_array( $cand, $shown_pids, true ) || ! isset( $endpoints_map[ $cand ] ) ) {
-								continue;
-							}
-							$ep           = $endpoints_map[ $cand ];
-							$shown_pids[] = $cand;
-							$ep_model     = '' !== $ep->default_model ? $ep->default_model : (string) ( $ep->models[0] ?? '' );
-							$desc_str     = '' !== $ep_model
-								? $ep_model . ' · ' . __( '未配置 API Key', 'wpmind' )
-								: __( '未配置 API Key', 'wpmind' );
-							$pname        = class_exists( UsageTracker::class ) ? UsageTracker::get_provider_display_name( $cand ) : $cand;
-							$off_pill     = Wenpai_Admin_UI::pill_html(
-								[
-									'text'  => __( '未启用', 'wpmind' ),
-									'state' => 'warn',
-								]
-							);
-							echo '<div class="wpmind-ov__hrow">';
-							echo '<span class="wpmind-ov__avatar">' . $provider_logo( $cand, 16 ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped img/SVG.
-							echo '<div class="wpmind-ov__hmain"><div class="wpmind-ov__htitle">' . esc_html( $pname ) . '</div><div class="wpmind-ov__hdesc">' . esc_html( $desc_str ) . '</div></div>';
-							echo $off_pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped.
-							echo '</div>';
-						}
-					}
-					echo '</div>';
-				}
-				?>
+					?>
+				</div>
 			</div>
 			<div class="wpmind-ov__col wpmind-ov__col--right">
 				<div class="wpmind-ov__colhead">
@@ -585,13 +546,13 @@ use WPMind\Routing\IntelligentRouter;
 							);
 							echo $err_pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit-escaped.
 						} elseif ( $cached ) {
-							echo '<span>' . esc_html__( 'cache 命中', 'wpmind' ) . '</span>';
+							echo '<span>' . esc_html__( '缓存命中', 'wpmind' ) . '</span>';
 							if ( '' !== $lat_str ) {
 								echo '<span>' . esc_html( $lat_str ) . '</span>';
 							}
 						} else {
 							if ( ! $is_image || $tokens > 0 ) {
-								echo '<span>' . esc_html( $tok_str . ' tok' ) . '</span>';
+								echo '<span>' . esc_html( $tok_str . ' ' . __( '词元', 'wpmind' ) ) . '</span>';
 							}
 							if ( '' !== $lat_str ) {
 								echo '<span>' . esc_html( $lat_str ) . '</span>';
@@ -605,8 +566,9 @@ use WPMind\Routing\IntelligentRouter;
 				?>
 			</div>
 		</div>
-		<?php
-		Wenpai_Admin_UI::card_close();
+			<?php
+			Wenpai_Admin_UI::card_close();
+		endif;
 
 		// ---- 3. 底部单行卡级折叠：模块健康 ----
 		$mod_icon_map = [
@@ -670,8 +632,23 @@ use WPMind\Routing\IntelligentRouter;
 		);
 
 		// 有实际跨插件调用时，补充同形态折叠卡展示生态插件调用.
-		if ( ! empty( $context_stats ) ) {
-			$plugin_labels = [
+	if ( ! empty( $context_stats ) ) {
+		$plugin_labels = $whitelabel
+			? [
+				'wpslug'      => __( '别名转换插件', 'wpmind' ),
+				'bisheng'     => __( '页面编辑器插件', 'wpmind' ),
+				'wpicp'       => __( '合规检测插件', 'wpmind' ),
+				'wpdocs'      => __( '站点文档插件', 'wpmind' ),
+				'wpsss'       => __( '对象存储插件', 'wpmind' ),
+				'wpcomments'  => __( '评论辅助插件', 'wpmind' ),
+				'api-gateway' => __( '外部 API 网关', 'wpmind' ),
+				'wpmind'      => sprintf(
+					/* translators: %s: brand name */
+					__( '%s内置模块', 'wpmind' ),
+					$brand_copy['brand']
+				),
+			]
+			: [
 				'wpslug'      => __( '文派素格', 'wpmind' ),
 				'bisheng'     => __( '笔笙编辑器', 'wpmind' ),
 				'wpicp'       => __( '文派备案', 'wpmind' ),
@@ -681,88 +658,90 @@ use WPMind\Routing\IntelligentRouter;
 				'api-gateway' => __( '外部 API 网关', 'wpmind' ),
 				'wpmind'      => __( '文派心思内置模块', 'wpmind' ),
 			];
-			$by_caller     = [];
-			$caller_total  = 0;
-			foreach ( $context_stats as $ctx_key => $ctx_row ) {
-				$caller = (string) ( $ctx_row['caller_plugin'] ?? '' );
-				if ( '' === $caller ) {
-					$caller = '' !== (string) $ctx_key ? (string) $ctx_key : 'wpmind';
-				}
-				if ( ! isset( $by_caller[ $caller ] ) ) {
-					$by_caller[ $caller ] = [
-						'requests' => 0,
-						'tokens'   => 0,
-						'credits'  => 0,
-					];
-				}
-				$req                               = (int) ( $ctx_row['requests'] ?? 0 );
-				$caller_total                     += $req;
-				$by_caller[ $caller ]['requests'] += $req;
-				$by_caller[ $caller ]['tokens']   += (int) ( $ctx_row['input_tokens'] ?? 0 ) + (int) ( $ctx_row['output_tokens'] ?? 0 );
-				$by_caller[ $caller ]['credits']  += (int) ( $ctx_row['credits'] ?? 0 );
+		$by_caller     = [];
+		$caller_total  = 0;
+		foreach ( $context_stats as $ctx_key => $ctx_row ) {
+			$caller = (string) ( $ctx_row['caller_plugin'] ?? '' );
+			if ( '' === $caller ) {
+				$caller = '' !== (string) $ctx_key ? (string) $ctx_key : 'wpmind';
 			}
-			uasort( $by_caller, static fn( $a, $b ) => $b['requests'] <=> $a['requests'] );
+			if ( ! isset( $by_caller[ $caller ] ) ) {
+				$by_caller[ $caller ] = [
+					'requests' => 0,
+					'tokens'   => 0,
+					'credits'  => 0,
+				];
+			}
+			$req                               = (int) ( $ctx_row['requests'] ?? 0 );
+			$caller_total                     += $req;
+			$by_caller[ $caller ]['requests'] += $req;
+			$by_caller[ $caller ]['tokens']   += (int) ( $ctx_row['input_tokens'] ?? 0 ) + (int) ( $ctx_row['output_tokens'] ?? 0 );
+			$by_caller[ $caller ]['credits']  += (int) ( $ctx_row['credits'] ?? 0 );
+		}
+		uasort( $by_caller, static fn( $a, $b ) => $b['requests'] <=> $a['requests'] );
 
-			$eco_rows_html = '';
-			foreach ( array_slice( $by_caller, 0, 8, true ) as $caller_slug => $agg ) {
-				$tok_fmt    = class_exists( UsageTracker::class )
-					? UsageTracker::format_tokens( (int) $agg['tokens'] )
-					: number_format_i18n( (int) $agg['tokens'] );
-				$desc_parts = [ $tok_fmt . ' tok' ];
-				if ( (int) $agg['credits'] > 0 ) {
-					$desc_parts[] = sprintf(
-						/* translators: 1: credits count, 2: credits unit label */
-						__( '%1$s %2$s', 'wpmind' ),
-						number_format_i18n( (int) $agg['credits'] ),
-						$unit_label
-					);
-				}
-				$eco_rows_html .= Wenpai_Admin_UI::row_html(
-					[
-						'icon_html' => AdminIcons::svg( 'modules' ),
-						'title'     => $plugin_labels[ $caller_slug ] ?? $caller_slug,
-						'desc'      => implode( ' · ', $desc_parts ),
-						'pill'      => [
-							'text'  => sprintf(
-								/* translators: %s: request count */
-								__( '%s 次', 'wpmind' ),
-								number_format_i18n( (int) $agg['requests'] )
-							),
-							'state' => 'ok',
-						],
-					]
+		$eco_rows_html = '';
+		foreach ( array_slice( $by_caller, 0, 8, true ) as $caller_slug => $agg ) {
+			$tok_fmt    = class_exists( UsageTracker::class )
+				? UsageTracker::format_tokens( (int) $agg['tokens'] )
+				: number_format_i18n( (int) $agg['tokens'] );
+			$desc_parts = [ $tok_fmt . ' ' . __( '词元', 'wpmind' ) ];
+			if ( (int) $agg['credits'] > 0 ) {
+				$desc_parts[] = sprintf(
+					/* translators: 1: credits count, 2: credits unit label */
+					__( '%1$s %2$s', 'wpmind' ),
+					number_format_i18n( (int) $agg['credits'] ),
+					$unit_label
 				);
 			}
-
-			Wenpai_Admin_UI::disclosure(
+			$eco_rows_html .= Wenpai_Admin_UI::row_html(
 				[
-					'icon'         => 'plug',
-					'title'        => __( '生态插件调用', 'wpmind' ),
-					'meta'         => sprintf(
-						/* translators: 1: caller count, 2: total requests */
-						__( '%1$d 个来源 · 累计 %2$s 次', 'wpmind' ),
-						count( $by_caller ),
-						number_format_i18n( $caller_total )
-					),
-					'body_html'    => '<div>' . $eco_rows_html . '</div>',
-					'note'         => __( '全站插件统一经文派心思公共接口调用，共用路由与预算。', 'wpmind' ),
-					'control_html' => Wenpai_Admin_UI::button_html(
-						[
-							'label'   => __( '查看分析', 'wpmind' ),
-							'href'    => $analytics_url,
-							'variant' => 'ghost',
-						]
-					) . Wenpai_Admin_UI::button_html(
-						[
-							'label'   => __( '任务记录', 'wpmind' ),
-							'href'    => $workflow_url,
-							'variant' => 'ghost',
-						]
-					),
+					'icon_html' => AdminIcons::svg( 'modules' ),
+					'title'     => $plugin_labels[ $caller_slug ] ?? $caller_slug,
+					'desc'      => implode( ' · ', $desc_parts ),
+					'pill'      => [
+						'text'  => sprintf(
+							/* translators: %s: request count */
+							__( '%s 次', 'wpmind' ),
+							number_format_i18n( (int) $agg['requests'] )
+						),
+						'state' => 'ok',
+					],
 				]
 			);
 		}
-		?>
+
+		Wenpai_Admin_UI::disclosure(
+			[
+				'icon'         => 'plug',
+				'title'        => __( '生态插件调用', 'wpmind' ),
+				'meta'         => sprintf(
+					/* translators: 1: caller count, 2: total requests */
+					__( '%1$d 个来源 · 累计 %2$s 次', 'wpmind' ),
+					count( $by_caller ),
+					number_format_i18n( $caller_total )
+				),
+				'body_html'    => '<div>' . $eco_rows_html . '</div>',
+				'note'         => $whitelabel
+					? __( '全站插件统一经公共接口调用，共用路由与预算。', 'wpmind' )
+					: __( '全站插件统一经文派心思公共接口调用，共用路由与预算。', 'wpmind' ),
+				'control_html' => Wenpai_Admin_UI::button_html(
+					[
+						'label'   => __( '查看分析', 'wpmind' ),
+						'href'    => $analytics_url,
+						'variant' => 'ghost',
+					]
+				) . Wenpai_Admin_UI::button_html(
+					[
+						'label'   => __( '任务记录', 'wpmind' ),
+						'href'    => $workflow_url,
+						'variant' => 'ghost',
+					]
+				),
+			]
+		);
+	}
+	?>
 	</div>
 	<?php
 } )();

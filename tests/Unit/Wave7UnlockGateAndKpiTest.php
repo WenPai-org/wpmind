@@ -106,19 +106,17 @@ final class Wave7UnlockGateAndKpiTest extends TestCase {
 		$this->assertIsInt( $gate_pos );
 		$this->assertGreaterThan( $form_pos, $gate_pos, 'unlock_gate should render below main settings form' );
 
-		// Bound state renders KPI strip with text & zero classes and zero bare em-dash cells.
+		// Bound state renders silent numeric KPI strip (zero Chinese enum words in big stat values).
 		$GLOBALS['wpmind_test_options']['wpmind_cloud_token'] = 'wpm_test_token_123456';
-		$html                                                      = $this->renderCloudView();
+		$html                                                 = $this->renderCloudView();
 
-		// Gateway Chinese enum ("国内直连") is downgraded to 16px text class.
+		// Unsynced balance and unset monthly limit render muted empty em-dash class.
 		$this->assertMatchesRegularExpression(
-			'/<div class="wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text"><span id="wpmind-cloud-stat-gateway">国内直连<\/span>/',
+			'/<div class="wpmind-ov__stat-v is-empty"><span id="wpmind-cloud-stat-balance">—<\/span>/',
 			$html
 		);
-
-		// Bound site passport renders semantic text without bare em-dash.
 		$this->assertMatchesRegularExpression(
-			'/<div class="wpmind-ov__stat-v wpmind-ov__stat-v--text wenpai-stat__val--text"><span id="wpmind-cloud-stat-site">已连接<\/span>/',
+			'/<div class="wpmind-ov__stat-v is-empty"><span id="wpmind-cloud-stat-limit">—<\/span>/',
 			$html
 		);
 
@@ -127,6 +125,10 @@ final class Wave7UnlockGateAndKpiTest extends TestCase {
 			'/<div class="wpmind-ov__stat-v is-zero"><span id="wpmind-cloud-stat-used">0<\/span>/',
 			$html
 		);
+
+		// No Chinese words inside big numeric stat values.
+		$this->assertStringNotContainsString( 'wpmind-cloud-stat-gateway', $html );
+		$this->assertStringNotContainsString( 'wpmind-cloud-stat-site', $html );
 	}
 
 	public function test_api_gateway_rpm_splits_unit_and_geo_markdown_feed_uses_empty_state(): void {

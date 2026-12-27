@@ -122,7 +122,15 @@ use WPMind\Modules\CostControl\UsageTracker;
 				'class'        => 'wpmind-module-item is-enabled',
 				'attrs'        => [ 'data-module-card' => $mod_id ],
 			];
-			if ( ! empty( $mod['settings_tab'] ) ) {
+			if ( 'cost-control' === $mod_id ) {
+				$item['action_label']   = __( '预算与用量', 'wpmind' );
+				$item['action_url']     = AdminPage::url( [ 'tab' => 'analytics' ] );
+				$item['action_variant'] = 'ghost';
+			} elseif ( 'analytics' === $mod_id ) {
+				$item['action_label']   = __( '查看分析', 'wpmind' );
+				$item['action_url']     = AdminPage::url( [ 'tab' => 'analytics' ] );
+				$item['action_variant'] = 'ghost';
+			} elseif ( ! empty( $mod['settings_tab'] ) ) {
 				$item['action_label']   = __( '配置', 'wpmind' );
 				$item['action_url']     = AdminPage::url(
 					[
@@ -130,14 +138,6 @@ use WPMind\Modules\CostControl\UsageTracker;
 						'module' => $mod_id,
 					]
 				);
-				$item['action_variant'] = 'ghost';
-			} elseif ( 'cost-control' === $mod_id ) {
-				$item['action_label']   = __( '预算与用量', 'wpmind' );
-				$item['action_url']     = AdminPage::url( [ 'tab' => 'analytics' ] );
-				$item['action_variant'] = 'ghost';
-			} elseif ( 'analytics' === $mod_id ) {
-				$item['action_label']   = __( '查看分析', 'wpmind' );
-				$item['action_url']     = AdminPage::url( [ 'tab' => 'analytics' ] );
 				$item['action_variant'] = 'ghost';
 			}
 			$grid_items[] = $item;
@@ -266,7 +266,7 @@ use WPMind\Modules\CostControl\UsageTracker;
 					: number_format_i18n( $eco['tokens'] );
 				$desc_parts[] = sprintf(
 					/* translators: 1: request count, 2: token count */
-					__( '累计 %1$s 次调用 · %2$s tok', 'wpmind' ),
+					__( '累计 %1$s 次调用 · %2$s 词元', 'wpmind' ),
 					number_format_i18n( $eco['requests'] ),
 					$tok_fmt
 				);
@@ -318,7 +318,9 @@ use WPMind\Modules\CostControl\UsageTracker;
 	Wenpai_Admin_UI::card_foot(
 		[
 			'start' => true,
-			'meta'  => __( '生态插件共用当前站点的服务商路由、预算与统一积分账本。', 'wpmind' ),
+			'meta'  => $whitelabel
+				? __( '已联动插件共用当前站点的服务商路由与预算设置。', 'wpmind' )
+				: __( '生态插件共用当前站点的服务商路由、预算与统一积分账本。', 'wpmind' ),
 		]
 	);
 	Wenpai_Admin_UI::card_close();

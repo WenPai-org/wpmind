@@ -40,10 +40,12 @@
 
 			if ( 'password' === $target.attr( 'type' ) ) {
 				$target.attr( 'type', 'text' );
+				$button.attr( 'aria-pressed', 'true' ).attr( 'aria-label', '隐藏密钥' );
 				$button.find( '.wpmind-key__eye-on, .wpmind-eye-on' ).prop( 'hidden', true );
 				$button.find( '.wpmind-key__eye-off, .wpmind-eye-off' ).prop( 'hidden', false );
 			} else {
 				$target.attr( 'type', 'password' );
+				$button.attr( 'aria-pressed', 'false' ).attr( 'aria-label', '显示密钥' );
 				$button.find( '.wpmind-key__eye-on, .wpmind-eye-on' ).prop( 'hidden', false );
 				$button.find( '.wpmind-key__eye-off, .wpmind-eye-off' ).prop( 'hidden', true );
 			}
@@ -149,6 +151,10 @@
 			var $button = $( this );
 			var provider = $button.data( 'provider' );
 			var $result = resultEl( $button );
+			var $card = $button.closest( '.wpmind-endpoint-card, details.wenpai-fold' );
+			var apiKey = $card.find( 'input[name*="[api_key]"]' ).val() || '';
+			var customUrl = $card.find( 'input[name*="[custom_base_url]"]' ).val() || '';
+			var providerLabel = $.trim( $card.closest( 'details.wenpai-fold' ).find( '> summary .wenpai-fold__title' ).text() ) || String( provider );
 
 			$button.addClass( 'is-busy' ).prop( 'disabled', true ).text( '测试中…' );
 			$result.text( '' ).removeClass( 'is-ok is-bad' );
@@ -165,23 +171,26 @@
 				data: {
 					action: 'wpmind_test_image_connection',
 					provider: provider,
+					api_key: apiKey,
+					custom_url: customUrl,
 					nonce: wpmindData.nonce
 				},
 				timeout: 45000,
 				success: function( response ) {
 					if ( response.success ) {
-						$result.text( '连接成功' ).addClass( 'is-ok' );
-						Toast.success( provider + ' 连接成功' );
+						var okMsg = ( response.data && response.data.message ) || '连接成功';
+						$result.text( okMsg ).addClass( 'is-ok' );
+						Toast.success( providerLabel + ' ' + okMsg );
 					} else {
 						var errorMsg = ( response.data && response.data.message ) || '连接失败';
 						$result.text( errorMsg ).addClass( 'is-bad' );
-						Toast.error( provider + ': ' + errorMsg );
+						Toast.error( providerLabel + ': ' + errorMsg );
 					}
 				},
 				error: function( xhr, status ) {
 					var message = 'timeout' === status ? '请求超时，请检查网络连接' : '网络错误，请检查连接';
 					$result.text( message ).addClass( 'is-bad' );
-					Toast.error( provider + ': ' + message );
+					Toast.error( providerLabel + ': ' + message );
 				},
 				complete: function() {
 					$button.removeClass( 'is-busy' ).prop( 'disabled', false ).text( '测试连接' );
@@ -210,13 +219,14 @@
 	 * Form validation before submit
 	 */
 	function initFormValidation() {
-		$( '#wpmind-settings-form' ).on( 'submit', function( e ) {
+		$( '#wpmind-settings-form, #wpmind-image-settings-form' ).on( 'submit', function( e ) {
+			var $form = $( this );
 			var hasEnabledWithoutKey = false;
 			var $problemCard = null;
 
-			$( '#wpmind-settings-form .wpmind-endpoint-card' ).each( function() {
+			$form.find( '.wpmind-endpoint-card' ).each( function() {
 				var $card = $( this );
-				var $apiKey = $card.find( 'input[id^="api_key_"]' );
+				var $apiKey = $card.find( 'input[id^="api_key_"], input[id^="image_api_key_"]' );
 				// 已由站点配置锁定的端点没有密钥输入框，直接放行。
 				if ( ! $apiKey.length ) {
 					return;
@@ -237,11 +247,8 @@
 				e.preventDefault();
 				Toast.error( '请为已启用的服务填写 API Key' );
 				if ( $problemCard ) {
-					var $fold = $problemCard.closest( 'details.wenpai-fold' );
-					if ( $fold.length ) {
-						$fold.prop( 'open', true );
-					}
-					$problemCard.find( 'input[id^="api_key_"]' ).focus();
+					$problemCard.parents( 'details.wenpai-fold' ).prop( 'open', true );
+					$problemCard.find( 'input[id^="api_key_"], input[id^="image_api_key_"]' ).focus();
 				}
 				return false;
 			}
@@ -333,7 +340,7 @@
 			if ( 'undefined' === typeof wpmindData ) {
 				return;
 			}
-			$button.prop( 'disabled', true );
+			$button.addClass( 'is-busy' ).prop( 'disabled', true );
 			$.ajax( {
 				url: wpmindData.ajaxurl || ajaxurl,
 				type: 'POST',
@@ -347,10 +354,16 @@
 					$result.text( msg ).removeClass( 'is-ok is-bad' ).addClass( response.success ? 'is-ok' : 'is-bad' );
 					if ( response.success ) {
 						Toast.success( provider + ': ' + msg );
+					} else {
+						Toast.error( provider + ': ' + msg );
 					}
 				},
+				error: function() {
+					$result.text( '网络错误，重置失败' ).removeClass( 'is-ok is-bad' ).addClass( 'is-bad' );
+					Toast.error( '网络错误，重置失败' );
+				},
 				complete: function() {
-					$button.prop( 'disabled', false );
+					$button.removeClass( 'is-busy' ).prop( 'disabled', false );
 				}
 			} );
 		} );
@@ -379,6 +392,8 @@
 			if ( 'undefined' === typeof wpmindData ) {
 				return;
 			}
+			var $btn = $( this );
+			$btn.addClass( 'is-busy' ).prop( 'disabled', true );
 			$.post( wpmindData.ajaxurl || ajaxurl, {
 				action: 'wpmind_export_diagnostics',
 				nonce: wpmindData.nonce
@@ -389,6 +404,10 @@
 				} else {
 					Toast.error( ( response.data && response.data.message ) || '导出失败' );
 				}
+			} ).fail( function() {
+				Toast.error( '网络错误，导出诊断包失败' );
+			} ).always( function() {
+				$btn.removeClass( 'is-busy' ).prop( 'disabled', false );
 			} );
 		} );
 
@@ -397,6 +416,8 @@
 			if ( 'undefined' === typeof wpmindData ) {
 				return;
 			}
+			var $btn = $( this );
+			$btn.addClass( 'is-busy' ).prop( 'disabled', true );
 			$.post( wpmindData.ajaxurl || ajaxurl, {
 				action: 'wpmind_export_provider_config',
 				nonce: wpmindData.nonce
@@ -407,6 +428,10 @@
 				} else {
 					Toast.error( ( response.data && response.data.message ) || '导出失败' );
 				}
+			} ).fail( function() {
+				Toast.error( '网络错误，导出配置失败' );
+			} ).always( function() {
+				$btn.removeClass( 'is-busy' ).prop( 'disabled', false );
 			} );
 		} );
 
@@ -433,6 +458,8 @@
 					var msg = ( response.data && response.data.message ) || '校验通过，点击「写入配置」确认导入。';
 					$( '#wpmind-import-confirm-msg' ).text( msg );
 					$( '#wpmind-import-confirm-box' ).prop( 'hidden', false );
+				} ).fail( function() {
+					Toast.error( '网络错误，配置校验失败' );
 				} );
 			};
 			reader.readAsText( file );
@@ -447,6 +474,8 @@
 			if ( ! pendingImportText || 'undefined' === typeof wpmindData ) {
 				return;
 			}
+			var $btn = $( this );
+			$btn.addClass( 'is-busy' ).prop( 'disabled', true );
 			$.post( wpmindData.ajaxurl || ajaxurl, {
 				action: 'wpmind_import_provider_config',
 				nonce: wpmindData.nonce,
@@ -463,6 +492,10 @@
 				} else {
 					Toast.error( ( resp2.data && resp2.data.message ) || '导入失败' );
 				}
+			} ).fail( function() {
+				Toast.error( '网络错误，配置导入失败' );
+			} ).always( function() {
+				$btn.removeClass( 'is-busy' ).prop( 'disabled', false );
 			} );
 		} );
 	}
@@ -542,7 +575,7 @@
 	}
 
 	$( function() {
-		if ( ! $( '.wpmind-endpoint-card' ).length && ! $( '#wpmind-settings-form' ).length && ! $( '#wpmind-export-diagnostics' ).length ) {
+		if ( ! $( '.wpmind-endpoint-card' ).length && ! $( '#wpmind-settings-form' ).length && ! $( '#wpmind-image-settings-form' ).length && ! $( '#wpmind-export-diagnostics' ).length ) {
 			return;
 		}
 
