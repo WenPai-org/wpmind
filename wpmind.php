@@ -485,3 +485,13 @@ if ( defined( 'WP_CLI' ) && constant( 'WP_CLI' ) && is_callable( [ '\WP_CLI', 'a
 
 // 加载 Provider 注册模块
 require_once WPMIND_PLUGIN_DIR . 'includes/Providers/register.php';
+
+// Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
+		if ( is_array( $manifests ) ) {
+			$manifests['wpmind'] = __DIR__ . '/bisheng.json';
+		}
+		return $manifests;
+	} );
+}

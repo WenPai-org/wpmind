@@ -1,0 +1,13 @@
+{
+  "$schema": "https://bisheng.wenpai.org/schemas/plugin-v1.schema.json",
+  "schemaVersion": 1,
+  "plugin": {
+    "slug": "wpmind",
+    "name": "文派心思",
+    "version": "0.12.0",
+    "textDomain": "wpmind"
+  },
+  "surfaces": {
+    "mode": "backend_only"
+  }
+}
