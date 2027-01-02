@@ -48,11 +48,12 @@ class GeminiImageProvider extends AbstractImageProvider {
 		$url = $this->getUrlWithKey( 'models/' . $model . ':generateContent' );
 
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			$url,
 			[
-				'timeout' => $this->timeout,
-				'headers' => $this->getHeaders(),
+				'timeout'     => $this->timeout,
+				'redirection' => 0,
+				'headers'     => $this->getHeaders(),
 				'body'    => wp_json_encode(
 					[
 						'contents'         => [
@@ -111,11 +112,12 @@ class GeminiImageProvider extends AbstractImageProvider {
 		$url = $this->getUrlWithKey( 'models' );
 
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			$url,
 			[
-				'timeout' => 30,
-				'headers' => $this->getHeaders(),
+				'timeout'     => 30,
+				'redirection' => 0,
+				'headers'     => $this->getHeaders(),
 			]
 		);
 

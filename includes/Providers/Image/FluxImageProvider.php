@@ -45,11 +45,12 @@ class FluxImageProvider extends AbstractImageProvider {
 		$height     = (int) ( $dimensions[1] ?? 1024 );
 
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			$this->base_url . $model,
 			[
-				'timeout' => $this->timeout,
-				'headers' => $this->getHeaders(),
+				'timeout'     => $this->timeout,
+				'redirection' => 0,
+				'headers'     => $this->getHeaders(),
 				'body'    => wp_json_encode(
 					[
 						'prompt'     => $prompt,
@@ -94,11 +95,12 @@ class FluxImageProvider extends AbstractImageProvider {
 	public function testConnection(): array {
 		// Fal.ai 没有 models 端点，直接测试简单请求
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			'https://api.fal.ai/v1/apps',
 			[
-				'timeout' => 30,
-				'headers' => $this->getHeaders(),
+				'timeout'     => 30,
+				'redirection' => 0,
+				'headers'     => $this->getHeaders(),
 			]
 		);
 

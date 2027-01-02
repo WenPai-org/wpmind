@@ -112,10 +112,11 @@ class WenpaiCloudImageProvider extends AbstractImageProvider {
 		}
 
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			$url,
 			[
 				'timeout'               => $this->timeout,
+				'redirection'           => 0,
 				'headers'               => $headers,
 				'body'                  => wp_json_encode(
 					[

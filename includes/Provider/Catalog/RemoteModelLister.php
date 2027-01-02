@@ -80,6 +80,7 @@ final class RemoteModelLister {
 		$url  = trailingslashit( $base_url ) . 'models';
 		$args = [
 			'timeout'               => 5,
+			'redirection'           => 0,
 			'headers'               => [
 				'Authorization' => 'Bearer ' . $api_key,
 				'Accept'        => 'application/json',
@@ -89,7 +90,7 @@ final class RemoteModelLister {
 		];
 
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_get( $url, $args );
+		$response = wp_safe_remote_get( $url, $args );
 		if ( is_wp_error( $response ) ) {
 			return [
 				'ok'    => false,
