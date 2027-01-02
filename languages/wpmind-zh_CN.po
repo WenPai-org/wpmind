@@ -3650,8 +3650,8 @@ msgid "访问地址"
 msgstr "访问地址"
 
 #: modules/geo/templates/settings.php:251
-msgid "在 /llms.txt 为 AI 引擎提供站点导航与内容结构索引。"
-msgstr "在 /llms.txt 为 AI 引擎提供站点导航与内容结构索引。"
+msgid "在 /llms.txt 为 AI 搜索与助手提供站点导航与内容结构索引。"
+msgstr "在 /llms.txt 为 AI 搜索与助手提供站点导航与内容结构索引。"
 
 #: modules/geo/templates/settings.php:259
 msgid "朴素固定链接下请使用上方参数地址。"
@@ -3979,8 +3979,8 @@ msgid "身份权威确认"
 msgstr "身份权威确认"
 
 #: modules/geo/templates/settings.php:767
-msgid "在首页输出 Organization JSON-LD，帮助 AI 引擎确认官方主站。"
-msgstr "在首页输出 Organization JSON-LD，帮助 AI 引擎确认官方主站。"
+msgid "在首页输出 Organization JSON-LD，帮助 AI 搜索确认官方主站。"
+msgstr "在首页输出 Organization JSON-LD，帮助 AI 搜索确认官方主站。"
 
 #: modules/geo/templates/settings.php:770
 msgid "跨平台关联"

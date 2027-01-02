@@ -3615,7 +3615,7 @@ msgid "访问地址"
 msgstr ""
 
 #: modules/geo/templates/settings.php:251
-msgid "在 /llms.txt 为 AI 引擎提供站点导航与内容结构索引。"
+msgid "在 /llms.txt 为 AI 搜索与助手提供站点导航与内容结构索引。"
 msgstr ""
 
 #: modules/geo/templates/settings.php:259
@@ -3932,7 +3932,7 @@ msgid "身份权威确认"
 msgstr ""
 
 #: modules/geo/templates/settings.php:767
-msgid "在首页输出 Organization JSON-LD，帮助 AI 引擎确认官方主站。"
+msgid "在首页输出 Organization JSON-LD，帮助 AI 搜索确认官方主站。"
 msgstr ""
 
 #: modules/geo/templates/settings.php:770

@@ -249,7 +249,7 @@ use WPMind\Admin\SuiteIntegration;
 				'tile'  => false,
 			]
 		);
-		$wpmind_switch( 'wpmind-llms-txt', 'wpmind_llms_txt_enabled', $llms_txt_enabled, 'llms.txt', __( '在 /llms.txt 为 AI 引擎提供站点导航与内容结构索引。', 'wpmind' ) );
+		$wpmind_switch( 'wpmind-llms-txt', 'wpmind_llms_txt_enabled', $llms_txt_enabled, 'llms.txt', __( '在 /llms.txt 为 AI 搜索与助手提供站点导航与内容结构索引。', 'wpmind' ) );
 		?>
 			<div class="wenpai-field wenpai-field--row field" data-wenpai-depends-on="wpmind_llms_txt_enabled" data-wenpai-depends-value="1"<?php echo $llms_txt_enabled ? '' : ' hidden'; ?>>
 				<div class="field-label"><span class="wenpai-field__label"><?php esc_html_e( '访问地址', 'wpmind' ); ?></span></div>
@@ -764,7 +764,7 @@ use WPMind\Admin\SuiteIntegration;
 			'items' => [
 				[
 					'label' => __( '身份权威确认', 'wpmind' ),
-					'value' => __( '在首页输出 Organization JSON-LD，帮助 AI 引擎确认官方主站。', 'wpmind' ),
+					'value' => __( '在首页输出 Organization JSON-LD，帮助 AI 搜索确认官方主站。', 'wpmind' ),
 				],
 				[
 					'label' => __( '跨平台关联', 'wpmind' ),
