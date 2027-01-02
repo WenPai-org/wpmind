@@ -383,7 +383,7 @@ jobs:
             ssh -i "$KEY_PATH" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "${DEPLOY_USER}@${DEPLOY_HOST}" \
               "sudo '$DEPLOY_COMPOSER_SCRIPT' '$SLUG'"
           else
-            DEPLOY_SITE_PATH="${DEPLOY_SITE_PATH:-/www/wwwroot/wptea.com}"
+            : "${DEPLOY_SITE_PATH:?DEPLOY_SITE_PATH is required when DEPLOY_COMMAND_MODE is not runner}"
             DEPLOY_WP_USER="${DEPLOY_WP_USER:-www}"
             DEPLOY_COMPOSER_SCRIPT="${DEPLOY_COMPOSER_SCRIPT:-/opt/wenpai-infra/ops/wp-post-release-composer.sh}"
             ssh -i "$KEY_PATH" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "${DEPLOY_USER}@${DEPLOY_HOST}" \
