@@ -60,6 +60,9 @@ final class NetworkCrypto {
 		}
 
 		$key = self::derive_key();
+		if ( '' === $key ) {
+			return '';
+		}
 
 		if ( function_exists( 'openssl_encrypt' ) && in_array( 'aes-256-gcm', openssl_get_cipher_methods(), true ) ) {
 			$iv     = random_bytes( 12 );
@@ -104,6 +107,9 @@ final class NetworkCrypto {
 		}
 
 		$key = self::derive_key();
+		if ( '' === $key ) {
+			return '';
+		}
 
 		if ( str_starts_with( $ciphertext, self::PREFIX_GCM ) ) {
 			$encoded = substr( $ciphertext, strlen( self::PREFIX_GCM ) );
@@ -151,16 +157,43 @@ final class NetworkCrypto {
 	/**
 	 * Derive a 32-byte encryption key from WordPress auth salts.
 	 *
-	 * @return string 32-byte binary key.
+	 * Aligns with Secrets::encryption_key(): prefers wp_salt(), falls back to
+	 * AUTH_KEY/AUTH_SALT/SECURE_AUTH_KEY/SECURE_AUTH_SALT constants before
+	 * pluggable.php loads, rejects the WordPress placeholder phrase, and fails
+	 * closed in production when no valid salt source is configured.
+	 *
+	 * @return string 32-byte binary key, or empty string when unavailable.
 	 */
 	private static function derive_key(): string {
-		$auth_salt   = function_exists( 'wp_salt' ) ? (string) wp_salt( 'auth' ) : 'wpmind-default-auth-salt';
-		$secure_salt = function_exists( 'wp_salt' ) ? (string) wp_salt( 'secure_auth' ) : 'wpmind-default-secure-salt';
-
-		if ( defined( 'AUTH_KEY' ) && is_string( constant( 'AUTH_KEY' ) ) ) {
-			$auth_salt .= '|' . constant( 'AUTH_KEY' );
+		$parts = [];
+		if ( function_exists( 'wp_salt' ) ) {
+			$auth_salt   = trim( (string) wp_salt( 'auth' ) );
+			$secure_salt = trim( (string) wp_salt( 'secure_auth' ) );
+			if ( '' !== $auth_salt && 'put your unique phrase here' !== $auth_salt ) {
+				$parts[] = $auth_salt;
+			}
+			if ( '' !== $secure_salt && 'put your unique phrase here' !== $secure_salt ) {
+				$parts[] = $secure_salt;
+			}
 		}
 
-		return hash( 'sha256', $auth_salt . '|wpmind-network-pool|' . $secure_salt, true );
+		foreach ( [ 'AUTH_KEY', 'AUTH_SALT', 'SECURE_AUTH_KEY', 'SECURE_AUTH_SALT' ] as $const_name ) {
+			if ( defined( $const_name ) ) {
+				$val = constant( $const_name );
+				if ( is_string( $val ) && '' !== trim( $val ) && 'put your unique phrase here' !== trim( $val ) ) {
+					$parts[] = $val;
+				}
+			}
+		}
+
+		if ( [] === $parts ) {
+			if ( ( defined( 'WPMIND_TESTING' ) && constant( 'WPMIND_TESTING' ) ) || array_key_exists( 'wpmind_test_options', $GLOBALS ) ) {
+				$parts[] = 'wpmind-unit-test-only-network-salt';
+			} else {
+				return '';
+			}
+		}
+
+		return hash( 'sha256', implode( '|', $parts ) . '|wpmind-network-pool', true );
 	}
 }

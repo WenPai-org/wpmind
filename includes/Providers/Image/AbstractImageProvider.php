@@ -105,9 +105,10 @@ abstract class AbstractImageProvider implements ImageProviderInterface {
 		$url = $this->base_url . ltrim( $endpoint, '/' );
 
 		$args = [
-			'method'  => $method,
-			'timeout' => $this->timeout,
-			'headers' => $this->getHeaders(),
+			'method'      => $method,
+			'timeout'     => $this->timeout,
+			'redirection' => 0,
+			'headers'     => $this->getHeaders(),
 		];
 
 		if ( ! empty( $body ) && $method === 'POST' ) {
@@ -115,7 +116,7 @@ abstract class AbstractImageProvider implements ImageProviderInterface {
 		}
 
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_request( $url, $args );
+		$response = wp_safe_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
 			return $response;

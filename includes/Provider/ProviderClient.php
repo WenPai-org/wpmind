@@ -88,6 +88,7 @@ final class ProviderClient {
 			'method'                => strtoupper( $method ),
 			'headers'               => $headers,
 			'timeout'               => $timeout,
+			'redirection'           => 0,
 			'_wpmind_skip_tracking' => true,
 			'_wpmind_start_time'    => microtime( true ),
 		);
@@ -96,7 +97,7 @@ final class ProviderClient {
 		}
 
 		$start    = microtime( true );
-		$response = wp_remote_request( $url, $request_args );
+		$response = wp_safe_remote_request( $url, $request_args );
 		$latency  = (int) ( ( microtime( true ) - $start ) * 1000 );
 
 		if ( is_wp_error( $response ) ) {

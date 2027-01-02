@@ -2,12 +2,11 @@
 # 触发：push tag v*
 # 运行环境：forgejo-ci-php:latest (Alpine + php-cli + git + rsync + zip + node)
 # 基于 ci-workflows/wp-release.yml 2026-02-18 版本
+# 本 workflow 已由 feicode-factory-release.yml 接管 tag 自动发版；保留仅支持手工触发以避免双发版竞态。
 name: Release Plugin
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
 
 env:
   PLUGIN_SLUG: ${{ github.event.repository.name }}

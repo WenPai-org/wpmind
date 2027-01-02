@@ -61,7 +61,7 @@ final class AdminAssets {
 			}
 			wp_enqueue_style(
 				'wpmind-admin-ui',
-				plugin_dir_url( dirname( __DIR__ ) . '/wpmind.php' ) . 'assets/css/wpmind-admin.css',
+				plugin_dir_url( dirname( __DIR__, 2 ) . '/wpmind.php' ) . 'assets/css/wpmind-admin.css',
 				$net_css_deps,
 				WPMIND_VERSION
 			);

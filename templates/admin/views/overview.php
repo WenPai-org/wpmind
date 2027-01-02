@@ -163,7 +163,7 @@ use WPMind\Routing\IntelligentRouter;
 	$next = null;
 	if ( $unconfigured ) {
 		$next = [
-			'state'   => 'info',
+			'state'   => 'accent',
 			'icon'    => 'sparkle',
 			'title'   => __( '开始配置 AI 服务', 'wpmind' ),
 			'desc'    => $whitelabel

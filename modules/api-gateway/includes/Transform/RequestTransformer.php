@@ -57,7 +57,7 @@ final class RequestTransformer {
 	 * @param \WP_REST_Request $request REST request.
 	 * @return true|\WP_Error True if within limit, WP_Error if exceeded.
 	 */
-	private function check_body_size( \WP_REST_Request $request ): true|\WP_Error {
+	private function check_body_size( \WP_REST_Request $request ): bool|\WP_Error {
 		$max_bytes = (int) get_option( 'wpmind_gateway_max_body_bytes', 10485760 );
 		$body_size = strlen( $request->get_body() );
 

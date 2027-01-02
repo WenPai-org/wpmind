@@ -16,7 +16,7 @@ from pathlib import Path
 PLUGIN_SLUG = "wpmind"
 MAIN_FILE = "wpmind.php"
 RUNTIME_ROOTS = ('assets/', 'includes/', 'languages/', 'lib/wenpai-admin-ui/', 'modules/', 'templates/')
-RUNTIME_FILES = {'wpmind.php', 'uninstall.php', 'readme.txt'}
+RUNTIME_FILES = {'wpmind.php', 'uninstall.php', 'readme.txt', 'bisheng.json'}
 SKIP_FILES = {
     "lib/wenpai-admin-ui/phpcs.xml.dist",
     "lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256",
@@ -48,6 +48,7 @@ FORBIDDEN_PREFIXES = (
 )
 REQUIRED_RUNTIME_PATHS = (
     'wpmind.php',
+    'bisheng.json',
     'readme.txt',
     'uninstall.php',
     'lib/wenpai-admin-ui/VERSION',

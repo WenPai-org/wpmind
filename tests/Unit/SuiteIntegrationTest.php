@@ -438,7 +438,7 @@ final class SuiteIntegrationTest extends TestCase {
 		$overview = file_get_contents( dirname( __DIR__, 2 ) . '/templates/admin/views/overview.php' );
 		$this->assertIsString( $overview );
 		$this->assertStringContainsString( "__( '开始配置 AI 服务', 'wpmind' )", $overview );
-		$this->assertStringContainsString( "'state'   => 'info'", $overview );
+		$this->assertStringContainsString( "'state'   => 'accent'", $overview );
 		$this->assertStringNotContainsString( "'icon' => 'alert'", $overview );
 		$this->assertStringNotContainsString( "'label'   => __( '去配置', 'wpmind' )", $overview );
 

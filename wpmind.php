@@ -52,6 +52,19 @@ if ( ! defined( 'WPMIND_DB_VERSION' ) ) {
 	define( 'WPMIND_DB_VERSION', 2 );
 }
 
+if ( version_compare( PHP_VERSION, '8.1.0', '<' ) ) {
+	if ( function_exists( 'add_action' ) ) {
+		$wpmind_php_notice = static function (): void {
+			echo '<div class="notice notice-error"><p>';
+			echo esc_html__( '文派心思（WPMind）需要 PHP 8.1 或更高版本，当前环境版本过低，插件已暂停加载。', 'wpmind' );
+			echo '</p></div>';
+		};
+		add_action( 'admin_notices', $wpmind_php_notice );
+		add_action( 'network_admin_notices', $wpmind_php_notice );
+	}
+	return;
+}
+
 /**
  * PSR-4 自动加载器
  *
@@ -488,10 +501,11 @@ require_once WPMIND_PLUGIN_DIR . 'includes/Providers/register.php';
 
 // Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
 if ( function_exists( 'add_filter' ) ) {
-	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
+	$wpmind_bisheng_manifest = static function ( $manifests ) {
 		if ( is_array( $manifests ) ) {
 			$manifests['wpmind'] = __DIR__ . '/bisheng.json';
 		}
 		return $manifests;
-	} );
+	};
+	add_filter( 'bisheng_plugin_manifests', $wpmind_bisheng_manifest );
 }

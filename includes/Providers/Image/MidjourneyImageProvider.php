@@ -96,11 +96,12 @@ class MidjourneyImageProvider extends AbstractImageProvider {
 	 */
 	public function testConnection(): array {
 		// wenpai-lint-disable-next-line no-sync-http-on-render -- on-demand AJAX/POST/API provider call, never invoked during admin GET render.
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			$this->base_url . 'status',
 			[
-				'timeout' => 30,
-				'headers' => $this->getHeaders(),
+				'timeout'     => 30,
+				'redirection' => 0,
+				'headers'     => $this->getHeaders(),
 			]
 		);
 

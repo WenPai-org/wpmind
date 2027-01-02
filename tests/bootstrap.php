@@ -141,14 +141,14 @@ if ( ! function_exists( 'apply_filters' ) ) {
 }
 
 if ( ! function_exists( 'add_action' ) ) {
-	function add_action( string $tag, callable $callback, int $priority = 10, int $args = 1 ): true {
+	function add_action( string $tag, callable $callback, int $priority = 10, int $args = 1 ): bool {
 		$GLOBALS['wpmind_test_actions'][ $tag ][] = $callback;
 		return true;
 	}
 }
 
 if ( ! function_exists( 'add_filter' ) ) {
-	function add_filter( string $tag, callable $callback, int $priority = 10, int $args = 1 ): true {
+	function add_filter( string $tag, callable $callback, int $priority = 10, int $args = 1 ): bool {
 		return true;
 	}
 }
@@ -352,6 +352,13 @@ if ( ! function_exists( 'wp_remote_request' ) ) {
 			return ( $GLOBALS['wpmind_test_http_handler'] )( $url, $args );
 		}
 		return new WP_Error( 'http_request_failed', 'no test http handler' );
+	}
+}
+
+if ( ! function_exists( 'wp_safe_remote_request' ) ) {
+	function wp_safe_remote_request( string $url, array $args = [] ) {
+		$args['reject_unsafe_urls'] = true;
+		return wp_remote_request( $url, $args );
 	}
 }
 

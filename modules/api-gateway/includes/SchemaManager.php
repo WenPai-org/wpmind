@@ -58,10 +58,45 @@ class SchemaManager {
 		}
 		set_transient( $lock_key, 1, 30 );
 
-		self::create_tables();
-		update_option( self::VERSION_OPTION, self::SCHEMA_VERSION, false );
+		try {
+			self::create_tables();
+			if ( self::tables_exist() ) {
+				update_option( self::VERSION_OPTION, self::SCHEMA_VERSION, false );
+			}
+		} finally {
+			delete_transient( $lock_key );
+		}
+	}
 
-		delete_transient( $lock_key );
+	/**
+	 * Verify all three API Gateway tables actually exist before persisting the schema version marker.
+	 *
+	 * @return bool True when all gateway tables exist in the database.
+	 */
+	public static function tables_exist(): bool {
+		global $wpdb;
+
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+			return false;
+		}
+
+		$prefix = isset( $wpdb->prefix ) && is_string( $wpdb->prefix ) ? $wpdb->prefix : 'wp_';
+		$tables = [
+			$prefix . 'wpmind_api_keys',
+			$prefix . 'wpmind_api_key_usage',
+			$prefix . 'wpmind_api_audit_log',
+		];
+
+		foreach ( $tables as $table ) {
+			$like  = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( $table ) : addcslashes( $table, '_%\\' );
+			$sql   = $wpdb->prepare( 'SHOW TABLES LIKE %s', $like );
+			$found = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared table existence probe.
+			if ( ! is_string( $found ) || $found !== $table ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

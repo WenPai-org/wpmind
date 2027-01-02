@@ -12,7 +12,7 @@ run_lint() {
     find . \( -path ./vendor -o -path ./node_modules -o -path ./.git \) -prune -o -name "*.php" -print0 | xargs -0 -n1 php -l >/dev/null
   fi
   if [ -f lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256 ]; then
-    (cd lib/wenpai-admin-ui && sha256sum -c VENDOR_MANIFEST.sha256 >/dev/null)
+    (cd lib/wenpai-admin-ui && grep -v '^#' VENDOR_MANIFEST.sha256 | sha256sum -c - >/dev/null)
   fi
   echo "LINT PASS"
 }
