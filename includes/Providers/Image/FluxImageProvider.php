@@ -51,7 +51,7 @@ class FluxImageProvider extends AbstractImageProvider {
 				'timeout'     => $this->timeout,
 				'redirection' => 0,
 				'headers'     => $this->getHeaders(),
-				'body'    => wp_json_encode(
+				'body'        => wp_json_encode(
 					[
 						'prompt'     => $prompt,
 						'image_size' => [
