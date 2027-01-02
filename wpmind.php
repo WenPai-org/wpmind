@@ -501,10 +501,11 @@ require_once WPMIND_PLUGIN_DIR . 'includes/Providers/register.php';
 
 // Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
 if ( function_exists( 'add_filter' ) ) {
-	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
+	$wpmind_bisheng_manifest = static function ( $manifests ) {
 		if ( is_array( $manifests ) ) {
 			$manifests['wpmind'] = __DIR__ . '/bisheng.json';
 		}
 		return $manifests;
-	} );
+	};
+	add_filter( 'bisheng_plugin_manifests', $wpmind_bisheng_manifest );
 }
