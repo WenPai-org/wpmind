@@ -62,6 +62,15 @@ function register_wpmind_providers(): void {
 		return;
 	}
 
+	// 检查 OpenAI 兼容抽象基类与契约是否完整（防止 WP 7.x 归档路径截断触发致命错误）.
+	if (
+		! ProviderRegistrar::has_required_ai_client_classes() ||
+		! class_exists( 'WordPress\\AiClient\\Providers\\OpenAiCompatibleImplementation\\AbstractOpenAiCompatibleModelMetadataDirectory' )
+	) {
+		debug_log( 'WP AI Client OpenAI-compatible base classes not found; skipping provider registration' );
+		return;
+	}
+
 	// 检查 WPMind 是否已初始化
 	if ( ! function_exists( 'WPMind\\wpmind' ) ) {
 		debug_log( 'WPMind not initialized' );

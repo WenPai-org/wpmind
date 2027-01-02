@@ -21,6 +21,10 @@ use WordPress\AiClient\Providers\Models\Enums\CapabilityEnum;
 use WordPress\AiClient\Providers\Models\Enums\OptionEnum;
 use WordPress\AiClient\Providers\OpenAiCompatibleImplementation\AbstractOpenAiCompatibleModelMetadataDirectory as BaseDirectory;
 
+if ( ! class_exists( BaseDirectory::class ) ) {
+	return;
+}
+
 /**
  * OpenAI 兼容模型元数据目录抽象基类
  *

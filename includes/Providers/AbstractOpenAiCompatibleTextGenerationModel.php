@@ -17,6 +17,10 @@ use WordPress\AiClient\Providers\OpenAiCompatibleImplementation\AbstractOpenAiCo
 use WordPress\AiClient\Results\DTO\GenerativeAiResult;
 use WordPress\AiClient\Results\DTO\TokenUsage;
 
+if ( ! class_exists( BaseModel::class ) ) {
+	return;
+}
+
 /**
  * OpenAI 兼容文本生成模型抽象基类
  *

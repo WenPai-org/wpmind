@@ -20,6 +20,10 @@ use WordPress\AiClient\Providers\Http\Enums\RequestAuthenticationMethod;
 use WordPress\AiClient\Providers\Models\Contracts\ModelInterface;
 use WordPress\AiClient\Providers\Models\DTO\ModelMetadata;
 
+if ( ! class_exists( AbstractApiProvider::class ) ) {
+	return;
+}
+
 /**
  * OpenAI 兼容 API Provider 抽象基类
  *

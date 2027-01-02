@@ -18,6 +18,16 @@ use WordPress\AiClient\Providers\Http\Traits\WithRequestAuthenticationTrait;
 use WordPress\AiClient\Providers\Models\Contracts\ModelInterface;
 use WordPress\AiClient\Providers\Models\TextGeneration\Contracts\TextGenerationModelInterface;
 
+if (
+	! interface_exists( ProviderAvailabilityInterface::class ) ||
+	! interface_exists( WithRequestAuthenticationInterface::class ) ||
+	! interface_exists( WithHttpTransporterInterface::class ) ||
+	! trait_exists( WithRequestAuthenticationTrait::class ) ||
+	! trait_exists( WithHttpTransporterTrait::class )
+) {
+	return;
+}
+
 /**
  * 带认证的 Provider 可用性检查
  *

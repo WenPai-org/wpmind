@@ -30,7 +30,77 @@ class ProviderRegistrar {
 		'minimax'      => 'WPMind\\Providers\\MiniMax\\MiniMaxProvider',
 	];
 
+	/**
+	 * Required WP AI Client interfaces for WPMind OpenAI-compatible providers.
+	 *
+	 * @var list<string>
+	 */
+	private const REQUIRED_AI_CLIENT_INTERFACES = [
+		'WordPress\\AiClient\\Providers\\Contracts\\ModelMetadataDirectoryInterface',
+		'WordPress\\AiClient\\Providers\\Contracts\\ProviderAvailabilityInterface',
+		'WordPress\\AiClient\\Providers\\Http\\Contracts\\WithHttpTransporterInterface',
+		'WordPress\\AiClient\\Providers\\Http\\Contracts\\WithRequestAuthenticationInterface',
+	];
+
+	/**
+	 * Required WP AI Client traits for WPMind OpenAI-compatible providers.
+	 *
+	 * @var list<string>
+	 */
+	private const REQUIRED_AI_CLIENT_TRAITS = [
+		'WordPress\\AiClient\\Providers\\Http\\Traits\\WithHttpTransporterTrait',
+		'WordPress\\AiClient\\Providers\\Http\\Traits\\WithRequestAuthenticationTrait',
+	];
+
+	/**
+	 * Required WP AI Client base classes for WPMind OpenAI-compatible providers.
+	 *
+	 * @var list<string>
+	 */
+	private const REQUIRED_AI_CLIENT_CLASSES = [
+		'WordPress\\AiClient\\Providers\\ProviderRegistry',
+		'WordPress\\AiClient\\Providers\\Http\\DTO\\ApiKeyRequestAuthentication',
+		'WordPress\\AiClient\\Providers\\ApiBasedImplementation\\AbstractApiProvider',
+		'WordPress\\AiClient\\Providers\\OpenAiCompatibleImplementation\\AbstractOpenAiCompatibleModelMetadataDirectory',
+		'WordPress\\AiClient\\Providers\\OpenAiCompatibleImplementation\\AbstractOpenAiCompatibleTextGenerationModel',
+	];
+
+	/**
+	 * Check whether all WP AI Client base classes, interfaces, and traits required by
+	 * WPMind's custom providers are present.
+	 *
+	 * Prevents PHP fatal errors when a WordPress 7.x archive truncates long
+	 * `wp-includes/php-ai-client/` file paths (such as POSIX ustar 100-byte limits).
+	 *
+	 * @return bool
+	 */
+	public static function has_required_ai_client_classes(): bool {
+		foreach ( self::REQUIRED_AI_CLIENT_INTERFACES as $interface_name ) {
+			if ( ! interface_exists( $interface_name ) ) {
+				return false;
+			}
+		}
+
+		foreach ( self::REQUIRED_AI_CLIENT_TRAITS as $trait_name ) {
+			if ( ! trait_exists( $trait_name ) ) {
+				return false;
+			}
+		}
+
+		foreach ( self::REQUIRED_AI_CLIENT_CLASSES as $class_name ) {
+			if ( ! class_exists( $class_name ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	public static function registerProviders( ProviderRegistry $registry, array $endpoints ): void {
+		if ( ! self::has_required_ai_client_classes() ) {
+			return;
+		}
+
 		/**
 		 * 过滤 Provider 映射表，允许第三方注册自定义 Provider
 		 *
