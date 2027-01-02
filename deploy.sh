@@ -10,7 +10,7 @@ if [ "${1:-}" = "--apply" ]; then
 fi
 
 SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET_DIR="/www/wwwroot/wpcy.com/wp-content/plugins/wpmind"
+TARGET_DIR="${DEPLOY_TARGET:-/path/to/wordpress/wp-content/plugins/wpmind}"
 
 echo "🚀 WPMind 部署脚本"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -20,7 +20,7 @@ echo ""
 
 # 检查目标目录是否存在
 if [ ! -d "$TARGET_DIR" ]; then
-    echo "❌ 目标目录不存在: $TARGET_DIR"
+    echo "❌ 目标目录不存在: $TARGET_DIR（请通过 DEPLOY_TARGET 环境变量指定）"
     exit 1
 fi
 
