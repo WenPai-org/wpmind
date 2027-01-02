@@ -72,8 +72,27 @@ Wenpai_Admin_Shell::subpage_head(
 ?>
 
 <div class="wenpai-stack">
-	<?php
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	include $wpmind_tpl;
-	?>
+	<?php if ( ! $wpmind_on ) : ?>
+		<?php
+		Wenpai_Admin_UI::card_open();
+		Wenpai_Admin_UI::empty_state(
+			[
+				'icon'   => 'tools',
+				'text'   => __( '该模块尚未开启', 'wpmind' ),
+				'meta'   => __( '在模块列表中开启后，即可在此配置该模块选项。', 'wpmind' ),
+				'action' => [
+					'label'   => __( '打开模块页', 'wpmind' ),
+					'href'    => AdminPage::url( [ 'tab' => 'modules' ] ),
+					'variant' => 'primary',
+				],
+			]
+		);
+		Wenpai_Admin_UI::card_close();
+		?>
+	<?php else : ?>
+		<?php
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		include $wpmind_tpl;
+		?>
+	<?php endif; ?>
 </div>

@@ -156,4 +156,16 @@ final class ReleaseAuditRemediationTest extends TestCase {
 		$fake_wpdb->tables[] = 'wp_wpmind_api_audit_log';
 		$this->assertTrue( SchemaManager::tables_exist() );
 	}
+
+	public function test_module_view_guards_disabled_modules_before_including_template(): void {
+		$src = file_get_contents( WPMIND_PLUGIN_DIR . 'templates/admin/views/module.php' );
+		$this->assertIsString( $src );
+		$this->assertMatchesRegularExpression( '/if\s*\(\s*!\s*\$wpmind_on\s*\)\s*:/', $src );
+		$this->assertStringContainsString( 'Wenpai_Admin_UI::empty_state(', $src );
+		$guard_pos   = strpos( $src, 'if ( ! $wpmind_on )' );
+		$include_pos = strpos( $src, 'include $wpmind_tpl;' );
+		$this->assertNotFalse( $guard_pos );
+		$this->assertNotFalse( $include_pos );
+		$this->assertGreaterThan( $guard_pos, $include_pos );
+	}
 }
