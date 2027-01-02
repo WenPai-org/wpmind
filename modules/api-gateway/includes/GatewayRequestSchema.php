@@ -192,7 +192,7 @@ final class GatewayRequestSchema {
 	 * @param string           $param   Parameter name.
 	 * @return true|\WP_Error
 	 */
-	public static function validate_messages( $value, \WP_REST_Request $request, string $param ): true|\WP_Error {
+	public static function validate_messages( $value, \WP_REST_Request $request, string $param ): bool|\WP_Error {
 		if ( ! is_array( $value ) ) {
 			return new \WP_Error( 'rest_invalid_param', 'messages must be an array.', [ 'status' => 400 ] );
 		}
@@ -244,7 +244,7 @@ final class GatewayRequestSchema {
 	 * @param string           $param   Parameter name.
 	 * @return true|\WP_Error
 	 */
-	public static function validate_stop( $value, \WP_REST_Request $request, string $param ): true|\WP_Error {
+	public static function validate_stop( $value, \WP_REST_Request $request, string $param ): bool|\WP_Error {
 		if ( $value === null ) {
 			return true;
 		}
@@ -279,7 +279,7 @@ final class GatewayRequestSchema {
 	 * @param string           $param   Parameter name.
 	 * @return true|\WP_Error
 	 */
-	public static function validate_n( $value, \WP_REST_Request $request, string $param ): true|\WP_Error {
+	public static function validate_n( $value, \WP_REST_Request $request, string $param ): bool|\WP_Error {
 		if ( (int) $value !== 1 ) {
 			return new \WP_Error(
 				'rest_invalid_param',
@@ -298,7 +298,7 @@ final class GatewayRequestSchema {
 	 * @param string           $param   Parameter name.
 	 * @return true|\WP_Error
 	 */
-	public static function validate_tools( $value, \WP_REST_Request $request, string $param ): true|\WP_Error {
+	public static function validate_tools( $value, \WP_REST_Request $request, string $param ): bool|\WP_Error {
 		if ( $value === null ) {
 			return true;
 		}
@@ -328,7 +328,7 @@ final class GatewayRequestSchema {
 	 * @param string           $param   Parameter name.
 	 * @return true|\WP_Error
 	 */
-	public static function validate_input( $value, \WP_REST_Request $request, string $param ): true|\WP_Error {
+	public static function validate_input( $value, \WP_REST_Request $request, string $param ): bool|\WP_Error {
 		if ( is_string( $value ) ) {
 			if ( $value === '' ) {
 				return new \WP_Error( 'rest_invalid_param', 'input string must not be empty.', [ 'status' => 400 ] );
